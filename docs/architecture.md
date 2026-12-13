@@ -131,13 +131,12 @@ Process viewer (Process Explorer), Autoruns GUI, TCPView and other
 window applets. They use the USER32 and common controls functions that
 Windows 95 has.
 
-### Not included by default
+### Not included
 
-NirSoft has password recovery utilities (for example Mail PassView and
-WirelessKeyView). Antivirus programs detect these utilities as unwanted
-software. If neobox contains them, antivirus programs can block the full
-program. The proposal is to keep them out, or to put them in a separate
-build. The owner of the project must make this decision.
+neobox does not include applets that recover passwords, for example the
+functions of Mail PassView and WirelessKeyView. Antivirus programs
+detect these utilities as unwanted software. If neobox contained them,
+antivirus programs could block the full program.
 
 ## 7. Source layout
 
@@ -161,7 +160,6 @@ build. The owner of the project must make this decision.
 
 ## 9. Decisions for the project owner
 
-1. Whether neobox includes the password recovery applets (section 6).
-2. Whether neobox uses the Sysinternals and NirSoft command names (for
+1. Whether neobox uses the Sysinternals and NirSoft command names (for
    example `pslist`) as aliases. Refer to [licensing.md](licensing.md).
-3. The applets for Phase 1.
+2. The applets for Phase 1.
