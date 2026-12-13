@@ -135,8 +135,11 @@ Not done yet: the remote computer (`\\computer`) option of `exec`,
 It operates on Windows 95 to 11 and uses the same process snapshot as
 `ps` (`src/lib/nbproc.cpp`). Refer to [applets.md](applets.md#taskmgr).
 
-Not done yet: the App history page, disk and network graphs, process
-icons, and the efficiency mode.
+The applet has more source files in `src/applets/taskmgr/`:
+`perfdata.cpp` reads the disk and network counters, and `procicon.cpp`
+finds the process icons.
+
+Not done yet: the App history page and the efficiency mode.
 
 ### Phase 3: more applets (done)
 
@@ -174,6 +177,7 @@ antivirus programs could block the full program.
 | `src/neobox.cpp` | Dispatcher, applet table and the `list` applet |
 | `src/applets.def` | The list of applets, their Windows families and their help text |
 | `src/applets/NAME.cpp` | One file for each applet |
+| `src/applets/NAME/` | More source files of a large applet (now only `taskmgr`) |
 | `src/lib/nbutil.cpp` | Run-time function loading, options, registry, time and text functions |
 | `src/lib/nbproc.cpp` | Process and thread snapshot for NT and 9x |
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
@@ -200,7 +204,8 @@ Refer to [building.md](building.md).
 3. If the applet needs more libraries, set `NEOBOX_LIBS_NAME` in
    `cmake/applets.cmake`. If the applet has a window, add its name to
    `NEOBOX_GUI_APPLETS`, so that its springboard opens no console
-   window.
+   window. If the applet has more source files, put them in
+   `src/applets/NAME/` and set `NEOBOX_SOURCES_NAME`.
 4. Get each function that Windows 95 does not have with `nb_proc()`.
    Do not import it.
 5. Add GoogleTest tests in `tests/applets/`. Start each test with

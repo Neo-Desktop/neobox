@@ -477,11 +477,12 @@ applet operates only on Windows ME and the NT family.
 
 ## taskmgr
 
-    taskmgr [-page name] [-selftest seconds]
+    taskmgr [-page name] [-resource n] [-selftest seconds]
 
 | Option | Function |
 | --- | --- |
 | `-page` | Open this page: `processes`, `performance`, `startup`, `users`, `details` or `services`. |
+| `-resource` | Select this card on the Performance page: 0 is the CPU, 1 is memory, 2 and more are the disks and the network adapters. |
 | `-selftest` | Show each page in turn and close after this number of seconds. For automatic tests. |
 
 The window has the layout of the Windows 11 Task Manager. The icons are
@@ -496,12 +497,29 @@ Windows 11. The icon of the current page is filled.
 
 | Page | Contents | Commands |
 | --- | --- | --- |
-| Processes | Apps and background processes: name, PID, status, CPU, memory (working set) | Run new task, End task |
-| Performance | CPU and memory graphs of the last 60 seconds, with statistics | Run new task |
+| Processes | Apps and background processes: icon, name, PID, status, CPU, memory (working set) | Run new task, End task |
+| Performance | CPU, memory, disk and network graphs of the last 60 seconds, with statistics | Run new task |
 | Startup apps | Run keys and Startup folders, with the enabled state of Windows 8 and later | Run new task |
 | Users | The users with a loaded profile (on 9x, the current user) | Run new task |
-| Details | Name, PID, status, CPU, private memory, threads, handles, priority | Run new task, End task |
+| Details | Icon, name, PID, status, CPU, private memory, threads, handles, priority | Run new task, End task |
 | Services | Name, PID, description, status (NT only) | Start, Stop, Restart |
+
+The Performance page shows one card for each resource:
+
+- CPU and Memory.
+- Disk N (with its drive letters): active time, read and write speed
+  and capacity, on the NT family. Windows NT 4.0 and 2000 give disk
+  data only after the command `diskperf -y` and a restart. On Windows
+  9x, one Disk card shows the read and write speed of all drives.
+- Each connected network adapter (Ethernet, Wi-Fi): send and receive
+  speed and link speed. This needs Windows 98, NT 4.0 SP4 or later.
+
+The page shows at most four disks. A dashed line shows the write speed
+of a disk and the send speed of a network adapter.
+
+The Processes and Details pages show the icon of each program. A process
+whose program the applet cannot read (for example "System") gets the
+icon of a program.
 
 Right-click a process for End task, End process tree and Set priority.
 The Delete key ends the selected process. Click a column header to sort.

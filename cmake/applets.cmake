@@ -8,6 +8,7 @@
 #   NEOBOX_APPLET_DEFINES    NB_WITH_name for each selected applet.
 #   NEOBOX_GUI_APPLETS       Applets that open a window.
 #   NEOBOX_LIBS_name         Libraries that the applet "name" needs.
+#   NEOBOX_SOURCES_name      More source files of the applet "name".
 
 file(GLOB applet_files RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/src/applets
      ${CMAKE_CURRENT_SOURCE_DIR}/src/applets/*.cpp)
@@ -23,6 +24,9 @@ list(SORT NEOBOX_ALL_APPLETS)
 set(NEOBOX_LIBS_ping wsock32)
 set(NEOBOX_LIBS_whois wsock32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
+
+# More source files of an applet, in a subdirectory with the applet name.
+set(NEOBOX_SOURCES_taskmgr src/applets/taskmgr/perfdata.cpp src/applets/taskmgr/procicon.cpp)
 
 # Applets that open a window. Their springboards have no console.
 set(NEOBOX_GUI_APPLETS taskmgr)

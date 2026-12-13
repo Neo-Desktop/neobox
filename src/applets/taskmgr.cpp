@@ -3,9 +3,11 @@
  * taskmgr.cpp - The "taskmgr" applet. A task manager with the layout of
  * the Windows 11 Task Manager, for Windows 95 to Windows 11.
  *
- * Usage: taskmgr [-page name] [-selftest seconds]
+ * Usage: taskmgr [-page name] [-resource n] [-selftest seconds]
  *   -page      Open this page: processes, performance, startup, users,
  *              details or services.
+ *   -resource  Select this card on the Performance page: 0 is the CPU,
+ *              1 is memory, then the disks and the network adapters.
  *   -selftest  Show each page in turn, then close after the given
  *              number of seconds. For automatic tests.
  *
@@ -32,6 +34,8 @@
 #include "../lib/nbproc.h"
 #include "../lib/nbsec.h"
 #include "../lib/nbutil.h"
+#include "taskmgr/perfdata.h"
+#include "taskmgr/procicon.h"
 #include "taskmgr_icons.h"
 
 /* ---------------------------------------------------------------- */
@@ -44,8 +48,8 @@
 #define TM_RUN_CLASS "NeoboxTaskManagerRun"
 
 #define TM_MAXCOL 8      /* Most columns of a page. */
+#define TM_IMAGENONE (-2) /* I_IMAGENONE: no image in a list view item. */
 #define TM_TEXT 96       /* Size of one cell text. */
-#define TM_HISTORY 60    /* Seconds of graph history. */
 #define TM_TIMER 1       /* Refresh timer. */
 #define TM_TEST_TIMER 2  /* Self-test timer. */
 
@@ -84,6 +88,7 @@ struct tm_row {
     char key[TM_TEXT];               /* Identity: PID or name. */
     DWORD pid;                       /* Process ID, or 0. */
     BOOL header;                     /* Group header row, for example "Apps (3)". */
+    int image;                       /* Icon index in the process image list, or -1. */
     char text[TM_MAXCOL][TM_TEXT];   /* Cell texts. */
     double num[TM_MAXCOL];           /* Cell numbers for sorting. */
 };
@@ -163,6 +168,8 @@ static const struct {
 static HINSTANCE tm_inst;
 static HWND tm_main, tm_nav, tm_list, tm_perf, tm_search;
 static HWND tm_btn[3];
+static HIMAGELIST tm_il_spacer; /* Empty images: they set the row height. */
+static HIMAGELIST tm_il_procs;  /* Process icons. */
 static HFONT tm_font, tm_font_bold, tm_font_title, tm_font_big;
 static struct tm_theme tm_col_theme;
 static HBRUSH tm_brush_bg, tm_brush_content;
@@ -190,7 +197,9 @@ static double tm_cpu_hist[TM_HISTORY];
 static double tm_mem_hist[TM_HISTORY];
 static double tm_cpu_now;
 static ULONGLONG tm_mem_total, tm_mem_used, tm_commit_total, tm_commit_used;
-static int tm_perf_sel; /* 0 = CPU, 1 = Memory */
+static int tm_perf_sel; /* 0 = CPU, 1 = Memory, 2 and more: tm_res */
+static struct tm_res tm_res[TM_MAXRES]; /* Disks and network adapters. */
+static int tm_nres;
 static BOOL tm_9x_cpu_started;
 static BOOL tm_hist_started;
 
@@ -375,6 +384,7 @@ static struct tm_row *tm_add_row(void)
         return NULL;
     tm_rows = r;
     memset(&tm_rows[tm_nrows], 0, sizeof *tm_rows);
+    tm_rows[tm_nrows].image = -1;
     return &tm_rows[tm_nrows++];
 }
 
@@ -523,6 +533,7 @@ static void tm_collect(void)
     tm_cpu_hist[TM_HISTORY - 1] = tm_cpu_now;
     tm_mem_hist[TM_HISTORY - 1] =
         tm_mem_total ? (double)tm_mem_used * 100.0 / (double)tm_mem_total : 0.0;
+    tm_res_update(tm_res, tm_nres);
 }
 
 /* State of tm_enum_windows: the PIDs that own a visible top window. */
@@ -640,6 +651,7 @@ static void tm_rows_processes(BOOL details)
             break;
         sprintf(r->key, "%lu", (unsigned long)p->pid);
         r->pid = p->pid;
+        r->image = tm_icons_get(p->pid, p->create);
         lstrcpynA(r->text[0], name, TM_TEXT);
         sprintf(r->text[1], "%lu", (unsigned long)p->pid);
         r->num[1] = (double)p->pid;
@@ -1076,6 +1088,18 @@ static void tm_list_refresh(void)
             if (strcmp(old, tm_rows[i].text[c]) != 0) {
                 it.pszText = tm_rows[i].text[c];
                 SendMessageA(tm_list, LVM_SETITEMTEXTA, (WPARAM)i, (LPARAM)&it);
+            }
+        }
+        {
+            /* Header rows and pages without icons show no image. */
+            int image = tm_rows[i].image >= 0 ? tm_rows[i].image : TM_IMAGENONE;
+            memset(&it, 0, sizeof it);
+            it.mask = LVIF_IMAGE;
+            it.iItem = i;
+            SendMessageA(tm_list, LVM_GETITEMA, 0, (LPARAM)&it);
+            if (it.iImage != image) {
+                it.iImage = image;
+                SendMessageA(tm_list, LVM_SETITEMA, 0, (LPARAM)&it);
             }
         }
         if ((ListView_GetItemState(tm_list, i, LVIS_SELECTED) & LVIS_SELECTED) !=
@@ -1546,10 +1570,96 @@ static LRESULT CALLBACK tm_nav_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 /* ---------------------------------------------------------------- */
 
 /*
- * Draws a history graph into r: a grid, a filled area and a line. max
- * is the value at the top of the graph.
+ * Writes a rate with one decimal and a unit into buf: base is 1000 for
+ * bits ("Kbps") or 1024 for bytes ("KB/s"). Values below the first
+ * unit show as "0".
  */
-static void tm_draw_graph(HDC dc, const RECT *r, const double *hist, double max, BOOL grid)
+static void tm_rate(double v, BOOL bits, char *buf)
+{
+    static const char *const bit_units[] = {"Kbps", "Mbps", "Gbps", "Tbps"};
+    static const char *const byte_units[] = {"KB/s", "MB/s", "GB/s", "TB/s"};
+    const char *const *units = bits ? bit_units : byte_units;
+    double base = bits ? 1000.0 : 1024.0;
+    unsigned long t;
+    int u = 0;
+
+    v /= base;
+    while (v >= base && u < 3) {
+        v /= base;
+        u++;
+    }
+    t = (unsigned long)(v * 10.0 + 0.5);
+    if (t == 0)
+        sprintf(buf, "0 %s", units[u]);
+    else if (t >= 1000)
+        sprintf(buf, "%lu %s", t / 10UL, units[u]);
+    else
+        sprintf(buf, "%lu.%lu %s", t / 10UL, t % 10UL, units[u]);
+}
+
+/*
+ * Returns the number of resource cards: CPU, memory, then the disks
+ * and the network adapters.
+ */
+static int tm_card_count(void)
+{
+    return 2 + tm_nres;
+}
+
+/*
+ * Returns the graph color of a card, as Windows 11 shows it: blue for
+ * the CPU (the accent color), purple for memory, green for disks and
+ * orange for networks.
+ */
+static COLORREF tm_card_color(int card)
+{
+    BOOL dark = GetRValue(tm_col_theme.content) < 128;
+    if (card == 0)
+        return tm_col_theme.accent;
+    if (card == 1)
+        return dark ? RGB(200, 120, 230) : RGB(139, 18, 174);
+    if (tm_res[card - 2].kind == TM_RES_DISK)
+        return dark ? RGB(120, 200, 70) : RGB(77, 166, 12);
+    return dark ? RGB(230, 150, 70) : RGB(167, 79, 1);
+}
+
+/*
+ * Returns a color between the graph color c and the content
+ * background: one part c and three parts background.
+ */
+static COLORREF tm_light(COLORREF c)
+{
+    return RGB((GetRValue(c) + GetRValue(tm_col_theme.content) * 3) / 4,
+               (GetGValue(c) + GetGValue(tm_col_theme.content) * 3) / 4,
+               (GetBValue(c) + GetBValue(tm_col_theme.content) * 3) / 4);
+}
+
+/*
+ * Calculates the points of a history in r. max is the value at the
+ * top of r. pts must have TM_HISTORY entries.
+ */
+static void tm_graph_points(const RECT *r, const double *hist, double max, POINT *pts)
+{
+    int w = r->right - r->left, h = r->bottom - r->top, i;
+    for (i = 0; i < TM_HISTORY; i++) {
+        double v = max > 0.0 ? hist[i] / max : 0.0;
+        if (v > 1.0)
+            v = 1.0;
+        if (v < 0.0)
+            v = 0.0;
+        pts[i].x = r->left + (w - 1) * i / (TM_HISTORY - 1);
+        pts[i].y = r->bottom - 1 - (int)(v * (double)(h - 2));
+    }
+}
+
+/*
+ * Draws a history graph into r: a grid, a filled area and a line, in
+ * the color c. max is the value at the top of the graph. If hist2 is
+ * not NULL, the graph also shows it as a dashed line without fill
+ * (for example the send rate of a network adapter).
+ */
+static void tm_draw_graph(HDC dc, const RECT *r, const double *hist, const double *hist2,
+                          double max, BOOL grid, COLORREF c)
 {
     POINT pts[TM_HISTORY + 2];
     HPEN line, gridpen, border;
@@ -1572,19 +1682,13 @@ static void tm_draw_graph(HDC dc, const RECT *r, const double *hist, double max,
         SelectObject(dc, op);
         DeleteObject(gridpen);
     }
-    for (i = 0; i < TM_HISTORY; i++) {
-        double v = hist[i] / max;
-        if (v > 1.0)
-            v = 1.0;
-        pts[i].x = r->left + (w - 1) * i / (TM_HISTORY - 1);
-        pts[i].y = r->bottom - 1 - (int)(v * (double)(h - 2));
-    }
+    tm_graph_points(r, hist, max, pts);
     pts[TM_HISTORY].x = r->right - 1;
     pts[TM_HISTORY].y = r->bottom - 1;
     pts[TM_HISTORY + 1].x = r->left;
     pts[TM_HISTORY + 1].y = r->bottom - 1;
 
-    fill = CreateSolidBrush(tm_col_theme.fill);
+    fill = CreateSolidBrush(tm_light(c));
     line = CreatePen(PS_NULL, 0, 0);
     ob = SelectObject(dc, fill);
     op = SelectObject(dc, line);
@@ -1594,13 +1698,24 @@ static void tm_draw_graph(HDC dc, const RECT *r, const double *hist, double max,
     DeleteObject(fill);
     DeleteObject(line);
 
-    line = CreatePen(PS_SOLID, tm_px(1), tm_col_theme.accent);
+    line = CreatePen(PS_SOLID, tm_px(1), c);
     op = SelectObject(dc, line);
     Polyline(dc, pts, TM_HISTORY);
     SelectObject(dc, op);
     DeleteObject(line);
 
-    border = CreatePen(PS_SOLID, 1, tm_col_theme.accent);
+    if (hist2 != NULL) {
+        /* Windows 9x draws dashed pens only with a width of 1. */
+        tm_graph_points(r, hist2, max, pts);
+        line = CreatePen(PS_DOT, 1, c);
+        op = SelectObject(dc, line);
+        SetBkMode(dc, TRANSPARENT);
+        Polyline(dc, pts, TM_HISTORY);
+        SelectObject(dc, op);
+        DeleteObject(line);
+    }
+
+    border = CreatePen(PS_SOLID, 1, c);
     op = SelectObject(dc, border);
     ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
     Rectangle(dc, r->left, r->top, r->right, r->bottom);
@@ -1632,6 +1747,143 @@ static void tm_draw_stat(HDC dc, int x, int y, const char *label, const char *va
 }
 
 /*
+ * Writes the labels of a graph: the name and the top value above it,
+ * the time and "0" below it.
+ */
+static void tm_graph_labels(HDC dc, const RECT *g, const char *name, const char *top)
+{
+    HGDIOBJ of = SelectObject(dc, tm_font);
+    RECT l = *g;
+
+    SetTextColor(dc, tm_col_theme.subtle);
+    l.top = g->top - tm_px(18);
+    l.bottom = g->top;
+    DrawTextA(dc, name, -1, &l, DT_LEFT | DT_SINGLELINE);
+    DrawTextA(dc, top, -1, &l, DT_RIGHT | DT_SINGLELINE);
+    l.top = g->bottom + tm_px(2);
+    l.bottom = l.top + tm_px(18);
+    DrawTextA(dc, "60 seconds", -1, &l, DT_LEFT | DT_SINGLELINE);
+    DrawTextA(dc, "0", -1, &l, DT_RIGHT | DT_SINGLELINE);
+    SelectObject(dc, of);
+}
+
+/*
+ * Writes the second line of a resource card into buf, for example
+ * "12%" or "S: 0 Kbps R: 8.0 Kbps".
+ */
+static void tm_card_text(int card, char *buf)
+{
+    char b[64], c[64];
+    if (card == 0) {
+        tm_pct(tm_cpu_now, buf);
+    } else if (card == 1) {
+        tm_bytes(tm_mem_used, b);
+        tm_bytes(tm_mem_total, c);
+        sprintf(buf, "%s / %s", b, c);
+    } else {
+        const struct tm_res *r = &tm_res[card - 2];
+        if (r->kind == TM_RES_DISK && r->has_active) {
+            unsigned long t = (unsigned long)(r->active + 0.5);
+            sprintf(buf, "%lu%%", t);
+        } else if (r->kind == TM_RES_DISK) {
+            tm_rate(r->rate1 + r->rate2, FALSE, buf);
+        } else {
+            tm_rate(r->rate2, TRUE, b);
+            tm_rate(r->rate1, TRUE, c);
+            sprintf(buf, "S: %s R: %s", b, c);
+        }
+    }
+}
+
+/*
+ * Draws the small graph of a resource card into r.
+ */
+static void tm_card_graph(HDC dc, const RECT *r, int card)
+{
+    COLORREF color = tm_card_color(card);
+    if (card == 0) {
+        tm_draw_graph(dc, r, tm_cpu_hist, NULL, 100.0, FALSE, color);
+    } else if (card == 1) {
+        tm_draw_graph(dc, r, tm_mem_hist, NULL, 100.0, FALSE, color);
+    } else {
+        const struct tm_res *res = &tm_res[card - 2];
+        if (res->kind == TM_RES_DISK && res->has_active)
+            tm_draw_graph(dc, r, res->hist, NULL, 100.0, FALSE, color);
+        else
+            tm_draw_graph(dc, r, res->hist1, res->hist2,
+                          tm_res_scale(res->hist1, res->hist2,
+                                       res->kind == TM_RES_NET ? 10000.0 : 102400.0),
+                          FALSE, color);
+    }
+}
+
+/*
+ * Paints the details of a disk or network resource: the header, the
+ * graphs and the statistics, at the right of the cards.
+ */
+static void tm_paint_res(HDC dc, const RECT *rc, const RECT *head, const struct tm_res *res,
+                         COLORREF color)
+{
+    RECT g = *head, g2;
+    char a[64], b[64];
+    int x, y, step = tm_px(130);
+    BOOL net = res->kind == TM_RES_NET;
+    double scale = tm_res_scale(res->hist1, res->hist2, net ? 10000.0 : 102400.0);
+
+    g.top = head->bottom + tm_px(20);
+    g.bottom = rc->bottom - tm_px(150);
+    if (g.bottom < g.top + tm_px(60))
+        g.bottom = g.top + tm_px(60);
+    if (!net && res->has_active) {
+        /* Two graphs: the active time, and the transfer rate below it. */
+        int total = g.bottom - g.top;
+        g2 = g;
+        g.bottom = g.top + total * 3 / 5;
+        g2.top = g.bottom + tm_px(44);
+        if (g2.top > g2.bottom - tm_px(30))
+            g2.top = g2.bottom - tm_px(30);
+        tm_graph_labels(dc, &g, "Active time", "100%");
+        tm_draw_graph(dc, &g, res->hist, NULL, 100.0, TRUE, color);
+        tm_rate(scale, FALSE, a);
+        tm_graph_labels(dc, &g2, "Disk transfer rate", a);
+        tm_draw_graph(dc, &g2, res->hist1, res->hist2, scale, TRUE, color);
+        g = g2;
+    } else {
+        tm_rate(scale, net, a);
+        tm_graph_labels(dc, &g, net ? "Throughput" : "Disk transfer rate", a);
+        tm_draw_graph(dc, &g, res->hist1, res->hist2, scale, TRUE, color);
+    }
+
+    x = g.left;
+    y = g.bottom + tm_px(30);
+    if (net) {
+        tm_rate(res->rate2, TRUE, a);
+        tm_draw_stat(dc, x, y, "Send", a);
+        tm_rate(res->rate1, TRUE, a);
+        tm_draw_stat(dc, x + step, y, "Receive", a);
+        if (res->capacity != 0) {
+            tm_rate((double)res->capacity, TRUE, a);
+            tm_draw_stat(dc, x + step * 2, y, "Link speed", a);
+        }
+        return;
+    }
+    if (res->has_active) {
+        unsigned long t = (unsigned long)(res->active + 0.5);
+        sprintf(a, "%lu%%", t);
+        tm_draw_stat(dc, x, y, "Active time", a);
+        x += step;
+    }
+    tm_rate(res->rate1, FALSE, a);
+    tm_draw_stat(dc, x, y, "Read speed", a);
+    tm_rate(res->rate2, FALSE, a);
+    tm_draw_stat(dc, x + step, y, "Write speed", a);
+    if (res->capacity != 0) {
+        tm_bytes(res->capacity, b);
+        tm_draw_stat(dc, x + step * 2, y, "Capacity", b);
+    }
+}
+
+/*
  * Paints the Performance page: the resource cards at the left, and the
  * graph and statistics of the selected resource at the right.
  */
@@ -1644,11 +1896,14 @@ static void tm_perf_paint(HWND hwnd)
     HBITMAP bmp;
     HGDIOBJ obmp, of;
     char a[64], b[64], c[64], line[160];
-    int card_w = tm_px(220), card_h = tm_px(64), i;
+    int card_w = tm_px(220), card_h = tm_px(64), i, ncards = tm_card_count();
     DWORD threads = 0, handles = 0;
     SYSTEM_INFO si;
-    char cpu_name[128];
+    char cpu_name[160];
+    const char *title;
 
+    if (tm_perf_sel >= ncards)
+        tm_perf_sel = 0;
     GetClientRect(hwnd, &rc);
     dc = CreateCompatibleDC(wdc);
     bmp = CreateCompatibleBitmap(wdc, rc.right > 0 ? rc.right : 1, rc.bottom > 0 ? rc.bottom : 1);
@@ -1657,7 +1912,7 @@ static void tm_perf_paint(HWND hwnd)
     SetBkMode(dc, TRANSPARENT);
 
     /* Cards. */
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < ncards; i++) {
         RECT card, mini, t;
         card.left = tm_px(8);
         card.right = card.left + card_w;
@@ -1669,48 +1924,54 @@ static void tm_perf_paint(HWND hwnd)
         mini.top = card.top + tm_px(10);
         mini.right = mini.left + tm_px(64);
         mini.bottom = card.bottom - tm_px(10);
-        tm_draw_graph(dc, &mini, i == 0 ? tm_cpu_hist : tm_mem_hist, 100.0, FALSE);
+        tm_card_graph(dc, &mini, i);
         t.left = mini.right + tm_px(10);
         t.right = card.right - tm_px(4);
         t.top = card.top + tm_px(12);
         t.bottom = t.top + tm_px(20);
         of = SelectObject(dc, tm_font_bold);
         SetTextColor(dc, tm_col_theme.text);
-        DrawTextA(dc, i == 0 ? "CPU" : "Memory", -1, &t, DT_LEFT | DT_SINGLELINE);
+        DrawTextA(dc, i == 0 ? "CPU" : i == 1 ? "Memory" : tm_res[i - 2].title, -1, &t,
+                  DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
         SelectObject(dc, tm_font);
         SetTextColor(dc, tm_col_theme.subtle);
         t.top += tm_px(20);
         t.bottom += tm_px(20);
-        if (i == 0) {
-            tm_pct(tm_cpu_now, a);
-        } else {
-            tm_bytes(tm_mem_used, b);
-            tm_bytes(tm_mem_total, c);
-            sprintf(a, "%s / %s", b, c);
-        }
-        DrawTextA(dc, a, -1, &t, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
+        tm_card_text(i, a);
+        DrawTextA(dc, a, -1, &t, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
         SelectObject(dc, of);
     }
 
-    /* Header and graph of the selected resource. */
+    /* Header of the selected resource. */
     r.left = card_w + tm_px(28);
     r.right = rc.right - tm_px(16);
     r.top = tm_px(8);
     r.bottom = r.top + tm_px(36);
-    of = SelectObject(dc, tm_font_title);
-    SetTextColor(dc, tm_col_theme.text);
-    DrawTextA(dc, tm_perf_sel == 0 ? "CPU" : "Memory", -1, &r, DT_LEFT | DT_SINGLELINE);
-    SelectObject(dc, tm_font);
     GetSystemInfo(&si);
     if (tm_perf_sel == 0) {
+        title = "CPU";
         if (!nb_reg_string(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
                            "ProcessorNameString", cpu_name, sizeof cpu_name, 0))
             sprintf(cpu_name, "x86 Family %u", (unsigned)si.wProcessorLevel);
-    } else {
+    } else if (tm_perf_sel == 1) {
+        title = "Memory";
         tm_bytes(tm_mem_total, cpu_name);
+    } else {
+        title = tm_res[tm_perf_sel - 2].title;
+        lstrcpynA(cpu_name, tm_res[tm_perf_sel - 2].detail, sizeof cpu_name);
     }
-    DrawTextA(dc, cpu_name, -1, &r, DT_RIGHT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+    of = SelectObject(dc, tm_font_title);
+    SetTextColor(dc, tm_col_theme.text);
+    DrawTextA(dc, title, -1, &r, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+    SelectObject(dc, tm_font);
+    DrawTextA(dc, cpu_name, -1, &r,
+              DT_RIGHT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS | DT_NOPREFIX);
     SelectObject(dc, of);
+
+    if (tm_perf_sel >= 2) {
+        tm_paint_res(dc, &rc, &r, &tm_res[tm_perf_sel - 2], tm_card_color(tm_perf_sel));
+        goto done;
+    }
 
     g.left = r.left;
     g.right = r.right;
@@ -1718,22 +1979,9 @@ static void tm_perf_paint(HWND hwnd)
     g.bottom = rc.bottom - tm_px(150);
     if (g.bottom < g.top + tm_px(60))
         g.bottom = g.top + tm_px(60);
-    of = SelectObject(dc, tm_font);
-    SetTextColor(dc, tm_col_theme.subtle);
-    {
-        RECT l = g;
-        l.top = g.top - tm_px(18);
-        l.bottom = g.top;
-        DrawTextA(dc, tm_perf_sel == 0 ? "% Utilization" : "Memory usage", -1, &l,
-                  DT_LEFT | DT_SINGLELINE);
-        DrawTextA(dc, "100%", -1, &l, DT_RIGHT | DT_SINGLELINE);
-        l.top = g.bottom + tm_px(2);
-        l.bottom = l.top + tm_px(18);
-        DrawTextA(dc, "60 seconds", -1, &l, DT_LEFT | DT_SINGLELINE);
-        DrawTextA(dc, "0", -1, &l, DT_RIGHT | DT_SINGLELINE);
-    }
-    SelectObject(dc, of);
-    tm_draw_graph(dc, &g, tm_perf_sel == 0 ? tm_cpu_hist : tm_mem_hist, 100.0, TRUE);
+    tm_graph_labels(dc, &g, tm_perf_sel == 0 ? "% Utilization" : "Memory usage", "100%");
+    tm_draw_graph(dc, &g, tm_perf_sel == 0 ? tm_cpu_hist : tm_mem_hist, NULL, 100.0, TRUE,
+                  tm_card_color(tm_perf_sel));
 
     /* Statistics. */
     for (i = 0; i < (int)tm_procs.count; i++) {
@@ -1772,6 +2020,7 @@ static void tm_perf_paint(HWND hwnd)
         }
     }
 
+done:
     BitBlt(wdc, 0, 0, rc.right, rc.bottom, dc, 0, 0, SRCCOPY);
     SelectObject(dc, obmp);
     DeleteObject(bmp);
@@ -1795,7 +2044,7 @@ static LRESULT CALLBACK tm_perf_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         int card_h = tm_px(64) + tm_px(6);
         if (x < tm_px(230) && y >= tm_px(8)) {
             int i = (y - tm_px(8)) / card_h;
-            if (i >= 0 && i < 2) {
+            if (i >= 0 && i < tm_card_count()) {
                 tm_perf_sel = i;
                 InvalidateRect(hwnd, NULL, FALSE);
             }
@@ -1886,6 +2135,12 @@ static void tm_show_page(enum tm_page page)
     tm_sel_key[0] = '\0';
     if (tm_pages[page].ncols > 0) {
         ShowWindow(tm_perf, SW_HIDE);
+        /* Only the Processes and Details pages show icons. */
+        ListView_SetImageList(tm_list,
+                              (page == TM_PROCESSES || page == TM_DETAILS) && tm_il_procs != NULL
+                                  ? tm_il_procs
+                                  : tm_il_spacer,
+                              LVSIL_SMALL);
         tm_list_columns();
         tm_list_refresh();
         ShowWindow(tm_list, SW_SHOW);
@@ -1976,7 +2231,7 @@ static void tm_create_children(HWND hwnd)
                              tm_inst, NULL);
     tm_list = CreateWindowExA(0, WC_LISTVIEWA, "",
                               WS_CHILD | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL |
-                                  LVS_SHOWSELALWAYS,
+                                  LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS,
                               0, 0, 0, 0, hwnd, (HMENU)TM_ID_LIST, tm_inst, NULL);
     /* LVS_EX_FULLROWSELECT needs comctl32 4.70; older versions ignore it. */
     SendMessageA(tm_list, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
@@ -1985,9 +2240,12 @@ static void tm_create_children(HWND hwnd)
         /* The row height of a report list view is at least the height
          * of its small images. An empty image list makes rows taller,
          * as in Windows 11. ImageList_Create is in Windows 95. */
-        HIMAGELIST il = ImageList_Create(1, tm_px(30), ILC_COLOR, 0, 1);
-        if (il != NULL)
-            ListView_SetImageList(tm_list, il, LVSIL_SMALL);
+        tm_il_spacer = ImageList_Create(1, tm_px(30), ILC_COLOR, 0, 1);
+        if (tm_il_spacer != NULL)
+            ListView_SetImageList(tm_list, tm_il_spacer, LVSIL_SMALL);
+        /* The process icons have the same height, so that the rows of
+         * all pages are the same. */
+        tm_il_procs = tm_icons_create(tm_px(24), tm_px(30), tm_px(16), tm_col_theme.content);
     }
     ListView_SetBkColor(tm_list, tm_col_theme.content);
     ListView_SetTextBkColor(tm_list, tm_col_theme.content);
@@ -2060,6 +2318,7 @@ static LRESULT CALLBACK tm_main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             }
         } else if (wp == TM_TEST_TIMER) {
             tm_test_ticks++;
+            tm_perf_sel = (int)(tm_test_ticks % (unsigned long)tm_card_count());
             tm_show_page((enum tm_page)(tm_test_ticks % TM_PAGE_COUNT));
             if (tm_test_ticks == 3) {
                 tm_nav_wide = FALSE;
@@ -2192,7 +2451,7 @@ int nb_applet_taskmgr(int argc, char **argv)
     int c, i;
 
     memset(&g, 0, sizeof g);
-    while ((c = nb_getopt(argc, argv, "p:s:h?", &g)) != -1) {
+    while ((c = nb_getopt(argc, argv, "p:r:s:h?", &g)) != -1) {
         if (c == 'p') {
             /* -page NAME: nb_getopt reads "-p" and "age" as its argument;
              * the name is then the next argument. */
@@ -2202,6 +2461,14 @@ int nb_applet_taskmgr(int argc, char **argv)
             for (i = 0; i < TM_PAGE_COUNT; i++)
                 if (_stricmp(name, tm_pages[i].name) == 0)
                     start = (enum tm_page)i;
+        } else if (c == 'r') {
+            /* -resource N: the card that the Performance page selects. */
+            const char *v = g.arg;
+            unsigned long n = 0;
+            if (_stricmp(v, "esource") == 0 && g.index < argc)
+                v = argv[g.index++];
+            if (nb_parse_ulong(v, &n))
+                tm_perf_sel = (int)n;
         } else if (c == 's') {
             const char *v = g.arg;
             if (_stricmp(v, "elftest") == 0 && g.index < argc)
@@ -2209,7 +2476,7 @@ int nb_applet_taskmgr(int argc, char **argv)
             if (!nb_parse_ulong(v, &secs))
                 secs = 5;
         } else {
-            fprintf(stderr, "Usage: taskmgr [-page name] [-selftest seconds]\n");
+            fprintf(stderr, "Usage: taskmgr [-page name] [-resource n] [-selftest seconds]\n");
             return c == 'h' ? 0 : 1;
         }
     }
@@ -2242,6 +2509,7 @@ int nb_applet_taskmgr(int argc, char **argv)
     }
 
     /* Two snapshots, so that the first CPU values are correct. */
+    tm_nres = tm_res_init(tm_res, TM_MAXRES);
     tm_collect();
     Sleep(100);
     tm_collect();
@@ -2268,6 +2536,9 @@ int nb_applet_taskmgr(int argc, char **argv)
         DispatchMessageA(&m);
     }
 
+    tm_icons_destroy();
+    if (tm_il_spacer != NULL)
+        ImageList_Destroy(tm_il_spacer);
     nb_proc_free(&tm_procs);
     nb_free(tm_prev);
     nb_free(tm_cpu_pct);

@@ -26,11 +26,17 @@ if [ -z "$DISPLAY" ]; then
 fi
 
 failures=0
-for page in processes performance startup users details services; do
-    "$wine" "$dir/neobox.exe" taskmgr -page "$page" -selftest 0 >/dev/null 2>&1 &
+# "performance-N" selects card N of the Performance page: 2 and later
+# are the disks and the network adapters.
+for shot in processes performance performance-2 performance-3 startup users details services; do
+    page=${shot%%-*}
+    resource=0
+    [ "$page" != "$shot" ] && resource=${shot#*-}
+    "$wine" "$dir/neobox.exe" taskmgr -page "$page" -resource "$resource" -selftest 0 \
+        >/dev/null 2>&1 &
     app=$!
     sleep 8
-    import -window root "$out/taskmgr-$page.png" || failures=$((failures + 1))
+    import -window root "$out/taskmgr-$shot.png" || failures=$((failures + 1))
     kill $app 2>/dev/null
     "${WINESERVER:-wineserver}" -k 2>/dev/null
     sleep 1
