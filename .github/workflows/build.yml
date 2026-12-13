@@ -65,3 +65,11 @@ jobs:
         with:
           name: screenshots
           path: screenshots/
+      - name: Print the screenshots as base64 (for review without artifact access)
+        if: always()
+        run: |
+          for f in screenshots/*/*.png; do
+            echo "=== $f"
+            convert "$f" -resize 70% -quality 70 jpg:- | base64 -w 0
+            echo
+          done
