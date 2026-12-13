@@ -186,6 +186,8 @@ antivirus programs could block the full program.
 | `tests/unit/` | GoogleTest unit tests of `src/lib/` |
 | `tests/applets/` | GoogleTest tests that run `neobox.exe` and the springboards |
 | `tests/screenshot.sh` | Screenshots of `taskmgr` in Wine on Xvfb |
+| `tools/gen-icons.py` | Makes `taskmgr_icons.h` from the Fluent UI icons |
+| `tools/check-docs.py` | Finds functions that have no documentation comment |
 | `docs/` | Technical documents |
 
 ### 7.1 Select applets at build time

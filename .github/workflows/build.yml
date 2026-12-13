@@ -5,6 +5,13 @@ on:
   pull_request:
 
 jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that each function has a documentation comment
+        run: python3 tools/check-docs.py
+
   build:
     runs-on: ubuntu-latest
     container: ghcr.io/clang-retro/win32:latest
@@ -27,6 +34,7 @@ jobs:
             -DNEOBOX_APPLETS="ps,kill" -DNEOBOX_SPRINGBOARDS=OFF -DNEOBOX_BUILD_TESTS=OFF
           cmake --build build/subset
           test -e build/subset/neobox.exe
+          test ! -e build/subset/nbps.exe
           test ! -e build/subset/ps.exe
       - name: Build all applets and the tests for x86
         run: |

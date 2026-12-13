@@ -30,6 +30,16 @@ the applets. Use the Windows API and the functions in `src/lib/`.
 
 The test programs use the full C++ standard library and GoogleTest.
 
+Each function must have a documentation comment immediately above it.
+For a header, put the comment above the declaration. Write the comments
+in ASD-STE100 Simplified Technical English. `tools/check-docs.py` finds
+the functions that have no comment:
+
+    python3 tools/check-docs.py
+
+The script also examines the Python functions in `tools/` (they must
+have a docstring).
+
 ## Procedure on Linux
 
 1. Install the compiler and the Windows sysroots:
@@ -89,7 +99,9 @@ are two test programs:
 | `neobox_unit_tests.exe` | Tests of the shared functions in `src/lib/`. |
 | `neobox_applet_tests.exe` | Starts `neobox.exe` and the springboards, and examines their output and exit codes. |
 
-Run the tests with `ctest`. On Linux, `ctest` runs the programs in Wine:
+Run the tests with `ctest`. On Linux, `ctest` runs the programs in Wine.
+If CMake finds Python 3, `ctest` also runs `tools/check-docs.py` as the
+test `docs`:
 
     ctest --preset x86
 
@@ -122,11 +134,13 @@ virtual X screen:
 The GitHub Actions workflow `.github/workflows/build.yml` does these
 steps for each push:
 
-1. It configures and builds a subset of applets without springboards,
+1. It runs `tools/check-docs.py`, so that each function has a
+   documentation comment.
+2. It configures and builds a subset of applets without springboards,
    and makes sure that the subset is correct.
-2. It builds the x86 and the x64 presets with the tests in the
+3. It builds the x86 and the x64 presets with the tests in the
    `ghcr.io/clang-retro/win32` image.
-3. It runs `check-imports.py` on the x86 programs, if the image has it.
-4. It keeps the programs as a workflow artifact with the name `neobox`.
-5. It runs the two test programs in Wine for x86 and x64, on a virtual
+4. It runs `check-imports.py` on the x86 programs, if the image has it.
+5. It keeps the programs as a workflow artifact with the name `neobox`.
+6. It runs the two test programs in Wine for x86 and x64, on a virtual
    X screen, and saves screenshots of the task manager.

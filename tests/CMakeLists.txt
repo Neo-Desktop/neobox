@@ -73,3 +73,9 @@ if(NEOBOX_SPRINGBOARDS)
     endforeach()
 endif()
 add_test(NAME applets COMMAND neobox_applet_tests)
+
+# Each function must have a documentation comment.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME docs COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check-docs.py)
+endif()
