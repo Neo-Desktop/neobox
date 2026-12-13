@@ -2,10 +2,9 @@
 /*
  * neobox.c - The multi-call dispatcher of neobox.
  *
- * neobox finds the applet to run in one of two ways:
- *   1. From the name of the program file. If the file is "uptime.exe",
- *      neobox runs the "uptime" applet.
- *   2. From the first argument. "neobox uptime" runs the "uptime" applet.
+ * neobox runs the applet that the first argument names. For example,
+ * "neobox uptime" runs the "uptime" applet. A springboard program
+ * (springboard.c), such as uptime.exe, starts neobox in this way.
  *
  * This file uses only ANSI ("A") Windows functions, so that it operates
  * on Windows 95 and later.
@@ -32,33 +31,6 @@ BOOL nb_is_win9x(void)
 {
     /* GetVersion sets the high bit on Windows 9x and Win32s. */
     return (GetVersion() & 0x80000000UL) != 0;
-}
-
-/*
- * Copies the base name of a path into buf, without the directory and
- * without the ".exe" extension, in lowercase. size is the size of buf.
- */
-static void nb_base_name(const char *path, char *buf, size_t size)
-{
-    const char *start = path;
-    const char *p;
-    size_t len;
-    size_t i;
-
-    for (p = path; *p != '\0'; p++) {
-        if (*p == '\\' || *p == '/' || *p == ':')
-            start = p + 1;
-    }
-    len = strlen(start);
-    if (len >= 4 && _stricmp(start + len - 4, ".exe") == 0)
-        len -= 4;
-    if (len >= size)
-        len = size - 1;
-    for (i = 0; i < len; i++) {
-        char c = start[i];
-        buf[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
-    }
-    buf[len] = '\0';
 }
 
 /*
@@ -99,27 +71,18 @@ static void nb_usage(void)
 {
     printf("neobox - a multi-call toolbox for Windows 95 to Windows 11\n\n"
            "Usage: neobox APPLET [ARGUMENTS]\n"
-           "   or: APPLET [ARGUMENTS]  (with neobox.exe copied to APPLET.exe)\n\n"
+           "   or: APPLET [ARGUMENTS]  (with the APPLET.exe springboard)\n\n"
            "Type \"neobox list\" to show the applets.\n");
 }
 
 /*
- * Program entry. Finds the applet from the program name or from the
- * first argument, and runs it.
+ * Program entry. Finds the applet that the first argument names, and
+ * runs it.
  */
 int main(int argc, char **argv)
 {
-    char self[MAX_PATH];
     const struct nb_applet *a;
 
-    nb_base_name(argc > 0 ? argv[0] : "neobox", self, sizeof self);
-
-    /* Mode 1: the program file has the name of an applet. */
-    a = nb_find_applet(self);
-    if (a != NULL)
-        return nb_run(a, argc, argv);
-
-    /* Mode 2: the first argument is the name of an applet. */
     if (argc < 2 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "/?") == 0 ||
         strcmp(argv[1], "--help") == 0) {
         nb_usage();

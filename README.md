@@ -6,8 +6,9 @@ Sysinternals and NirSoft utilities. neobox operates on Windows 95 to
 Windows 11. The code is new. It does not contain Sysinternals or NirSoft
 code or files.
 
-Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool,
-or copy `neobox.exe` to `TOOL.exe`.
+Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool.
+Each tool also has a small `TOOL.exe` program that starts neobox with
+that tool.
 
 The project is in the design stage. Refer to these documents:
 

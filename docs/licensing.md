@@ -72,9 +72,8 @@ Each applet copies the functions of a utility, not its code.
 NirSoft author. Do not use these names in the name, icon or branding of
 neobox. You can say that an applet is "compatible with" a utility.
 
-Commands such as `pslist` or `nircmd` as aliases make migration easy.
-They also look like the original products. The project owner must decide
-whether to use them.
+neobox does not use the program names of these utilities (for example
+`pslist` or `nircmd`) as applet names, springboard names or aliases.
 
 ## 3. The neobox license
 

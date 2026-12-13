@@ -25,30 +25,47 @@ this gap with new code that you can build for all of these versions.
 5. If an applet cannot operate on a Windows family, the applet tells the
    user. It does not crash.
 
-## 3. Multi-call model
+## 3. Multi-call model and springboards
 
-The dispatcher (`src/neobox.c`) finds the applet in one of two ways:
+`neobox.exe` runs the applet that its first argument names. For example,
+`neobox uptime` runs the `uptime` applet.
 
-| Method | Example | Result |
-| --- | --- | --- |
-| Program file name | `uptime.exe` | Runs the `uptime` applet |
-| First argument | `neobox uptime` | Runs the `uptime` applet |
+For each applet, the build also makes a springboard program, for
+example `uptime.exe` (`src/springboard.c`). The springboard does these
+steps:
 
-Windows 9x and FAT volumes do not have links. Thus a future `install`
-applet will copy `neobox.exe` to `APPLET.exe` on 9x and FAT. On NTFS
-with Windows 2000 and later, it will make hard links with
-`CreateHardLinkA`.
+1. It finds `neobox.exe` in its own directory.
+2. It starts `neobox.exe APPLET ARGUMENTS` with the same console and the
+   same standard handles.
+3. It ignores CTRL+C, waits for `neobox.exe` to stop, and returns the
+   exit code of `neobox.exe`.
+
+Thus the user can type `uptime` when the build directory is in `PATH`.
+`neobox.exe` does not examine its own file name. The build gives the
+applet name to the springboard with `-DNB_APPLET="name"`.
+
+Springboards have these advantages over copies or links of
+`neobox.exe`:
+
+- They are small. Only `neobox.exe` contains the applet code.
+- They operate on all file systems and all Windows versions. Windows 9x
+  and FAT volumes do not have links.
+
+neobox uses the applet names in the applet table. It does not use the
+Sysinternals or NirSoft program names (for example `pslist`) as names
+or aliases.
 
 Each applet has one row in the applet table (`src/applet.h`). The row
 holds the name, the entry function, the Windows families on which the
-applet operates, and one line of help text.
+applet operates, and one line of help text. When you add an applet, add
+its name to `APPLETS` in the `Makefile` also.
 
 ## 4. Program files
 
 | File | Toolchain config | Windows versions |
 | --- | --- | --- |
-| `x86/neobox.exe` | `win32-picolibc.cfg` | 95, 98, ME, NT 4.0, 2000 to 11 (32-bit) |
-| `x64/neobox.exe` | `vista-x64.cfg` | Vista to 11 (64-bit) |
+| `x86/neobox.exe` and springboards | `win32-picolibc.cfg` | 95, 98, ME, NT 4.0, 2000 to 11 (32-bit) |
+| `x64/neobox.exe` and springboards | `vista-x64.cfg` | Vista to 11 (64-bit) |
 
 The x64 program is necessary. On 64-bit Windows, a 32-bit program has
 these limits:
@@ -143,6 +160,7 @@ antivirus programs could block the full program.
 | Path | Contents |
 | --- | --- |
 | `src/neobox.c` | Dispatcher and applet table |
+| `src/springboard.c` | Springboard program that starts one applet |
 | `src/applet.h` | Applet table types and entry functions |
 | `src/applet_*.c` | One file for each applet or group of applets |
 | `src/compat/` (later) | Wrappers that select a code path for each Windows family |
@@ -160,6 +178,4 @@ antivirus programs could block the full program.
 
 ## 9. Decisions for the project owner
 
-1. Whether neobox uses the Sysinternals and NirSoft command names (for
-   example `pslist`) as aliases. Refer to [licensing.md](licensing.md).
-2. The applets for Phase 1.
+1. The applets for Phase 1.
