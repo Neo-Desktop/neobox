@@ -38,6 +38,19 @@ static void pw_usage(void)
 }
 
 /*
+ * Returns TRUE if the two UTF-16 strings are the same. Windows 9x has
+ * lstrcmpW only as a stub, so the applet compares the characters.
+ */
+static BOOL pw_same(const WCHAR *a, const WCHAR *b)
+{
+    while (*a != 0 && *a == *b) {
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+/*
  * Reads one line from the console without echo, after the prompt.
  * Writes it as UTF-16 into out (PW_MAX characters). Returns FALSE if
  * there is no input.
@@ -115,7 +128,7 @@ int nb_applet_passwd(int argc, char **argv)
             fprintf(stderr, "passwd: no password was given\n");
             return 1;
         }
-        if (lstrcmpW(wnew, again) != 0) {
+        if (!pw_same(wnew, again)) {
             SecureZeroMemory(wnew, sizeof wnew);
             SecureZeroMemory(again, sizeof again);
             fprintf(stderr, "passwd: the two passwords are not the same\n");
