@@ -47,7 +47,8 @@ LIB_SRCS  := $(wildcard src/lib/*.c)
 HDRS      := src/applet.h src/applets.def $(wildcard src/lib/*.h)
 DEFS      := $(foreach a,$(APPLETS),-DNB_WITH_$(a))
 LIBS      := $(sort $(foreach a,$(APPLETS),$(LIBS_$(a))))
-GC        := -ffunction-sections -fdata-sections -Wl,--gc-sections
+SECTIONS  := -ffunction-sections -fdata-sections
+GC        := -Wl,--gc-sections
 
 .PHONY: all clean applets $(ARCHS) FORCE
 
@@ -74,7 +75,7 @@ build/$1/obj/neobox.o: build/$1/obj/applets.sel
 
 build/$1/obj/%.o: src/%.c $(HDRS)
 	@mkdir -p $$(dir $$@)
-	$$(CC) --config=$(CFG_$1) $$(CFLAGS) $(GC) $(DEFS) -c $$< -o $$@
+	$$(CC) --config=$(CFG_$1) $$(CFLAGS) $(SECTIONS) $(DEFS) -c $$< -o $$@
 
 build/$1/neobox.exe: $$($1_OBJS)
 	$$(CC) --config=$(CFG_$1) $$(CFLAGS) $(GC) $$(LDFLAGS) $$^ $(LIBS) -o $$@

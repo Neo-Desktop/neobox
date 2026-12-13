@@ -10,14 +10,12 @@ jobs:
     container: ghcr.io/clang-retro/win32:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build all applets for x86 and x64
-        run: make CC=/opt/clang-retro/bin/clang
       - name: Build a subset without springboards
         run: |
           make CC=/opt/clang-retro/bin/clang APPLETS="ps kill" SPRINGBOARDS=0 x86
           test -e build/x86/neobox.exe
           test ! -e build/x86/ps.exe
-      - name: Rebuild all applets
+      - name: Build all applets for x86 and x64
         run: make CC=/opt/clang-retro/bin/clang
       - name: Check the x86 imports against Windows 9x
         run: |
