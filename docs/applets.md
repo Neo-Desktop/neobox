@@ -11,8 +11,10 @@ Windows NT 3.1 to Windows 11.
 
 | Applet | Function | Windows |
 | --- | --- | --- |
+| `autoruns` | Shows the programs that start with Windows | All |
 | `du` | Shows the disk usage of a directory | All |
 | `getsid` | Shows the SID of a computer or an account | NT |
+| `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kill` | Stops processes | All |
@@ -24,14 +26,48 @@ Windows NT 3.1 to Windows 11.
 | `ping` | Measures ICMP and TCP latency | All |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `ps` | Shows processes, threads and memory | All |
+| `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
 | `service` | Shows and controls services | NT |
+| `shellext` | Shows, disables and enables shell extensions | All |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
+| `sigcheck` | Shows file versions, hashes and signatures | All (signatures: 98, NT 4.0 and later) |
 | `streams` | Shows and deletes NTFS alternate data streams | NT 4.0 and later |
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `taskmgr` | Opens the task manager window | All |
 | `uptime` | Shows the time since Windows started | All |
+| `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
+| `whois` | Looks up domain and IP registration records | All |
+
+## autoruns
+
+    autoruns [-a] [-m] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the automatic services and the drivers (NT family). |
+| `-m` | Does not show entries whose file comes from Microsoft. |
+| `-c` | Writes CSV. |
+
+The applet examines these locations:
+
+- The `Run`, `RunOnce`, `RunOnceEx`, `RunServices` and `RunServicesOnce`
+  keys and the policy `Run` key, in HKLM and HKCU. On 64-bit Windows,
+  also the 32-bit view of HKLM.
+- The Startup folders of the user and of all users.
+- Winlogon `Shell`, `Userinit` and `Taskman`, and the `Load` and `Run`
+  values of HKCU.
+- On Windows 9x: `load` and `run` in `WIN.INI`, and `shell` in
+  `SYSTEM.INI`.
+- `AppInit_DLLs`, the Session Manager `BootExecute` value, the LSA
+  packages and the Image File Execution Options debuggers.
+- Active Setup, browser helper objects, `ShellServiceObjectDelayLoad`
+  and `ShellExecuteHooks`.
+
+For each entry, the applet shows the command, the file description and
+the company. It shows "File not found" if the file does not exist. The
+applet does not show scheduled tasks yet.
 
 ## du
 
@@ -58,6 +94,23 @@ volume. On Windows 9x, the size on disk includes only the cluster size.
 - Without an account, shows the SID of the computer.
 - With an account name, shows its SID.
 - With a SID (`S-1-...`), shows its account name.
+
+## handle
+
+    handle [-a] [-s] [-p name | pid] [text]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all handle types. Without `-a`, the applet shows only files and directories. |
+| `-s` | Shows the number of handles of each type. |
+| `-p name` or `-p pid` | Shows only the handles of these processes. |
+| `text` | Shows only handles whose name contains this text. The applet ignores case. |
+
+Use `handle FILENAME` to find the process that holds a file open. The
+applet needs no driver. It copies each handle into its own process and
+asks the name with `NtQueryObject`. A name query of some pipe handles
+does not end, thus the applet stops each file name query after 200 ms.
+Run the applet as administrator to see the handles of all processes.
 
 ## info
 
@@ -217,6 +270,31 @@ does not have `iphlpapi.dll`.
 Windows 9x gives no times, memory or handle counts. The applet shows `-`
 for these values on 9x.
 
+## sdelete
+
+    sdelete [-p passes] [-r] [-s] [-q] file | directory | pattern ...
+    sdelete [-p passes] -z | -c drive
+
+| Option | Function |
+| --- | --- |
+| `-p passes` | Sets the number of overwrite passes. The default is 1. |
+| `-r` | Also deletes read-only files. |
+| `-s` | Also goes into subdirectories, and deletes them. |
+| `-q` | Does not show each file name. |
+| `-z` | Overwrites the free space of the drive with zeros. |
+| `-c` | Overwrites the free space of the drive with random data. |
+
+Pass 1 writes random data, pass 2 zeros and pass 3 ones (`0xFF`). Then
+the cycle starts again. Each pass goes through to the disk. Then the
+applet gives the file 26 new names, sets its size to zero and deletes
+it.
+
+**Caution:** On NTFS, Windows can write a compressed, sparse or
+encrypted file to new clusters. The old clusters then keep the data.
+The applet shows a warning for these files. Use `-c` or `-z` after you
+delete them. On SSDs, the drive controller can also keep old data in
+other cells.
+
 ## service
 
     service [\\computer] [command] [options]
@@ -234,6 +312,28 @@ for these values on 9x.
 | `setconfig name auto\|demand\|disabled` | Change the start type. |
 
 `-g` needs Windows 2000 or later.
+
+## shellext
+
+    shellext [-m] [-c]
+    shellext -d {CLSID}
+    shellext -e {CLSID}
+
+| Option | Function |
+| --- | --- |
+| `-m` | Does not show extensions whose file comes from Microsoft. |
+| `-c` | Writes CSV. |
+| `-d {CLSID}` | Disables the shell extension. |
+| `-e {CLSID}` | Enables the shell extension again. |
+
+The applet shows the context menu, property sheet, drag and drop, copy
+hook, column, icon and thumbnail handlers, the icon overlays and the
+shell execute hooks. For each extension, it shows the types, the class
+ID, the file, the company and `[disabled]` if it is disabled.
+
+`-d` and `-e` change the key
+`HKLM\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked`.
+They need administrator rights. Restart Explorer to apply the change.
 
 ## shutdown
 
@@ -254,6 +354,28 @@ for these values on 9x.
 | `-m` | Message for the countdown. NT only. |
 
 A remote computer accepts `-s`, `-r` and `-a`.
+
+## sigcheck
+
+    sigcheck [-a] [-h] [-e] [-s] [-u] [-c] file | directory | pattern ...
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the extended version data (copyright, original and internal names, comments). |
+| `-h` | Also shows the MD5, SHA-1 and SHA-256 hashes. |
+| `-e` | Examines only executable images (files with a PE header). |
+| `-s` | Also examines the subdirectories. |
+| `-u` | Shows only files that are not signed, or whose signature is not valid. |
+| `-c` | Writes CSV. |
+
+The applet checks the Authenticode signature with `WinVerifyTrust`. If
+the file has no embedded signature, the applet looks for the file in
+the system catalogs, first with SHA-256 (Windows 8 and later) and then
+with SHA-1. Most Windows files are signed in catalogs. The applet does
+not check certificate revocation, so that it needs no network.
+
+The hashes come from neobox's own functions (`src/lib/nbhash.cpp`).
+Thus `-h` operates on all Windows versions, also on Windows 95.
 
 ## streams
 
@@ -336,6 +458,37 @@ opens.
 
     uptime
 
+## usbview
+
+    usbview [-p] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-p` | Shows only the devices that are connected now. |
+| `-c` | Writes CSV. |
+
+Windows keeps a registry key for each USB device that was connected
+(`Enum\USB` and `Enum\USBSTOR`). The applet shows the name, the
+manufacturer, the vendor and product IDs, the class, the driver
+service and the instance ID of each device. SetupAPI tells which
+devices are connected now. "Last change" is the time of the last change
+of the device key. It is near the time of the last connection.
+
 ## ver
 
     ver
+
+## whois
+
+    whois [-v] name [server[:port]]
+
+| Option | Function |
+| --- | --- |
+| `-v` | Follows all referrals. |
+| `server` | The WHOIS server to ask first. The default is `whois.iana.org`. |
+
+The applet asks `whois.iana.org` first. That server refers to the WHOIS
+server of the top-level domain or of the IP address range. The applet
+follows that referral. With `-v`, it also follows the referral to the
+registrar server. The applet uses TCP port 43 (RFC 3912) and Winsock
+1.1.

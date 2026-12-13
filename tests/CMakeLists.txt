@@ -48,7 +48,8 @@ endif()
 add_executable(neobox_unit_tests
     unit/nbutil_test.cpp
     unit/nbproc_test.cpp
-    unit/nbsec_test.cpp)
+    unit/nbsec_test.cpp
+    unit/nbhash_test.cpp)
 target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main)
 add_test(NAME unit COMMAND neobox_unit_tests)
 
@@ -58,7 +59,8 @@ add_executable(neobox_applet_tests
     applets/pstools_test.cpp
     applets/files_test.cpp
     applets/network_test.cpp
-    applets/taskmgr_test.cpp)
+    applets/taskmgr_test.cpp
+    applets/tools_test.cpp)
 target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)

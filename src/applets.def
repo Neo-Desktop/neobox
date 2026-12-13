@@ -18,6 +18,9 @@ NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
+#ifdef NB_WITH_handle
+NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
+#endif
 #ifdef NB_WITH_info
 NB_APPLET(info, NB_OS_ALL, "Show system information")
 #endif
@@ -77,6 +80,9 @@ NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
 #endif
 #ifdef NB_WITH_uptime
 NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
+#endif
+#ifdef NB_WITH_usbview
+NB_APPLET(usbview, NB_OS_ALL, "Show connected and past USB devices")
 #endif
 #ifdef NB_WITH_ver
 NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")

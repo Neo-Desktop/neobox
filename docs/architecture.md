@@ -135,7 +135,7 @@ It operates on Windows 95 to 11 and uses the same process snapshot as
 Not done yet: the App history page, disk and network graphs, process
 icons, and the efficiency mode.
 
-### Phase 3: more applets (first set done)
+### Phase 3: more applets (done)
 
 | Applet | Source | 9x | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -146,13 +146,13 @@ icons, and the efficiency mode.
 | `listdlls` | ListDLLs | yes | done | Toolhelp32, `psapi.dll` on NT 4.0 |
 | `junction` | Junction | no | done | NTFS reparse points, 2000 and later |
 | `streams` | Streams | no | done | NTFS alternate data streams |
-| `whois` | Whois | yes | | Winsock 1.1 |
-| `autoruns` | Autoruns (console) | yes | | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
-| `handle` | Handle | no | | No driver, user-mode method |
-| `sdelete` | SDelete | yes | | |
-| `sigcheck` | Sigcheck | 98 and later | | `WinVerifyTrust` |
-| `usbview` | USBDeview | 98 and later | | SetupAPI |
-| `shellext` | ShellExView | yes | | |
+| `whois` | Whois | yes | done | Winsock 1.1 |
+| `autoruns` | Autoruns (console) | yes | done | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
+| `handle` | Handle | no | done | No driver, user-mode method |
+| `sdelete` | SDelete | yes | done | |
+| `sigcheck` | Sigcheck | yes (signatures: 98 and later) | done | `WinVerifyTrust`, catalogs, own hashes |
+| `usbview` | USBDeview | 98 and later | done | SetupAPI |
+| `shellext` | ShellExView | yes | done | |
 
 ### Not included
 

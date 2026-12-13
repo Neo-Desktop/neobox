@@ -275,3 +275,58 @@ TEST(Registry, ReadsAKnownValue)
     EXPECT_FALSE(nb_reg_string(HKEY_LOCAL_MACHINE, key, "NoSuchNeoboxValue", buf,
                                sizeof buf, 0));
 }
+
+namespace {
+
+/*
+ * Returns the full path of the loaded kernel32.dll.
+ */
+std::string Kernel32Path()
+{
+    char path[MAX_PATH];
+    DWORD n = GetModuleFileNameA(GetModuleHandleA("kernel32.dll"), path, sizeof path);
+    return std::string(path, n);
+}
+
+} // namespace
+
+// nb_version_string() reads the company of kernel32.dll.
+TEST(VersionString, ReadsKernel32Company)
+{
+    char buf[128];
+    ASSERT_TRUE(nb_version_string(Kernel32Path().c_str(), "CompanyName", buf, sizeof buf));
+    EXPECT_GT(std::strlen(buf), 0u);
+}
+
+// nb_version_string() gives FALSE for a key that does not exist.
+TEST(VersionString, MissingKey)
+{
+    char buf[128];
+    EXPECT_FALSE(nb_version_string(Kernel32Path().c_str(), "NoSuchNeoboxKey", buf, sizeof buf));
+    EXPECT_STREQ(buf, "");
+}
+
+// nb_command_image() finds a quoted program with arguments.
+TEST(CommandImage, QuotedWithArguments)
+{
+    std::string k32 = Kernel32Path();
+    char out[MAX_PATH];
+    std::string cmd = "\"" + k32 + "\" -x \"y z\"";
+    EXPECT_TRUE(nb_command_image(cmd.c_str(), out, sizeof out));
+    EXPECT_EQ(lstrcmpiA(out, k32.c_str()), 0) << out;
+}
+
+// nb_command_image() finds a program in PATH by its name only.
+TEST(CommandImage, SearchesPath)
+{
+    char out[MAX_PATH];
+    EXPECT_TRUE(nb_command_image("rundll32.exe shell32.dll,Control_RunDLL", out, sizeof out));
+    EXPECT_NE(std::string(out).find("rundll32"), std::string::npos) << out;
+}
+
+// nb_command_image() gives FALSE for a file that does not exist.
+TEST(CommandImage, MissingFile)
+{
+    char out[MAX_PATH];
+    EXPECT_FALSE(nb_command_image("C:\\no\\such\\neobox-file.exe -a", out, sizeof out));
+}

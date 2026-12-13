@@ -11,7 +11,8 @@ Each tool also has a small `TOOL.exe` program that starts neobox with
 that tool.
 
 neobox has the functions of the PsTools suite, a Windows 11 style task
-manager, and file, disk, port and DLL tools. It is written in C++ and
+manager, and file, disk, network, handle, signature and startup tools.
+It is written in C++ and
 builds with CMake. The tests use GoogleTest. Refer to these documents:
 
 - [Architecture](docs/architecture.md)
