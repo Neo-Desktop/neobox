@@ -164,4 +164,26 @@ void nb_free(void *p);
  */
 char *nb_format_u64(ULONGLONG v, char *buf, BOOL group);
 
+/*
+ * Reads one string of the version resource of a file, for example
+ * "CompanyName", into out (size bytes). Returns FALSE if the file has
+ * no such string.
+ */
+BOOL nb_version_string(const char *path, const char *key, char *out, size_t size);
+
+/*
+ * Reads the name and the in-process server path of a COM class from
+ * HKEY_CLASSES_ROOT\CLSID\{...}. sam adds flags to KEY_READ. Either
+ * output can be NULL. Returns TRUE if the class key exists.
+ */
+BOOL nb_clsid_info(const char *clsid, char *name, size_t nsize, char *path, size_t psize,
+                   REGSAM sam);
+
+/*
+ * Finds the program file in a command line. Expands environment
+ * variables and looks in PATH if the name has no directory. Writes the
+ * result into out (size bytes). Returns TRUE if the file exists.
+ */
+BOOL nb_command_image(const char *command, char *out, size_t size);
+
 #endif /* NEOBOX_NBUTIL_H */

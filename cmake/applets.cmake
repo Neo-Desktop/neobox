@@ -21,6 +21,7 @@ list(SORT NEOBOX_ALL_APPLETS)
 # Libraries that an applet needs, in addition to kernel32, user32 and
 # advapi32. Other DLLs are loaded at run time.
 set(NEOBOX_LIBS_ping wsock32)
+set(NEOBOX_LIBS_whois wsock32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
 
 # Applets that open a window. Their springboards have no console.

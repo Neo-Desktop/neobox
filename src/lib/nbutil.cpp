@@ -465,3 +465,143 @@ char *nb_format_u64(ULONGLONG v, char *buf, BOOL group)
     buf[o] = '\0';
     return buf;
 }
+
+/*
+ * Reads one string of the version resource of a file, for example
+ * "CompanyName", into out (size bytes). Uses the first language of
+ * the translation table, then U.S. English. Returns FALSE if the file
+ * has no such string.
+ */
+BOOL nb_version_string(const char *path, const char *key, char *out, size_t size)
+{
+    typedef DWORD(WINAPI * size_fn)(LPCSTR, LPDWORD);
+    typedef BOOL(WINAPI * info_fn)(LPCSTR, DWORD, DWORD, LPVOID);
+    typedef BOOL(WINAPI * query_fn)(LPCVOID, LPCSTR, LPVOID *, PUINT);
+    size_fn vsize = (size_fn)(void *)nb_proc("version.dll", "GetFileVersionInfoSizeA");
+    info_fn vinfo = (info_fn)(void *)nb_proc("version.dll", "GetFileVersionInfoA");
+    query_fn vquery = (query_fn)(void *)nb_proc("version.dll", "VerQueryValueA");
+    DWORD dummy, len32, lang = 0x040904B0UL;
+    WORD *trans;
+    UINT len;
+    char sub[128];
+    char *value;
+    void *data;
+    BOOL ok = FALSE;
+
+    if (size > 0)
+        out[0] = '\0';
+    if (vsize == NULL || vinfo == NULL || vquery == NULL || strlen(key) > 64)
+        return FALSE;
+    len32 = vsize(path, &dummy);
+    if (len32 == 0 || (data = nb_alloc(len32)) == NULL)
+        return FALSE;
+    if (vinfo(path, 0, len32, data)) {
+        if (vquery(data, "\\VarFileInfo\\Translation", (LPVOID *)&trans, &len) && len >= 4)
+            lang = ((DWORD)trans[0] << 16) | trans[1];
+        sprintf(sub, "\\StringFileInfo\\%08lX\\%s", (unsigned long)lang, key);
+        ok = vquery(data, sub, (LPVOID *)&value, &len) && len > 0;
+        if (!ok) {
+            sprintf(sub, "\\StringFileInfo\\040904E4\\%s", key);
+            ok = vquery(data, sub, (LPVOID *)&value, &len) && len > 0;
+        }
+        if (ok)
+            lstrcpynA(out, value, (int)size);
+    }
+    nb_free(data);
+    return ok;
+}
+
+/*
+ * Reads the name (default value) and the in-process server path of a
+ * COM class from HKEY_CLASSES_ROOT\CLSID\{...}. sam adds flags to
+ * KEY_READ, for example KEY_WOW64_32KEY. Either output can be NULL.
+ * Expands environment variables in the path. Returns TRUE if the class
+ * key exists.
+ */
+BOOL nb_clsid_info(const char *clsid, char *name, size_t nsize, char *path, size_t psize,
+                   REGSAM sam)
+{
+    char key[128];
+    HKEY h;
+
+    if (name != NULL && nsize > 0)
+        name[0] = '\0';
+    if (path != NULL && psize > 0)
+        path[0] = '\0';
+    if (strlen(clsid) > 80)
+        return FALSE;
+    sprintf(key, "CLSID\\%s", clsid);
+    if (RegOpenKeyExA(HKEY_CLASSES_ROOT, key, 0, KEY_READ | sam, &h) != ERROR_SUCCESS)
+        return FALSE;
+    RegCloseKey(h);
+    if (name != NULL)
+        nb_reg_string(HKEY_CLASSES_ROOT, key, NULL, name, (DWORD)nsize, sam);
+    if (path != NULL) {
+        strcat(key, "\\InprocServer32");
+        nb_reg_string(HKEY_CLASSES_ROOT, key, NULL, path, (DWORD)psize, sam);
+    }
+    return TRUE;
+}
+
+/*
+ * Finds the program file in a command line, for example
+ * "\"C:\\x\\a.exe\" -b" or "rundll32.exe x.dll,Entry". Expands
+ * environment variables and looks in PATH if the name has no
+ * directory. Writes the result into out (size bytes). Returns TRUE if
+ * the file exists.
+ */
+BOOL nb_command_image(const char *command, char *out, size_t size)
+{
+    char exp[MAX_PATH * 2], file[MAX_PATH * 2];
+    const char *p;
+    char *part;
+    size_t n;
+    DWORD got;
+
+    if (size > 0)
+        out[0] = '\0';
+    got = ExpandEnvironmentStringsA(command, exp, sizeof exp);
+    if (got == 0 || got > sizeof exp)
+        lstrcpynA(exp, command, sizeof exp);
+    p = exp;
+    while (*p == ' ' || *p == '\t')
+        p++;
+    if (*p == '"') {
+        const char *end = strchr(p + 1, '"');
+        n = end != NULL ? (size_t)(end - p - 1) : strlen(p + 1);
+        p++;
+    } else {
+        /* The longest prefix that ends with a space and names a file. */
+        const char *sp = p;
+        n = strlen(p);
+        for (;;) {
+            sp = strchr(sp, ' ');
+            if (sp == NULL)
+                break;
+            memcpy(file, p, (size_t)(sp - p));
+            file[sp - p] = '\0';
+            if (GetFileAttributesA(file) != INVALID_FILE_ATTRIBUTES ||
+                (strlen(file) > 4 && _stricmp(file + strlen(file) - 4, ".exe") == 0)) {
+                n = (size_t)(sp - p);
+                break;
+            }
+            sp++;
+        }
+    }
+    if (n == 0 || n >= sizeof file)
+        return FALSE;
+    memcpy(file, p, n);
+    file[n] = '\0';
+    lstrcpynA(out, file, (int)size);
+    if (GetFileAttributesA(file) != INVALID_FILE_ATTRIBUTES)
+        return TRUE;
+    if (strchr(file, '\\') == NULL && strchr(file, '/') == NULL) {
+        char found[MAX_PATH];
+        if (SearchPathA(NULL, file, strchr(file, '.') ? NULL : ".exe", sizeof found, found,
+                        &part) > 0) {
+            lstrcpynA(out, found, (int)size);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}

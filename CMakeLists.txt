@@ -49,7 +49,8 @@ target_link_options(neobox_flags INTERFACE -Wl,--gc-sections)
 add_library(neobox_core STATIC
     src/lib/nbutil.cpp
     src/lib/nbproc.cpp
-    src/lib/nbsec.cpp)
+    src/lib/nbsec.cpp
+    src/lib/nbhash.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 

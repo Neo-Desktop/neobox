@@ -9,6 +9,9 @@
  *
  * Keep the rows in alphabetical order.
  */
+#ifdef NB_WITH_autoruns
+NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
+#endif
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
@@ -45,11 +48,20 @@ NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #ifdef NB_WITH_ps
 NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
 #endif
+#ifdef NB_WITH_sdelete
+NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
+#endif
 #ifdef NB_WITH_service
 NB_APPLET(service, NB_OS_NT, "Show and control services")
 #endif
+#ifdef NB_WITH_shellext
+NB_APPLET(shellext, NB_OS_ALL, "Show, disable and enable shell extensions")
+#endif
 #ifdef NB_WITH_shutdown
 NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
+#endif
+#ifdef NB_WITH_sigcheck
+NB_APPLET(sigcheck, NB_OS_ALL, "Show file versions, hashes and signatures")
 #endif
 #ifdef NB_WITH_streams
 NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")
@@ -68,4 +80,7 @@ NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
 #endif
 #ifdef NB_WITH_ver
 NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
+#endif
+#ifdef NB_WITH_whois
+NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
 #endif
