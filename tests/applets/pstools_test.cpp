@@ -9,6 +9,7 @@
 
 #include "runner.h"
 
+using nbtest::Quote;
 using nbtest::RunNeobox;
 
 // "ps" shows the process table.
@@ -136,4 +137,88 @@ TEST(Shutdown, NoActionShowsUsage)
     auto r = RunNeobox("shutdown");
     NB_EXPECT_NO_CRASH(r);
     EXPECT_NE(r.output.find("Usage"), std::string::npos) << r.output;
+}
+
+// "netfile" lists the open network files, or gives an error, without a
+// crash.
+TEST(Netfile, NoCrash)
+{
+    NB_REQUIRE_APPLET("netfile");
+    NB_EXPECT_NO_CRASH(RunNeobox("netfile"));
+}
+
+// "netfile" with too many arguments shows its usage and returns 2.
+TEST(Netfile, TooManyArgumentsShowsUsage)
+{
+    NB_REQUIRE_APPLET("netfile");
+    auto r = RunNeobox("netfile a b");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 2u);
+    EXPECT_NE(r.output.find("Usage"), std::string::npos) << r.output;
+}
+
+// "passwd" without a user name shows its usage and returns 2.
+TEST(Passwd, NoUserShowsUsage)
+{
+    NB_REQUIRE_APPLET("passwd");
+    auto r = RunNeobox("passwd");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 2u);
+    EXPECT_NE(r.output.find("Usage"), std::string::npos) << r.output;
+}
+
+// "passwd" for a user that does not exist fails without a crash.
+TEST(Passwd, UnknownUserFails)
+{
+    NB_REQUIRE_APPLET("passwd");
+    auto r = RunNeobox("passwd nb-no-such-user-42 Xy9-not-used");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_NE(r.code, 0u) << r.output;
+}
+
+// "exec" without a program shows its usage and returns 2.
+TEST(Exec, NoProgramShowsUsage)
+{
+    NB_REQUIRE_APPLET("exec");
+    auto r = RunNeobox("exec");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 2u);
+    EXPECT_NE(r.output.find("Usage"), std::string::npos) << r.output;
+}
+
+// "exec" runs a program, and its output and exit code come through.
+TEST(Exec, PassesOutputAndExitCode)
+{
+    NB_REQUIRE_APPLET("exec");
+    NB_REQUIRE_APPLET("ver");
+    std::string self = Quote(nbtest::ProgramDir() + "\\neobox.exe");
+    auto direct = RunNeobox("ver");
+    auto r = RunNeobox("exec " + self + " ver");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, direct.code);
+    EXPECT_EQ(r.output, direct.output);
+
+    auto bad = RunNeobox("exec " + self + " no-such-applet");
+    NB_EXPECT_NO_CRASH(bad);
+    EXPECT_EQ(bad.code, RunNeobox("no-such-applet").code);
+}
+
+// "exec -d" does not wait and shows the process ID.
+TEST(Exec, DetachShowsProcessId)
+{
+    NB_REQUIRE_APPLET("exec");
+    std::string self = Quote(nbtest::ProgramDir() + "\\neobox.exe");
+    auto r = RunNeobox("exec -d " + self + " ver");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 0u);
+    EXPECT_NE(r.output.find("process ID"), std::string::npos) << r.output;
+}
+
+// "exec" for a program that does not exist fails.
+TEST(Exec, MissingProgramFails)
+{
+    NB_REQUIRE_APPLET("exec");
+    auto r = RunNeobox("exec C:\\nb-no-such-dir\\nothing.exe");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 1u);
 }

@@ -13,6 +13,7 @@ Windows NT 3.1 to Windows 11.
 | --- | --- | --- |
 | `autoruns` | Shows the programs that start with Windows | All |
 | `du` | Shows the disk usage of a directory | All |
+| `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `info` | Shows system information | All |
@@ -23,6 +24,8 @@ Windows NT 3.1 to Windows 11.
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
+| `netfile` | Shows and closes files that other computers opened over the network | NT |
+| `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `ps` | Shows processes, threads and memory | All |
@@ -64,10 +67,14 @@ The applet examines these locations:
   packages and the Image File Execution Options debuggers.
 - Active Setup, browser helper objects, `ShellServiceObjectDelayLoad`
   and `ShellExecuteHooks`.
+- Scheduled tasks: the `.job` files in `%SystemRoot%\Tasks` and the
+  Task Scheduler 2.0 store in `%SystemRoot%\System32\Tasks` (Windows
+  Vista and later). The applet shows "(disabled)" after the name of a
+  task that is disabled. To read all tasks, run the applet as an
+  administrator.
 
 For each entry, the applet shows the command, the file description and
-the company. It shows "File not found" if the file does not exist. The
-applet does not show scheduled tasks yet.
+the company. It shows "File not found" if the file does not exist.
 
 ## du
 
@@ -86,6 +93,28 @@ into junctions and symbolic links, because they can make loops.
 
 "Size on disk" includes NTFS compression and the cluster size of the
 volume. On Windows 9x, the size on disk includes only the cluster size.
+
+## exec
+
+    exec [-u user [-p password] | -s | -h | -l] [-d] [-w dir] [priority] program [arguments]
+
+| Option | Function |
+| --- | --- |
+| `-u user` | Runs the program as this user. Use `user`, `DOMAIN\user` or `user@domain`. Needs Windows 2000 or later. |
+| `-p password` | The password of `-u`. If you do not give it, the applet asks for it and does not show what you type. |
+| `-s` | Runs the program as SYSTEM. Needs Windows Vista or later and an administrator. |
+| `-h` | Runs the program elevated. Windows shows the UAC prompt. Needs Windows Vista or later. |
+| `-l` | Runs the program with limited rights: the administrators group is "deny only" and the program has no privileges. Needs Windows 2000 or later. |
+| `-d` | Does not wait for the program. The applet shows the process ID. |
+| `-w dir` | The working directory of the program. |
+| `-low`, `-belownormal`, `-abovenormal`, `-high`, `-realtime` | The priority of the program. |
+
+Without `-d`, the applet waits for the program to stop and returns the
+exit code of the program. The program uses the same console as the
+applet.
+
+The applet starts programs on this computer only. It does not support
+`\\computer` yet.
 
 ## getsid
 
@@ -221,6 +250,35 @@ On Windows 9x, the applet writes the `[rename]` section of
 `WININIT.INI`. That file needs short (8.3) names, thus the applet
 converts the names. If the target does not exist, its file name must
 be a short name.
+
+## netfile
+
+    netfile [\\computer] [-u user] [-c] [path]
+
+Shows the files on this computer (or on `computer`) that other
+computers opened through file shares.
+
+| Option | Function |
+| --- | --- |
+| `-u user` | Shows only the files that this user opened. |
+| `-c` | Closes the files. The other computer can lose changes that it did not save. |
+| `path` | Shows only the files whose path starts with this text. |
+
+The applet needs administrator rights.
+
+## passwd
+
+    passwd [\\computer] [-o oldpassword] user [newpassword]
+
+- Without `-o`, the applet sets the password of `user`. This needs
+  administrator rights on the computer.
+- With `-o`, the applet changes the password of `user` from the old
+  password. This does not need administrator rights.
+- If you do not give `newpassword`, the applet asks for it two times
+  and does not show what you type.
+
+The applet does not show the passwords. It erases them from memory
+after use.
 
 ## ping
 

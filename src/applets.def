@@ -15,6 +15,9 @@ NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
+#ifdef NB_WITH_exec
+NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
+#endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
@@ -41,6 +44,12 @@ NB_APPLET(loglist, NB_OS_NT, "Show event log records")
 #endif
 #ifdef NB_WITH_movefile
 NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
+#endif
+#ifdef NB_WITH_netfile
+NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
+#endif
+#ifdef NB_WITH_passwd
+NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
 #endif
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")

@@ -232,6 +232,100 @@ TEST(Autoruns, AllCsv)
     NB_EXPECT_OUTPUT(RunNeobox("autoruns -a -c"), "Location,Entry,Command,Image Path");
 }
 
+namespace {
+
+/*
+ * Returns the Task Scheduler 2.0 store as the applet sees it: through
+ * Sysnative in a 32-bit process on 64-bit Windows.
+ */
+std::string TaskStore()
+{
+    char win[MAX_PATH];
+    GetWindowsDirectoryA(win, MAX_PATH);
+    typedef BOOL(WINAPI * wow_fn)(HANDLE, PBOOL);
+    auto is_wow = reinterpret_cast<wow_fn>(
+        reinterpret_cast<void *>(GetProcAddress(GetModuleHandleA("kernel32.dll"), "IsWow64Process")));
+    BOOL wow = FALSE;
+    if (is_wow != nullptr)
+        is_wow(GetCurrentProcess(), &wow);
+    if (wow) {
+        std::string native = std::string(win) + "\\Sysnative\\Tasks";
+        DWORD attr = GetFileAttributesA(native.c_str());
+        if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY))
+            return native;
+    }
+    std::string dir = std::string(win) + "\\System32\\Tasks";
+    CreateDirectoryA(dir.c_str(), nullptr);
+    return dir;
+}
+
+/*
+ * Appends a .job file string: a 16-bit count of characters (with the
+ * terminating zero), then the UTF-16 characters.
+ */
+void AppendJobString(std::string &job, const std::string &text)
+{
+    size_t count = text.size() + 1;
+    job += static_cast<char>(count & 0xFF);
+    job += static_cast<char>(count >> 8);
+    for (size_t i = 0; i < count; i++) {
+        job += i < text.size() ? text[i] : '\0';
+        job += '\0';
+    }
+}
+
+} // namespace
+
+// "autoruns" shows a task of the Task Scheduler 2.0 store and its
+// command.
+TEST(Autoruns, ShowsTaskSchedulerTask)
+{
+    NB_REQUIRE_APPLET("autoruns");
+    std::string dir = TaskStore() + "\\NeoboxTest";
+    CreateDirectoryA(dir.c_str(), nullptr);
+    std::string path = dir + "\\SampleTask";
+    std::string xml =
+        "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
+        "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
+        "<Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>"
+        "<Settings><Enabled>false</Enabled></Settings>"
+        "<Actions><Exec><Command>C:\\nb-test\\tool.exe</Command>"
+        "<Arguments>-x &amp; -y</Arguments></Exec></Actions></Task>";
+    std::string utf16 = "\xFF\xFE";
+    for (char ch : xml) {
+        utf16 += ch;
+        utf16 += '\0';
+    }
+    ASSERT_TRUE(nbtest::WriteFileBytes(path, utf16.data(), utf16.size())) << path;
+    auto r = RunNeobox("autoruns");
+    DeleteFileA(path.c_str());
+    RemoveDirectoryA(dir.c_str());
+    NB_EXPECT_OUTPUT(r, "\\NeoboxTest\\SampleTask (disabled)");
+    EXPECT_NE(r.output.find("C:\\nb-test\\tool.exe -x & -y"), std::string::npos) << r.output;
+}
+
+// "autoruns" shows a task of a Task Scheduler 1.0 .job file.
+TEST(Autoruns, ShowsJobFile)
+{
+    NB_REQUIRE_APPLET("autoruns");
+    char win[MAX_PATH];
+    GetWindowsDirectoryA(win, MAX_PATH);
+    std::string dir = std::string(win) + "\\Tasks";
+    CreateDirectoryA(dir.c_str(), nullptr);
+    std::string path = dir + "\\NeoboxTest.job";
+    std::string job(70, '\0');
+    job[0] = 1;          // Product version.
+    job[2] = 1;          // File version.
+    job[20] = 70;        // Offset of the application name.
+    AppendJobString(job, "C:\\nb-test\\job.exe");
+    AppendJobString(job, "/quiet");
+    AppendJobString(job, "C:\\");
+    ASSERT_TRUE(nbtest::WriteFileBytes(path, job.data(), job.size())) << path;
+    auto r = RunNeobox("autoruns -c");
+    DeleteFileA(path.c_str());
+    NB_EXPECT_OUTPUT(r, "\"NeoboxTest.job\",\"C:\\nb-test\\job.exe /quiet\"");
+}
+
 // "shellext" writes the extensions and their count.
 TEST(Shellext, List)
 {

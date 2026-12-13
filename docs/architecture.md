@@ -122,9 +122,12 @@ program has now.
 | `shutdown` | PsShutdown | yes | |
 | `loglist` | PsLogList | no | |
 | `ping` | PsPing | yes | IPv4 only |
+| `exec` | PsExec | yes | This computer only |
+| `netfile` | PsFile | no | |
+| `passwd` | PsPasswd | no | |
 
-Not done yet: PsExec, PsFile, PsPasswd, and the remote computer
-(`\\computer`) option of `ps`, `kill`, `suspend` and `info`.
+Not done yet: the remote computer (`\\computer`) option of `exec`,
+`ps`, `kill`, `suspend` and `info`.
 
 ### Phase 2: task manager (first version done)
 

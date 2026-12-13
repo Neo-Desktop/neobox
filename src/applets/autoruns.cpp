@@ -17,8 +17,8 @@
  * SYSTEM.INI (shell) on Windows 9x, AppInit_DLLs, the Session Manager
  * BootExecute value, Image File Execution Options debuggers, the LSA
  * packages, Active Setup, Explorer browser helper objects, shell
- * execute hooks and delay-load shell service objects. Scheduled tasks
- * are not shown yet.
+ * execute hooks, delay-load shell service objects and scheduled tasks
+ * (.job files and the Task Scheduler 2.0 store).
  */
 #include <stdio.h>
 #include <string.h>
@@ -468,6 +468,335 @@ static void ar_run_keys(struct ar_opts *o, REGSAM sam)
 }
 
 /*
+ * Reads a whole file into memory, with a terminating zero byte. Returns
+ * NULL if the file cannot be read or is larger than limit bytes. The
+ * caller releases the memory with nb_free().
+ */
+static char *ar_read_file(const char *path, DWORD limit, DWORD *size)
+{
+    HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+                           OPEN_EXISTING, 0, NULL);
+    DWORD n, got = 0;
+    char *buf;
+
+    if (f == INVALID_HANDLE_VALUE)
+        return NULL;
+    n = GetFileSize(f, NULL);
+    if (n == INVALID_FILE_SIZE || n > limit) {
+        CloseHandle(f);
+        return NULL;
+    }
+    buf = (char *)nb_alloc(n + 2);
+    if (buf != NULL && (!ReadFile(f, buf, n, &got, NULL) || got != n)) {
+        nb_free(buf);
+        buf = NULL;
+    }
+    CloseHandle(f);
+    if (buf != NULL) {
+        buf[n] = buf[n + 1] = '\0';
+        *size = n;
+    }
+    return buf;
+}
+
+/*
+ * Converts a task XML file to ANSI text. The file is UTF-16 (with a
+ * byte order mark) or UTF-8. Returns NULL on error. The caller
+ * releases the memory with nb_free().
+ */
+static char *ar_task_text(char *raw, DWORD size)
+{
+    WCHAR *wide = NULL;
+    const WCHAR *src;
+    int wlen, alen;
+    char *text;
+
+    if (size >= 2 && (unsigned char)raw[0] == 0xFF && (unsigned char)raw[1] == 0xFE) {
+        src = (const WCHAR *)(raw + 2);
+        wlen = (int)((size - 2) / 2);
+    } else {
+        const char *u = raw;
+        int ulen = (int)size;
+        if (size >= 3 && (unsigned char)raw[0] == 0xEF && (unsigned char)raw[1] == 0xBB &&
+            (unsigned char)raw[2] == 0xBF) {
+            u += 3;
+            ulen -= 3;
+        }
+        wlen = MultiByteToWideChar(CP_UTF8, 0, u, ulen, NULL, 0);
+        if (wlen <= 0)
+            return NULL;
+        wide = (WCHAR *)nb_alloc((size_t)wlen * sizeof(WCHAR));
+        if (wide == NULL)
+            return NULL;
+        MultiByteToWideChar(CP_UTF8, 0, u, ulen, wide, wlen);
+        src = wide;
+    }
+    alen = WideCharToMultiByte(CP_ACP, 0, src, wlen, NULL, 0, NULL, NULL);
+    text = (char *)nb_alloc((size_t)alen + 1);
+    if (text != NULL) {
+        WideCharToMultiByte(CP_ACP, 0, src, wlen, text, alen, NULL, NULL);
+        text[alen] = '\0';
+    }
+    nb_free(wide);
+    return text;
+}
+
+/*
+ * Finds the text of the next XML element tag (for example "Command")
+ * at or after *pos and before end. Copies the text, with the XML
+ * entities decoded, into out. Moves *pos after the element. Returns
+ * FALSE if there is no such element.
+ */
+static BOOL ar_xml_value(const char **pos, const char *end, const char *tag, char *out,
+                         size_t size)
+{
+    char open[64], close[64];
+    const char *a, *b;
+    size_t n = 0;
+
+    sprintf(open, "<%s>", tag);
+    sprintf(close, "</%s>", tag);
+    a = strstr(*pos, open);
+    if (a == NULL || (end != NULL && a >= end))
+        return FALSE;
+    a += strlen(open);
+    b = strstr(a, close);
+    if (b == NULL)
+        return FALSE;
+    *pos = b + strlen(close);
+    while (a < b && n + 1 < size) {
+        static const char *const ent[][2] = {{"&amp;", "&"}, {"&lt;", "<"}, {"&gt;", ">"},
+                                             {"&quot;", "\""}, {"&apos;", "'"}};
+        size_t k;
+        for (k = 0; k < sizeof ent / sizeof ent[0]; k++) {
+            size_t len = strlen(ent[k][0]);
+            if (strncmp(a, ent[k][0], len) == 0) {
+                out[n++] = ent[k][1][0];
+                a += len;
+                break;
+            }
+        }
+        if (k == sizeof ent / sizeof ent[0])
+            out[n++] = *a++;
+    }
+    out[n] = '\0';
+    return TRUE;
+}
+
+/*
+ * Shows the actions of one task XML file. name is the task name, for
+ * example "\Microsoft\Windows\Defrag\ScheduledDefrag".
+ */
+static void ar_task_xml(struct ar_opts *o, const char *path, const char *name)
+{
+    DWORD size;
+    char *raw = ar_read_file(path, 1024 * 1024, &size);
+    char *text, label[MAX_PATH + 16];
+    const char *pos, *settings;
+    char value[16];
+
+    if (raw == NULL)
+        return;
+    text = ar_task_text(raw, size);
+    nb_free(raw);
+    if (text == NULL)
+        return;
+    /* The <Enabled> value of <Settings>, not the one of a trigger. */
+    lstrcpynA(label, name, MAX_PATH);
+    settings = strstr(text, "<Settings>");
+    if (settings != NULL) {
+        pos = settings;
+        if (ar_xml_value(&pos, strstr(settings, "</Settings>"), "Enabled", value,
+                         sizeof value) &&
+            _stricmp(value, "false") == 0)
+            strcat(label, " (disabled)");
+    }
+    pos = text;
+    for (;;) {
+        const char *exec = strstr(pos, "<Exec>");
+        const char *com = strstr(pos, "<ComHandler>");
+        if (exec != NULL && (com == NULL || exec < com)) {
+            char cmd[MAX_PATH * 2], args[MAX_PATH * 2], line[MAX_PATH * 4 + 4];
+            const char *end = strstr(exec, "</Exec>");
+            pos = exec;
+            if (!ar_xml_value(&pos, end, "Command", cmd, sizeof cmd))
+                cmd[0] = '\0';
+            pos = exec;
+            if (!ar_xml_value(&pos, end, "Arguments", args, sizeof args))
+                args[0] = '\0';
+            pos = end != NULL ? end : exec + 6;
+            if (cmd[0] == '\0')
+                continue;
+            /* Quote the program if it has a space and no quotes. */
+            if (strchr(cmd, ' ') != NULL && cmd[0] != '"')
+                sprintf(line, "\"%s\"%s%s", cmd, args[0] ? " " : "", args);
+            else
+                sprintf(line, "%s%s%s", cmd, args[0] ? " " : "", args);
+            ar_entry(o, label, line, NULL);
+        } else if (com != NULL) {
+            char clsid[64], cname[256], cpath[MAX_PATH];
+            const char *end = strstr(com, "</ComHandler>");
+            pos = com;
+            if (!ar_xml_value(&pos, end, "ClassId", clsid, sizeof clsid))
+                clsid[0] = '\0';
+            pos = end != NULL ? end : com + 12;
+            if (clsid[0] == '\0')
+                continue;
+            cpath[0] = '\0';
+            nb_clsid_info(clsid, cname, sizeof cname, cpath, sizeof cpath, 0);
+            ar_entry(o, label, clsid, cpath[0] ? cpath : clsid);
+        } else {
+            break;
+        }
+    }
+    nb_free(text);
+}
+
+/*
+ * Shows the tasks in a folder of the Task Scheduler 2.0 store and in
+ * its subfolders. root is the store folder; rel is the task path below
+ * it ("" for the root).
+ */
+static void ar_task_dir(struct ar_opts *o, const char *root, const char *rel, int depth)
+{
+    char pattern[MAX_PATH * 2], path[MAX_PATH * 2], name[MAX_PATH * 2];
+    WIN32_FIND_DATAA fd;
+    HANDLE f;
+
+    if (depth > 16)
+        return;
+    sprintf(pattern, "%s%s\\*", root, rel);
+    f = FindFirstFileA(pattern, &fd);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    do {
+        if (strcmp(fd.cFileName, ".") == 0 || strcmp(fd.cFileName, "..") == 0)
+            continue;
+        if (strlen(rel) + strlen(fd.cFileName) + strlen(root) + 2 >= MAX_PATH)
+            continue;
+        sprintf(name, "%s\\%s", rel, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            ar_task_dir(o, root, name, depth + 1);
+            continue;
+        }
+        sprintf(path, "%s%s", root, name);
+        ar_task_xml(o, path, name);
+    } while (FindNextFileA(f, &fd));
+    FindClose(f);
+}
+
+/*
+ * Reads a UTF-16 string of a .job file at *off: a 16-bit count of
+ * characters (with the terminating zero), then the characters. Writes
+ * it as ANSI into out and moves *off after it. Returns FALSE if the
+ * string is not in the file.
+ */
+static BOOL ar_job_string(const char *buf, DWORD size, DWORD *off, char *out, int outsize)
+{
+    WORD count;
+    out[0] = '\0';
+    if (*off + 2 > size)
+        return FALSE;
+    count = (WORD)((unsigned char)buf[*off] | ((unsigned char)buf[*off + 1] << 8));
+    *off += 2;
+    if (*off + (DWORD)count * 2 > size)
+        return FALSE;
+    if (count > 0) {
+        int n = WideCharToMultiByte(CP_ACP, 0, (const WCHAR *)(buf + *off), count, out,
+                                    outsize - 1, NULL, NULL);
+        out[n > 0 ? n : 0] = '\0';
+    }
+    *off += (DWORD)count * 2;
+    return TRUE;
+}
+
+/*
+ * Shows the .job files of the Task Scheduler 1.0 folder (Windows 98,
+ * ME, 2000, XP and 2003; later versions can also have them).
+ */
+static void ar_job_files(struct ar_opts *o)
+{
+    static char dir[MAX_PATH];
+    char pattern[MAX_PATH + 8], path[MAX_PATH * 2];
+    WIN32_FIND_DATAA fd;
+    HANDLE f;
+    UINT n = GetWindowsDirectoryA(dir, MAX_PATH - 8);
+
+    if (n == 0 || n >= MAX_PATH - 8)
+        return;
+    strcat(dir, "\\Tasks");
+    ar_location(o, dir);
+    sprintf(pattern, "%s\\*.job", dir);
+    f = FindFirstFileA(pattern, &fd);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    do {
+        DWORD size, off, flags;
+        char *buf;
+        char app[MAX_PATH], params[MAX_PATH], line[MAX_PATH * 2 + 4], label[MAX_PATH + 16];
+
+        sprintf(path, "%s\\%s", dir, fd.cFileName);
+        buf = ar_read_file(path, 256 * 1024, &size);
+        if (buf == NULL)
+            continue;
+        /* Fixed-length section: 68 bytes. Flags at 60, app name offset at 20. */
+        if (size < 70) {
+            nb_free(buf);
+            continue;
+        }
+        off = (unsigned char)buf[20] | ((unsigned char)buf[21] << 8);
+        flags = (DWORD)(unsigned char)buf[60] | ((DWORD)(unsigned char)buf[61] << 8) |
+                ((DWORD)(unsigned char)buf[62] << 16) | ((DWORD)(unsigned char)buf[63] << 24);
+        if (ar_job_string(buf, size, &off, app, sizeof app) && app[0] != '\0') {
+            ar_job_string(buf, size, &off, params, sizeof params);
+            if (strchr(app, ' ') != NULL && app[0] != '"')
+                sprintf(line, "\"%s\"%s%s", app, params[0] ? " " : "", params);
+            else
+                sprintf(line, "%s%s%s", app, params[0] ? " " : "", params);
+            lstrcpynA(label, fd.cFileName, MAX_PATH);
+            if (flags & 0x4 /* TASK_FLAG_DISABLED */)
+                strcat(label, " (disabled)");
+            ar_entry(o, label, line, NULL);
+        }
+        nb_free(buf);
+    } while (FindNextFileA(f, &fd));
+    FindClose(f);
+}
+
+/*
+ * Shows the scheduled tasks: the .job files and the Task Scheduler 2.0
+ * store (Windows Vista and later).
+ */
+static void ar_scheduled_tasks(struct ar_opts *o)
+{
+    static char root[MAX_PATH];
+    UINT n;
+    DWORD attr;
+
+    ar_job_files(o);
+    n = GetWindowsDirectoryA(root, MAX_PATH - 24);
+    if (n == 0 || n >= MAX_PATH - 24)
+        return;
+    /* A 32-bit process on 64-bit Windows sees System32 through Sysnative. */
+    if (nb_is_wow64()) {
+        strcat(root, "\\Sysnative\\Tasks");
+        attr = GetFileAttributesA(root);
+        if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            ar_location(o, root);
+            ar_task_dir(o, root, "", 0);
+            return;
+        }
+        root[n] = '\0';
+    }
+    strcat(root, "\\System32\\Tasks");
+    attr = GetFileAttributesA(root);
+    if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY))
+        return;
+    ar_location(o, root);
+    ar_task_dir(o, root, "", 0);
+}
+
+/*
  * Entry function of the "autoruns" applet.
  */
 int nb_applet_autoruns(int argc, char **argv)
@@ -543,6 +872,7 @@ int nb_applet_autoruns(int argc, char **argv)
         ar_clsid_values(&o, AR_CV "\\ShellServiceObjectDelayLoad", FALSE, sam);
         ar_clsid_values(&o, AR_CV "\\Explorer\\ShellExecuteHooks", TRUE, sam);
     }
+    ar_scheduled_tasks(&o);
     if (o.services && nt) {
         ar_services(&o, FALSE);
         ar_services(&o, TRUE);
