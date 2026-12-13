@@ -3,9 +3,9 @@
  * applets.def - The list of applets.
  *
  * Each row is NB_APPLET(name, families, summary). The build defines
- * NB_WITH_name for each applet that it includes (refer to the APPLETS
- * variable in the Makefile). The source file of an applet is
- * src/applets/name.c and its entry function is nb_applet_name().
+ * NB_WITH_name for each applet that it includes (refer to the
+ * NEOBOX_APPLETS option in CMakeLists.txt). The source file of an applet is
+ * src/applets/name.cpp and its entry function is nb_applet_name().
  *
  * Keep the rows in alphabetical order.
  */

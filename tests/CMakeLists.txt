@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# tests/CMakeLists.txt - The GoogleTest programs.
+#
+#   neobox_unit_tests    Tests the shared functions in src/lib/.
+#   neobox_applet_tests  Starts neobox.exe and the springboards and
+#                        examines their output.
+#
+# GoogleTest comes from its release archive. To build without network
+# access, set NEOBOX_GTEST_SOURCE_DIR to a GoogleTest source directory.
+
+set(NEOBOX_GTEST_SOURCE_DIR "" CACHE PATH "GoogleTest source directory (empty: download)")
+set(NEOBOX_GTEST_URL
+    "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz"
+    CACHE STRING "GoogleTest release archive")
+
+set(gtest_disable_pthreads ON CACHE BOOL "" FORCE)
+set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+
+if(NEOBOX_GTEST_SOURCE_DIR)
+    add_subdirectory(${NEOBOX_GTEST_SOURCE_DIR} ${CMAKE_BINARY_DIR}/googletest EXCLUDE_FROM_ALL)
+else()
+    include(FetchContent)
+    FetchContent_Declare(googletest URL ${NEOBOX_GTEST_URL})
+    FetchContent_MakeAvailable(googletest)
+endif()
+
+add_executable(neobox_unit_tests
+    unit/nbutil_test.cpp
+    unit/nbproc_test.cpp
+    unit/nbsec_test.cpp)
+target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main)
+add_test(NAME unit COMMAND neobox_unit_tests)
+
+add_executable(neobox_applet_tests
+    applets/runner.cpp
+    applets/core_test.cpp
+    applets/pstools_test.cpp
+    applets/files_test.cpp
+    applets/network_test.cpp
+    applets/taskmgr_test.cpp)
+target_include_directories(neobox_applet_tests PRIVATE applets)
+target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
+add_dependencies(neobox_applet_tests neobox)
+if(NEOBOX_SPRINGBOARDS)
+    foreach(applet IN LISTS NEOBOX_SELECTED_APPLETS)
+        add_dependencies(neobox_applet_tests sb_${applet})
+    endforeach()
+endif()
+add_test(NAME applets COMMAND neobox_applet_tests)

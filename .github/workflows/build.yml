@@ -10,13 +10,32 @@ jobs:
     container: ghcr.io/clang-retro/win32:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install CMake and Ninja
+        run: |
+          if command -v cmake >/dev/null && command -v ninja >/dev/null; then exit 0; fi
+          if command -v apt-get >/dev/null; then
+            apt-get update -q && apt-get install -y -q --no-install-recommends cmake ninja-build
+          elif command -v apk >/dev/null; then
+            apk add --no-cache cmake ninja
+          else
+            python3 -m pip install cmake ninja
+          fi
+          cmake --version
       - name: Build a subset without springboards
         run: |
-          make CC=/opt/clang-retro/bin/clang APPLETS="ps kill" SPRINGBOARDS=0 x86
-          test -e build/x86/neobox.exe
-          test ! -e build/x86/ps.exe
-      - name: Build all applets for x86 and x64
-        run: make CC=/opt/clang-retro/bin/clang
+          cmake -S . -B build/subset -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-retro-x86.cmake \
+            -DNEOBOX_APPLETS="ps,kill" -DNEOBOX_SPRINGBOARDS=OFF -DNEOBOX_BUILD_TESTS=OFF
+          cmake --build build/subset
+          test -e build/subset/neobox.exe
+          test ! -e build/subset/ps.exe
+      - name: Build all applets and the tests for x86
+        run: |
+          cmake --preset x86
+          cmake --build --preset x86
+      - name: Build all applets and the tests for x64
+        run: |
+          cmake --preset x64
+          cmake --build --preset x64
       - name: Check the x86 imports against Windows 9x
         run: |
           checker=$(find /opt/clang-retro -name check-imports.py | head -n 1)
@@ -24,7 +43,9 @@ jobs:
             echo "check-imports.py or python3 is not in the image; skipping"
             exit 0
           fi
-          python3 "$checker" build/x86/*.exe
+          # The test programs operate only on the build computers (Wine,
+          # modern Windows). Check only the programs that users get.
+          python3 "$checker" $(ls build/x86/*.exe | grep -v '_tests\.exe$')
       - name: Upload the programs
         uses: actions/upload-artifact@v4
         with:
@@ -33,7 +54,7 @@ jobs:
             build/x86/*.exe
             build/x64/*.exe
 
-  smoke:
+  test:
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -49,12 +70,22 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386 xvfb imagemagick
           command -v wine
           wineboot -i || true
-      - name: Start a TCP listener for the ping test
-        run: (python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
-      - name: Run the x86 programs in Wine
-        run: TCP_PORT=8765 sh tests/smoke.sh build/x86
-      - name: Run the x64 programs in Wine
-        run: TCP_PORT=8765 sh tests/smoke.sh build/x64
+      - name: Start a virtual X screen
+        run: |
+          Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+      - name: Run the x86 tests in Wine
+        env:
+          NEOBOX_TEST_GUI: "1"
+        run: |
+          wine build/x86/neobox_unit_tests.exe
+          wine build/x86/neobox_applet_tests.exe
+      - name: Run the x64 tests in Wine
+        env:
+          NEOBOX_TEST_GUI: "1"
+        run: |
+          wine build/x64/neobox_unit_tests.exe
+          wine build/x64/neobox_applet_tests.exe
       - name: Take task manager screenshots in Wine
         run: |
           sh tests/screenshot.sh build/x64 screenshots/x64

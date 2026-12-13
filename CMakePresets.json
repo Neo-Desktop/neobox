@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "MinSizeRel" }
+    },
+    {
+      "name": "x86",
+      "inherits": "base",
+      "displayName": "x86, Windows 95 to 11 (clang-retro, picolibc)",
+      "toolchainFile": "${sourceDir}/cmake/clang-retro-x86.cmake"
+    },
+    {
+      "name": "x64",
+      "inherits": "base",
+      "displayName": "x64, Windows Vista to 11 (clang-retro, msvcrt)",
+      "toolchainFile": "${sourceDir}/cmake/clang-retro-x64.cmake"
+    },
+    {
+      "name": "mingw",
+      "inherits": "base",
+      "displayName": "Check build with mingw-w64 GCC (not for release)",
+      "toolchainFile": "${sourceDir}/cmake/mingw-w64.cmake"
+    }
+  ],
+  "buildPresets": [
+    { "name": "x86", "configurePreset": "x86" },
+    { "name": "x64", "configurePreset": "x64" },
+    { "name": "mingw", "configurePreset": "mingw" }
+  ],
+  "testPresets": [
+    { "name": "x86", "configurePreset": "x86", "output": { "outputOnFailure": true } },
+    { "name": "x64", "configurePreset": "x64", "output": { "outputOnFailure": true } },
+    { "name": "mingw", "configurePreset": "mingw", "output": { "outputOnFailure": true } }
+  ]
+}

@@ -31,7 +31,7 @@ this gap with new code that you can build for all of these versions.
 `neobox uptime` runs the `uptime` applet.
 
 For each applet, the build also makes a springboard program, for
-example `uptime.exe` (`src/springboard.c`). The springboard does these
+example `uptime.exe` (`src/springboard.cpp`). The springboard does these
 steps:
 
 1. It finds `neobox.exe` in its own directory.
@@ -57,8 +57,8 @@ or aliases.
 
 Each applet has one row in the applet table (`src/applet.h`). The row
 holds the name, the entry function, the Windows families on which the
-applet operates, and one line of help text. When you add an applet, add
-its name to `APPLETS` in the `Makefile` also.
+applet operates, and one line of help text. The build finds the
+applets in `src/applets/` (refer to section 7.1).
 
 ## 4. Program files
 
@@ -130,7 +130,7 @@ Not done yet: PsExec, PsFile, PsPasswd, and the remote computer
 
 `taskmgr`: a GUI applet with the layout of the Windows 11 Task Manager.
 It operates on Windows 95 to 11 and uses the same process snapshot as
-`ps` (`src/lib/nbproc.c`). Refer to [applets.md](applets.md#taskmgr).
+`ps` (`src/lib/nbproc.cpp`). Refer to [applets.md](applets.md#taskmgr).
 
 Not done yet: the App history page, disk and network graphs, process
 icons, and the efficiency mode.
@@ -165,36 +165,44 @@ antivirus programs could block the full program.
 
 | Path | Contents |
 | --- | --- |
-| `src/neobox.c` | Dispatcher, applet table and the `list` applet |
+| `CMakeLists.txt` | The build: programs, applet selection and springboards |
+| `CMakePresets.json` | The `x86`, `x64` and `mingw` presets |
+| `cmake/` | Toolchain files for clang-retro and mingw-w64, and the applet list |
+| `src/neobox.cpp` | Dispatcher, applet table and the `list` applet |
 | `src/applets.def` | The list of applets, their Windows families and their help text |
-| `src/applets/NAME.c` | One file for each applet |
-| `src/lib/nbutil.c` | Run-time function loading, options, registry, time and text functions |
-| `src/lib/nbproc.c` | Process and thread snapshot for NT and 9x |
-| `src/lib/nbsec.c` | SID functions that operate on NT 3.1 and later |
-| `src/springboard.c` | Springboard program that starts one applet |
-| `tests/smoke.sh` | Smoke tests that run the programs in Wine |
-| `tests/screenshot.sh` | Self test and screenshots of `taskmgr` in Wine on Xvfb |
+| `src/applets/NAME.cpp` | One file for each applet |
+| `src/lib/nbutil.cpp` | Run-time function loading, options, registry, time and text functions |
+| `src/lib/nbproc.cpp` | Process and thread snapshot for NT and 9x |
+| `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
+| `src/springboard.cpp` | Springboard program that starts one applet |
+| `tests/unit/` | GoogleTest unit tests of `src/lib/` |
+| `tests/applets/` | GoogleTest tests that run `neobox.exe` and the springboards |
+| `tests/screenshot.sh` | Screenshots of `taskmgr` in Wine on Xvfb |
 | `docs/` | Technical documents |
 
 ### 7.1 Select applets at build time
 
-The `APPLETS` variable of the `Makefile` selects the applets, as the
-BusyBox configuration does. The build compiles only the source files of
+The CMake option `NEOBOX_APPLETS` selects the applets, as the BusyBox
+configuration does. The build compiles only the source files of
 the selected applets, and defines `NB_WITH_NAME` for each of them.
 `src/applets.def` uses these definitions to make the applet table.
 Refer to [building.md](building.md).
 
 ### 7.2 Add an applet
 
-1. Write `src/applets/NAME.c` with the entry function
-   `int nb_applet_NAME(int argc, char **argv)`.
+1. Write `src/applets/NAME.cpp` with the entry function
+   `int nb_applet_NAME(int argc, char **argv)`. Do not use C++
+   exceptions, RTTI or standard library containers in the applet.
 2. Add a row to `src/applets.def` in an `#ifdef NB_WITH_NAME` block.
-3. If the applet needs more libraries, set `LIBS_NAME` in the
-   `Makefile`. If the applet has a window, set
-   `SBFLAGS_NAME := -mwindows -DNB_GUI`, so that its springboard opens
-   no console window.
+3. If the applet needs more libraries, set `NEOBOX_LIBS_NAME` in
+   `cmake/applets.cmake`. If the applet has a window, add its name to
+   `NEOBOX_GUI_APPLETS`, so that its springboard opens no console
+   window.
 4. Get each function that Windows 95 does not have with `nb_proc()`.
    Do not import it.
+5. Add GoogleTest tests in `tests/applets/`. Start each test with
+   `NB_REQUIRE_APPLET("NAME")`, so that a build without the applet
+   skips the test.
 
 ## 8. Tests
 
@@ -203,9 +211,12 @@ Refer to [building.md](building.md).
 2. The CI workflow runs `check-imports.py` from win32-sdk on the x86
    programs, if the toolchain image has it. This check finds imports
    that Windows 9x does not have.
-3. The CI workflow runs `tests/smoke.sh` in Wine for the x86 and the x64
-   programs. It also runs the `taskmgr` self test on Xvfb and keeps a
-   screenshot of each page as the `screenshots` workflow artifact.
+3. The CI workflow runs the GoogleTest programs `neobox_unit_tests.exe`
+   and `neobox_applet_tests.exe` in Wine for the x86 and the x64
+   programs, on Xvfb. The applet tests include the `taskmgr` self test.
+   The workflow keeps a screenshot of each task manager page as the
+   `screenshots` workflow artifact. Refer to
+   [building.md](building.md#tests).
 4. Before a release, run each applet on Windows 95, 98, NT 4.0, XP, 7
    and 11 in virtual machines.
 
@@ -213,5 +224,5 @@ Refer to [building.md](building.md).
 
 1. Whether the default build adds a prefix to the springboard names.
    Windows has its own `ping.exe` and `shutdown.exe`. Without a prefix,
-   the first one in `PATH` runs. The build has the `SPRINGBOARD_PREFIX`
-   variable for this.
+   the first one in `PATH` runs. The build has the
+   `NEOBOX_SPRINGBOARD_PREFIX` option for this.
