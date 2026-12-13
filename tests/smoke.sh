@@ -61,6 +61,11 @@ run_required "service config"  "BINARY_PATH_NAME"      "$nb" service config
 run_required "springboard ver" "Version"               "$dir/ver.exe"
 run_required "springboard ps"  "Process tree"          "$dir/ps.exe" -t
 
+# TCP_PORT names a port on 127.0.0.1 with a listener (CI starts one).
+if [ -n "$TCP_PORT" ]; then
+    run_required "ping tcp"    "Received = 2"          "$nb" ping -n 2 -i 0 "127.0.0.1:$TCP_PORT"
+fi
+
 # An unknown applet must fail.
 if "$wine" "$nb" no-such-applet >/dev/null 2>&1; then
     echo "FAIL  unknown applet (exit code 0)"
@@ -73,7 +78,7 @@ run_info "getsid"              "$nb" getsid
 run_info "loggedon"            "$nb" loggedon -l
 run_info "loglist"             "$nb" loglist -n 3 Application
 run_info "ping icmp"           "$nb" ping -n 2 -i 0 127.0.0.1
-run_info "ping tcp"            "$nb" ping -n 2 -i 0 127.0.0.1:9
+run_info "ping tcp closed"     "$nb" ping -n 2 -i 0 127.0.0.1:9
 run_info "suspend unknown"     "$nb" suspend no-such-process
 run_info "kill unknown"        "$nb" kill no-such-process
 

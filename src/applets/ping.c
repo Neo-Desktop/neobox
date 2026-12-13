@@ -151,10 +151,11 @@ static unsigned long ping_resolve(const char *host)
 
 /*
  * Measures one TCP connect to addr:port. Returns TRUE if the connect
- * was correct, with the time in *us and the local port in *lport.
+ * was correct, with the time in *us and the local port in *lport. On
+ * failure, *err gets the Winsock error code.
  */
 static BOOL ping_tcp_once(unsigned long addr, unsigned short port, ULONGLONG *us,
-                          unsigned short *lport)
+                          unsigned short *lport, int *err)
 {
     SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in sa;
@@ -165,8 +166,11 @@ static BOOL ping_tcp_once(unsigned long addr, unsigned short port, ULONGLONG *us
     BOOL ok = FALSE;
     int n;
 
-    if (s == INVALID_SOCKET)
+    *err = 0;
+    if (s == INVALID_SOCKET) {
+        *err = WSAGetLastError();
         return FALSE;
+    }
     ioctlsocket(s, FIONBIO, &nb);
     memset(&sa, 0, sizeof sa);
     sa.sin_family = AF_INET;
@@ -185,6 +189,15 @@ static BOOL ping_tcp_once(unsigned long addr, unsigned short port, ULONGLONG *us
         tv.tv_usec = 0;
         n = select(0, NULL, &wr, &ex, &tv);
         ok = n > 0 && FD_ISSET(s, &wr) && !FD_ISSET(s, &ex);
+        if (n == 0) {
+            *err = WSAETIMEDOUT;
+        } else if (!ok) {
+            int len = sizeof *err;
+            if (getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)err, &len) != 0 || *err == 0)
+                *err = WSAECONNREFUSED;
+        }
+    } else {
+        *err = WSAGetLastError();
     }
     *us = ping_us() - start;
     if (ok) {
@@ -334,14 +347,15 @@ int nb_applet_ping(int argc, char **argv)
                 printf("Request to %s%s timed out.\n", target, is_warmup ? " (warmup)" : "");
         } else {
             unsigned short lport = 0;
-            ok = ping_tcp_once(addr, (unsigned short)port, &us, &lport);
+            int err = 0;
+            ok = ping_tcp_once(addr, (unsigned short)port, &us, &lport, &err);
             ping_ms(us, ms);
             if (ok)
                 printf("Connecting to %s%s: from port %u: %s\n", target,
                        is_warmup ? " (warmup)" : "", (unsigned)lport, ms);
             else
                 printf("Connecting to %s%s: failed (error %d).\n", target,
-                       is_warmup ? " (warmup)" : "", WSAGetLastError());
+                       is_warmup ? " (warmup)" : "", err);
         }
         if (!is_warmup) {
             st.sent++;
