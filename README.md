@@ -11,9 +11,8 @@ Each tool also has a small `nbTOOL.exe` program (for example `nbping.exe`)
 that starts neobox with that tool.
 
 neobox has the functions of the PsTools suite, a Windows 11 style task
-manager, and file, disk, network, handle, signature and startup tools.
-It is written in C++ and
-builds with CMake. The tests use GoogleTest. Refer to these documents:
+manager, and file, disk, registry, driver, network, handle, signature
+and startup tools. It is written in C++ and builds with CMake. The tests use GoogleTest. Refer to these documents:
 
 - [Architecture](docs/architecture.md)
 - [Applets](docs/applets.md)

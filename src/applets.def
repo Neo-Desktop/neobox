@@ -18,8 +18,14 @@ NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
 #ifdef NB_WITH_bsod
 NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
 #endif
+#ifdef NB_WITH_cacheset
+NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
+#endif
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
+#endif
+#ifdef NB_WITH_contig
+NB_APPLET(contig, NB_OS_NT, "Show and remove the fragments of files")
 #endif
 #ifdef NB_WITH_coreinfo
 NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and caches")
@@ -30,6 +36,9 @@ NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
 #ifdef NB_WITH_diskext
 NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
 #endif
+#ifdef NB_WITH_drivers
+NB_APPLET(drivers, NB_OS_NT, "Show the loaded device drivers")
+#endif
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
@@ -39,11 +48,17 @@ NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
 #ifdef NB_WITH_exports
 NB_APPLET(exports, NB_OS_ALL, "Show the functions that a DLL exports")
 #endif
+#ifdef NB_WITH_findlinks
+NB_APPLET(findlinks, NB_OS_ALL, "Show the file index and the hard links of a file")
+#endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
 #ifdef NB_WITH_handle
 NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
+#endif
+#ifdef NB_WITH_hex2dec
+NB_APPLET(hex2dec, NB_OS_ALL, "Convert numbers between hexadecimal and decimal")
 #endif
 #ifdef NB_WITH_info
 NB_APPLET(info, NB_OS_ALL, "Show system information")
@@ -63,6 +78,12 @@ NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
 #ifdef NB_WITH_loglist
 NB_APPLET(loglist, NB_OS_NT, "Show event log records")
 #endif
+#ifdef NB_WITH_logonsessions
+NB_APPLET(logonsessions, NB_OS_NT, "Show the logon sessions")
+#endif
+#ifdef NB_WITH_monitors
+NB_APPLET(monitors, NB_OS_ALL, "Show the monitor data from the EDID")
+#endif
 #ifdef NB_WITH_movefile
 NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
 #endif
@@ -71,6 +92,9 @@ NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
 #endif
 #ifdef NB_WITH_netif
 NB_APPLET(netif, NB_OS_ALL, "Show the network adapters and their addresses")
+#endif
+#ifdef NB_WITH_ntfsinfo
+NB_APPLET(ntfsinfo, NB_OS_NT, "Show the layout data of an NTFS volume")
 #endif
 #ifdef NB_WITH_passwd
 NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
@@ -89,6 +113,9 @@ NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
 #endif
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
+#endif
+#ifdef NB_WITH_ru
+NB_APPLET(ru, NB_OS_ALL, "Show the space that registry keys use")
 #endif
 #ifdef NB_WITH_sdelete
 NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
@@ -119,6 +146,9 @@ NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
 #endif
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
+#endif
+#ifdef NB_WITH_uninstall
+NB_APPLET(uninstall, NB_OS_ALL, "Show the installed programs")
 #endif
 #ifdef NB_WITH_uptime
 NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")

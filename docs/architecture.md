@@ -176,6 +176,21 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | `devices` | DevManView | 98 and later | SetupAPI, `CM_Get_DevNode_Status` |
 | `netif` | NetworkInterfacesView | 98 and later | `GetAdaptersInfo`, `GetIfEntry` |
 
+### Phase 5: more applets (done)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `hex2dec` | Hex2dec | yes | 64-bit values |
+| `findlinks` | FindLinks | yes | `FindFirstFileNameW` (Vista and later) |
+| `contig` | Contig | no | Defragment functions of the file system |
+| `ntfsinfo` | NTFSInfo | no | `FSCTL_GET_NTFS_VOLUME_DATA` |
+| `logonsessions` | LogonSessions | no | `LsaGetLogonSessionData` |
+| `ru` | RU (Registry Usage) | yes | Sizes from `RegEnumValue` |
+| `cacheset` | CacheSet | no | `SetSystemFileCacheSize` |
+| `drivers` | DriverView | no | `EnumDeviceDrivers` (psapi.dll) |
+| `uninstall` | InstalledAppView, MyUninstaller | yes | Uninstall keys of the registry |
+| `monitors` | MonitorInfoView | 98 and later | EDID in the registry |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the

@@ -14,15 +14,20 @@ Windows NT 3.1 to Windows 11.
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `autoruns` | Shows the programs that start with Windows | All |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
+| `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
 | `clockres` | Shows the resolution of the system timer | All |
+| `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
+| `drivers` | Shows the loaded device drivers | NT 4.0 and later |
 | `du` | Shows the disk usage of a directory | All |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `exports` | Shows the functions that a DLL or a program exports | All |
+| `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
+| `hex2dec` | Converts numbers between hexadecimal and decimal | All |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kill` | Stops processes | All |
@@ -30,15 +35,19 @@ Windows NT 3.1 to Windows 11.
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
+| `logonsessions` | Shows the logon sessions | XP and later |
+| `monitors` | Shows the monitor data from the EDID | 98 and later |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
+| `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
 | `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `ps` | Shows processes, threads and memory | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
+| `ru` | Shows the space that registry keys use | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
 | `service` | Shows and controls services | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
@@ -49,6 +58,7 @@ Windows NT 3.1 to Windows 11.
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
 | `taskmgr` | Opens the task manager window | All |
+| `uninstall` | Shows the installed programs | All |
 | `uptime` | Shows the time since Windows started | All |
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
@@ -126,6 +136,22 @@ stack, so it does not show the driver that caused the crash. You can
 copy dump files from another computer and examine them on any version
 of Windows.
 
+## cacheset
+
+    cacheset [-c | min-kb max-kb]
+
+Without arguments, the applet shows the current size, the peak size,
+the minimum size and the maximum size of the working set of the file
+system cache.
+
+| Option | Function |
+| --- | --- |
+| `-c` | Clears the working set of the cache. |
+| `min-kb max-kb` | Sets the minimum and the maximum size in KB. |
+
+To change the values, the applet must run as an administrator on
+Windows Vista or later (Windows Server 2003 SP1 or later).
+
 ## clockres
 
     clockres
@@ -133,6 +159,22 @@ of Windows.
 Shows the maximum, minimum and current interval of the system timer. On
 Windows 9x, the applet shows the finest and coarsest period of the
 multimedia timer.
+
+## contig
+
+    contig [-a] [-s] [-v] [-q] file ...
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows the number of fragments only. Does not move the files. |
+| `-s` | Also does the files in the subdirectories. |
+| `-v` | Shows each fragment (its first cluster and its length). |
+| `-q` | Shows the summary only. |
+
+A file name can contain `*` and `?`. Without `-a`, the applet finds a
+free area that is large enough for the full file and moves each
+fragment into it. To move files, the applet must run as an
+administrator. At the end, the applet shows a summary.
 
 ## coreinfo
 
@@ -175,6 +217,19 @@ For each volume, shows the disks and the areas (offset and length in
 bytes) that the volume uses. A spanned or striped volume has more than
 one area. Without a drive, the applet shows all fixed and removable
 drives.
+
+## drivers
+
+    drivers [-v] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-v` | Also shows the version and the company. |
+| `-c` | Writes CSV with the version, company and description columns. |
+| `text` | Shows only the drivers with this text in the name or the path. |
+
+Windows 8.1 and later show the load addresses to administrators only.
+For other users, the address column shows `(hidden)`.
 
 ## du
 
@@ -232,6 +287,14 @@ searched as Windows searches for DLLs. The applet reads the file and
 does not load it, so it examines 32-bit and 64-bit files on all
 versions of Windows.
 
+## findlinks
+
+    findlinks file
+
+Shows the file index (the NTFS file ID) and the number of other hard
+links to the file. On Windows Vista and later, the applet also shows
+the path of each link, including the file itself.
+
 ## getsid
 
     getsid [\\computer] [account | SID] ...
@@ -256,6 +319,15 @@ applet needs no driver. It copies each handle into its own process and
 asks the name with `NtQueryObject`. A name query of some pipe handles
 does not end, thus the applet stops each file name query after 200 ms.
 Run the applet as administrator to see the handles of all processes.
+
+## hex2dec
+
+    hex2dec number ...
+
+A number that starts with `0x` or `x` is hexadecimal. The applet shows
+it in decimal. Other numbers are decimal. The applet shows them in
+hexadecimal. A negative decimal number shows as a 64-bit two's
+complement value, for example `-1 = 0xFFFFFFFFFFFFFFFF`.
 
 ## info
 
@@ -346,6 +418,34 @@ of the user profile. It is approximate.
 The default log is `System`. For a remote computer, the applet shows the
 insertion strings, not the full message.
 
+## logonsessions
+
+    logonsessions [-p] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-p` | Shows the processes of each session. |
+| `-c` | Writes CSV. |
+
+For each logon session, the applet shows the user, the authentication
+package, the logon type, the session number, the SID, the logon time,
+the logon server, the DNS domain and the UPN. The applet must run as an
+administrator to see the sessions of other users.
+
+## monitors
+
+    monitors [-c] [-f file]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-f` | Reads the EDID from a file, not from the registry. |
+
+For each monitor that Windows found, the applet shows the name, the
+monitor ID, the serial number, the manufacture date, the EDID version,
+the image size, the maximum resolution and the input type. "Active"
+shows if the monitor is connected now.
+
 ## movefile
 
     movefile source target
@@ -394,6 +494,13 @@ For each network adapter, the applet shows the description, the name,
 the type, the state, the speed, the MAC address, the IP addresses with
 their masks, the gateways, the DHCP state and the received and sent
 bytes.
+
+## ntfsinfo
+
+    ntfsinfo drive
+
+Shows the size, the cluster data and the MFT data of an NTFS volume,
+for example `ntfsinfo c`. The applet must run as an administrator.
 
 ## passwd
 
@@ -481,6 +588,22 @@ writes the key to the `LastKey` value of Registry Editor and starts
 Registry Editor. If Registry Editor is open, the applet closes it
 first, because Registry Editor reads this value only when it starts.
 Registry Editor of Windows 95 and 98 does not use this value.
+
+## ru
+
+    ru [-c] [-l levels] [-n] key
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-l` | Also shows the subkeys to this depth. The default is 0. |
+| `-n` | Does not show errors for keys that the applet cannot open. |
+
+The key starts with a root name, for example `HKLM\Software` or
+`HKEY_CURRENT_USER\Control Panel`. For each key, the applet shows the
+size (the total length of the key names, value names and value data),
+the number of subkeys and the number of values. The totals include all
+subkeys.
 
 ## sdelete
 
@@ -712,6 +835,19 @@ gives no CPU and memory values for each process. The window follows the
 light or dark app mode and the accent color of Windows 10 and 11. The
 springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
+
+## uninstall
+
+    uninstall [-s] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also shows system components and updates. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the programs with this text in the name or the publisher. |
+
+The list comes from the Uninstall keys of HKLM and HKCU. On 64-bit
+Windows, the applet also reads the 32-bit view of HKLM.
 
 ## uptime
 

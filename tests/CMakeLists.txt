@@ -61,7 +61,8 @@ add_executable(neobox_applet_tests
     applets/network_test.cpp
     applets/taskmgr_test.cpp
     applets/tools_test.cpp
-    applets/phase4_test.cpp)
+    applets/phase4_test.cpp
+    applets/phase5_test.cpp)
 target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)
