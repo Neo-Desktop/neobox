@@ -61,9 +61,22 @@ run_required "service config"  "BINARY_PATH_NAME"      "$nb" service config
 run_required "springboard ver" "Version"               "$dir/ver.exe"
 run_required "springboard ps"  "Process tree"          "$dir/ps.exe" -t
 
+# Phase 3 applets. The test files are in the build directory.
+printf 'XX\001plain-ascii-text\002h\000i\000-\000w\000i\000d\000e\000\003' > "$dir/strings-test.bin"
+run_required "strings"         "plain-ascii-text"      "$nb" strings "$dir/strings-test.bin"
+run_required "strings -u"      "hi-wide"               "$nb" strings -u "$dir/strings-test.bin"
+run_required "strings -o"      "3: plain-ascii-text"   "$nb" strings -a -o "$dir/strings-test.bin"
+run_required "strings exe"     "Usage: strings"        "$nb" strings -n 8 "$nb"
+run_required "du"              "Size on disk"          "$nb" du "$dir"
+run_required "du -c"           "SizeOnDisk"            "$nb" du -c -l 1 "$dir"
+run_required "listdlls"        "ernel32"               "$nb" listdlls neobox
+run_required "movefile -l"     "next start\\|last change" "$nb" movefile -l
+run_required "springboard du"  "Directories"           "$dir/du.exe" "$dir"
+
 # TCP_PORT names a port on 127.0.0.1 with a listener (CI starts one).
 if [ -n "$TCP_PORT" ]; then
     run_required "ping tcp"    "Received = 2"          "$nb" ping -n 2 -i 0 "127.0.0.1:$TCP_PORT"
+    run_required "ports -t"    ":$TCP_PORT"            "$nb" ports -t -l
 fi
 
 # An unknown applet must fail.
@@ -81,6 +94,13 @@ run_info "ping icmp"           "$nb" ping -n 2 -i 0 127.0.0.1
 run_info "ping tcp closed"     "$nb" ping -n 2 -i 0 127.0.0.1:9
 run_info "suspend unknown"     "$nb" suspend no-such-process
 run_info "kill unknown"        "$nb" kill no-such-process
+run_info "ports"               "$nb" ports
+run_info "ports -l -c"         "$nb" ports -l -c
+run_info "junction"            "$nb" junction -s "$dir"
+run_info "streams"             "$nb" streams "$dir"
+printf 'x' > "$dir/movefile-test.txt"
+run_info "movefile -d"         "$nb" movefile -d "$dir/movefile-test.txt"
+run_info "movefile -l after"   "$nb" movefile -l
 
 echo "$failures required test(s) failed."
 [ "$failures" -eq 0 ]

@@ -442,3 +442,26 @@ void nb_free(void *p)
     if (p != NULL)
         HeapFree(GetProcessHeap(), 0, p);
 }
+
+/*
+ * Writes the unsigned 64-bit number v as decimal text into buf. If
+ * group is TRUE, a comma separates each group of three digits. buf
+ * must have space for 32 characters. Returns buf.
+ */
+char *nb_format_u64(ULONGLONG v, char *buf, BOOL group)
+{
+    char tmp[32];
+    int n = 0, i, o = 0;
+
+    do {
+        tmp[n++] = (char)('0' + (int)(v % 10ULL));
+        v /= 10ULL;
+    } while (v != 0ULL);
+    for (i = n - 1; i >= 0; i--) {
+        buf[o++] = tmp[i];
+        if (group && i > 0 && i % 3 == 0)
+            buf[o++] = ',';
+    }
+    buf[o] = '\0';
+    return buf;
+}

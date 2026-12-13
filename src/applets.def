@@ -9,14 +9,23 @@
  *
  * Keep the rows in alphabetical order.
  */
+#ifdef NB_WITH_du
+NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
+#endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
 #ifdef NB_WITH_info
 NB_APPLET(info, NB_OS_ALL, "Show system information")
 #endif
+#ifdef NB_WITH_junction
+NB_APPLET(junction, NB_OS_NT, "Make, show and delete NTFS junctions")
+#endif
 #ifdef NB_WITH_kill
 NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
+#endif
+#ifdef NB_WITH_listdlls
+NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
 #endif
 #ifdef NB_WITH_loggedon
 NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
@@ -24,8 +33,14 @@ NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
 #ifdef NB_WITH_loglist
 NB_APPLET(loglist, NB_OS_NT, "Show event log records")
 #endif
+#ifdef NB_WITH_movefile
+NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
+#endif
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
+#endif
+#ifdef NB_WITH_ports
+NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #endif
 #ifdef NB_WITH_ps
 NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
@@ -35,6 +50,12 @@ NB_APPLET(service, NB_OS_NT, "Show and control services")
 #endif
 #ifdef NB_WITH_shutdown
 NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
+#endif
+#ifdef NB_WITH_streams
+NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")
+#endif
+#ifdef NB_WITH_strings
+NB_APPLET(strings, NB_OS_ALL, "Find text in binary files")
 #endif
 #ifdef NB_WITH_suspend
 NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")

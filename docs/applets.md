@@ -11,20 +11,45 @@ Windows NT 3.1 to Windows 11.
 
 | Applet | Function | Windows |
 | --- | --- | --- |
+| `du` | Shows the disk usage of a directory | All |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `info` | Shows system information | All |
+| `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kill` | Stops processes | All |
 | `list` | Shows the applets in the program | All |
+| `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
+| `movefile` | Moves or deletes files at the next start of Windows | All |
 | `ping` | Measures ICMP and TCP latency | All |
+| `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `ps` | Shows processes, threads and memory | All |
 | `service` | Shows and controls services | NT |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
+| `streams` | Shows and deletes NTFS alternate data streams | NT 4.0 and later |
+| `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `taskmgr` | Opens the task manager window | All |
 | `uptime` | Shows the time since Windows started | All |
 | `ver` | Shows the Windows version | All |
+
+## du
+
+    du [-c | -t] [-l levels | -n | -v] [directory]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-t` | Writes values that tabs separate. |
+| `-l levels` | Shows each subdirectory to this depth, in KB. |
+| `-n` | Does not go into subdirectories. |
+| `-v` | Shows all subdirectories, in KB. |
+
+The default directory is the current directory. The applet does not go
+into junctions and symbolic links, because they can make loops.
+
+"Size on disk" includes NTFS compression and the cluster size of the
+volume. On Windows 9x, the size on disk includes only the cluster size.
 
 ## getsid
 
@@ -47,6 +72,25 @@ Shows the uptime, Windows version, owner, Internet Explorer version,
 processors, memory and video driver. Windows 9x has no processor speed
 in the registry.
 
+## junction
+
+    junction [-s] [-q] path
+    junction link target
+    junction -d link
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also examines the subdirectories. |
+| `-q` | Does not show errors for files that it cannot read. |
+| `-d` | Deletes the junction. The target stays. |
+
+With one path, the applet shows the reparse points: junctions, volume
+mount points and symbolic links. With two paths, it makes the junction
+`link`, which points to the directory `target`. If `link` does not
+exist, the applet makes an empty directory first.
+
+Junctions need NTFS 5 and Windows 2000 or later.
+
 ## kill
 
     kill [-t] name | pid ...
@@ -57,6 +101,21 @@ in the registry.
 
 A name stops all processes with that name. The applet ignores case and
 `.exe`.
+
+## listdlls
+
+    listdlls [-r] [-v] [-d dll] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-r` | Shows only DLLs that Windows relocated, and their preferred base address. |
+| `-v` | Also shows the file version of each DLL. |
+| `-d dll` | Shows only the processes that loaded a DLL whose path has this text. |
+
+The module lists come from the Toolhelp32 functions on Windows 9x, 2000
+and later, and from `psapi.dll` on Windows NT 4.0. A 32-bit build
+cannot read the modules of 64-bit processes. Use the x64 build on
+64-bit Windows.
 
 ## loggedon
 
@@ -89,6 +148,27 @@ of the user profile. It is approximate.
 The default log is `System`. For a remote computer, the applet shows the
 insertion strings, not the full message.
 
+## movefile
+
+    movefile source target
+    movefile -d source
+    movefile -l
+
+| Option | Function |
+| --- | --- |
+| (none) | Moves `source` to `target` at the next start of Windows. An empty target (`""`) deletes `source`. |
+| `-d` | Deletes `source` at the next start of Windows. |
+| `-l` | Shows the operations that wait for the next start. |
+
+On the NT family, the applet uses `MoveFileEx` with
+`MOVEFILE_DELAY_UNTIL_REBOOT`. This needs administrator rights. The
+list comes from the registry value `PendingFileRenameOperations`.
+
+On Windows 9x, the applet writes the `[rename]` section of
+`WININIT.INI`. That file needs short (8.3) names, thus the applet
+converts the names. If the target does not exist, its file name must
+be a short name.
+
 ## ping
 
     ping [-n count] [-w warmup] [-i interval] [-t] [-l size] destination[:port]
@@ -103,6 +183,24 @@ insertion strings, not the full message.
 
 Without a port, the applet sends ICMP echo requests. With a port, it
 measures a TCP connect. Only IPv4 is supported.
+
+## ports
+
+    ports [-t] [-u] [-l] [-c] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-t` | Shows only TCP. |
+| `-u` | Shows only UDP. |
+| `-l` | Shows only listening TCP ports, and UDP ports. |
+| `-c` | Writes CSV. |
+| `name` or `pid` | Shows only the ports of these processes. |
+
+The process IDs come from `GetExtendedTcpTable` on Windows XP SP2 and
+later, and from `AllocateAndGetTcpExTableFromStack` on Windows XP before
+SP2. Windows 98, ME, NT 4.0 SP4 and 2000 do not give process IDs: the
+PID column shows `-`. IPv6 rows need Windows Vista or later. Windows 95
+does not have `iphlpapi.dll`.
 
 ## ps
 
@@ -156,6 +254,35 @@ for these values on 9x.
 | `-m` | Message for the countdown. NT only. |
 
 A remote computer accepts `-s`, `-r` and `-a`.
+
+## streams
+
+    streams [-s] [-d] file | directory | pattern ...
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also examines the subdirectories. |
+| `-d` | Deletes the alternate streams. The main data stays. |
+
+A directory argument examines the directory and its files. On Windows
+Vista and later, the applet uses `FindFirstStreamW`. On Windows NT 4.0,
+2000 and XP, it reads the stream headers with `BackupRead`.
+
+## strings
+
+    strings [-a | -u] [-n length] [-o] [-s] [file | pattern ...]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Finds only ASCII text. |
+| `-u` | Finds only UTF-16 (little-endian) text. |
+| `-n length` | Sets the minimum length of a string. The default is 3. |
+| `-o` | Writes the file offset (decimal) before each string. |
+| `-s` | Also searches the subdirectories. |
+
+Without a file, the applet reads standard input. A file name can have
+the wildcards `*` and `?`. If the applet searches more than one file,
+it writes the file name before each string.
 
 ## suspend
 

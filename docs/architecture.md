@@ -135,24 +135,24 @@ It operates on Windows 95 to 11 and uses the same process snapshot as
 Not done yet: the App history page, disk and network graphs, process
 icons, and the efficiency mode.
 
-### Phase 3: more applets
+### Phase 3: more applets (first set done)
 
-| Applet | Source | 9x | Notes |
-| --- | --- | --- | --- |
-| `strings` | Strings | yes | |
-| `du` | Du | yes | |
-| `whois` | Whois | yes | Winsock 1.1 |
-| `autoruns` | Autoruns (console) | yes | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
-| `ports` | CurrPorts, TCPView | 98 and later | `GetTcpTable`, `GetExtendedTcpTable` |
-| `movefile` | MoveFile, PendMoves | yes | `WININIT.INI` on 9x |
-| `listdlls` | ListDLLs | yes | |
-| `handle` | Handle | no | No driver, user-mode method |
-| `junction` | Junction | no | NTFS reparse points, 2000 and later |
-| `streams` | Streams | no | NTFS alternate data streams |
-| `sdelete` | SDelete | yes | |
-| `sigcheck` | Sigcheck | 98 and later | `WinVerifyTrust` |
-| `usbview` | USBDeview | 98 and later | SetupAPI |
-| `shellext` | ShellExView | yes | |
+| Applet | Source | 9x | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `strings` | Strings | yes | done | |
+| `du` | Du | yes | done | |
+| `ports` | CurrPorts, TCPView | 98 and later | done | `GetTcpTable`, `GetExtendedTcpTable` |
+| `movefile` | MoveFile, PendMoves | yes | done | `WININIT.INI` on 9x |
+| `listdlls` | ListDLLs | yes | done | Toolhelp32, `psapi.dll` on NT 4.0 |
+| `junction` | Junction | no | done | NTFS reparse points, 2000 and later |
+| `streams` | Streams | no | done | NTFS alternate data streams |
+| `whois` | Whois | yes | | Winsock 1.1 |
+| `autoruns` | Autoruns (console) | yes | | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
+| `handle` | Handle | no | | No driver, user-mode method |
+| `sdelete` | SDelete | yes | | |
+| `sigcheck` | Sigcheck | 98 and later | | `WinVerifyTrust` |
+| `usbview` | USBDeview | 98 and later | | SetupAPI |
+| `shellext` | ShellExView | yes | | |
 
 ### Not included
 

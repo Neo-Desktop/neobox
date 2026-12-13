@@ -10,7 +10,8 @@ Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool.
 Each tool also has a small `TOOL.exe` program that starts neobox with
 that tool.
 
-Phase 1 has the functions of the PsTools suite. Refer to these documents:
+neobox has the functions of the PsTools suite, a Windows 11 style task
+manager, and file, disk, port and DLL tools. Refer to these documents:
 
 - [Architecture](docs/architecture.md)
 - [Applets](docs/applets.md)

@@ -11,6 +11,13 @@
 #include <stddef.h>
 #include <windows.h>
 
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
+#ifndef FILE_ATTRIBUTE_REPARSE_POINT
+#define FILE_ATTRIBUTE_REPARSE_POINT 0x400
+#endif
+
 /* Version data of the Windows that operates the program. */
 struct nb_os {
     DWORD major;    /* Major version number, for example 4 or 10. */
@@ -149,5 +156,12 @@ void *nb_realloc(void *p, size_t size);
  * Releases memory from nb_alloc() or nb_realloc(). p can be NULL.
  */
 void nb_free(void *p);
+
+/*
+ * Writes the unsigned 64-bit number v as decimal text into buf. If
+ * group is TRUE, a comma separates each group of three digits. buf
+ * must have space for 32 characters. Returns buf.
+ */
+char *nb_format_u64(ULONGLONG v, char *buf, BOOL group);
 
 #endif /* NEOBOX_NBUTIL_H */
