@@ -9,14 +9,35 @@
  *
  * Keep the rows in alphabetical order.
  */
+#ifdef NB_WITH_accesschk
+NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
+#endif
 #ifdef NB_WITH_autoruns
 NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
+#endif
+#ifdef NB_WITH_bsod
+NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
+#endif
+#ifdef NB_WITH_clockres
+NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
+#endif
+#ifdef NB_WITH_coreinfo
+NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and caches")
+#endif
+#ifdef NB_WITH_devices
+NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
+#endif
+#ifdef NB_WITH_diskext
+NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
 #endif
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
 #ifdef NB_WITH_exec
 NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
+#endif
+#ifdef NB_WITH_exports
+NB_APPLET(exports, NB_OS_ALL, "Show the functions that a DLL exports")
 #endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
@@ -48,17 +69,26 @@ NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
 #ifdef NB_WITH_netfile
 NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
 #endif
+#ifdef NB_WITH_netif
+NB_APPLET(netif, NB_OS_ALL, "Show the network adapters and their addresses")
+#endif
 #ifdef NB_WITH_passwd
 NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
 #endif
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
 #endif
+#ifdef NB_WITH_pipelist
+NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
+#endif
 #ifdef NB_WITH_ports
 NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #endif
 #ifdef NB_WITH_ps
 NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
+#endif
+#ifdef NB_WITH_regjump
+NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
 #endif
 #ifdef NB_WITH_sdelete
 NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
@@ -83,6 +113,9 @@ NB_APPLET(strings, NB_OS_ALL, "Find text in binary files")
 #endif
 #ifdef NB_WITH_suspend
 NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
+#endif
+#ifdef NB_WITH_sync
+NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
 #endif
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")

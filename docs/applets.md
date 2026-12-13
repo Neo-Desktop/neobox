@@ -11,9 +11,16 @@ Windows NT 3.1 to Windows 11.
 
 | Applet | Function | Windows |
 | --- | --- | --- |
+| `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `autoruns` | Shows the programs that start with Windows | All |
+| `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
+| `clockres` | Shows the resolution of the system timer | All |
+| `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
+| `devices` | Shows the devices and their state | 98, 2000 and later |
+| `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `du` | Shows the disk usage of a directory | All |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
+| `exports` | Shows the functions that a DLL or a program exports | All |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `info` | Shows system information | All |
@@ -25,10 +32,13 @@ Windows NT 3.1 to Windows 11.
 | `loglist` | Shows event log records | NT |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
+| `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
+| `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `ps` | Shows processes, threads and memory | All |
+| `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
 | `service` | Shows and controls services | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
@@ -37,11 +47,33 @@ Windows NT 3.1 to Windows 11.
 | `streams` | Shows and deletes NTFS alternate data streams | NT 4.0 and later |
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
+| `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
 | `taskmgr` | Opens the task manager window | All |
 | `uptime` | Shows the time since Windows started | All |
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
 | `whois` | Looks up domain and IP registration records | All |
+
+## accesschk
+
+    accesschk [-k | -c] [-s] [-w] [account] object
+
+| Option | Function |
+| --- | --- |
+| `-k` | The object is a registry key, for example `HKLM\Software`. |
+| `-c` | The object is a service name. `*` examines all services. |
+| `-s` | Also examines the files, directories or keys below the object. |
+| `-w` | Shows only write access. |
+| `account` | Shows only the entries of this account (a name or a SID). |
+
+Without `-k` and `-c`, the object is a file or a directory. For each
+object, the applet shows the entries of its access control list: `R`
+is read access and `W` is write access. Write access includes the
+change of permissions, the change of owner and delete. A deny entry
+starts with `Deny`.
+
+With an account, the applet shows only the entries of that SID. It does
+not add the access that the account gets from its groups.
 
 ## autoruns
 
@@ -75,6 +107,74 @@ The applet examines these locations:
 
 For each entry, the applet shows the command, the file description and
 the company. It shows "File not found" if the file does not exist.
+
+## bsod
+
+    bsod [-c] [file | directory ...]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+
+Without a file, the applet reads `%SystemRoot%\Minidump\*.dmp` and
+`%SystemRoot%\MEMORY.DMP`. This needs administrator rights. For each
+crash dump, it shows the crash time, the bug check code and its name,
+the four parameters, the number of processors and the Windows build.
+
+The applet reads 32-bit and 64-bit kernel dumps. It does not analyze the
+stack, so it does not show the driver that caused the crash. You can
+copy dump files from another computer and examine them on any version
+of Windows.
+
+## clockres
+
+    clockres
+
+Shows the maximum, minimum and current interval of the system timer. On
+Windows 9x, the applet shows the finest and coarsest period of the
+multimedia timer.
+
+## coreinfo
+
+    coreinfo [-f] [-c] [-l]
+
+| Option | Function |
+| --- | --- |
+| `-f` | Shows only the processor features. |
+| `-c` | Shows only the cores, sockets and NUMA nodes. |
+| `-l` | Shows only the caches. |
+
+The applet shows the processor name, family, model and stepping. In the
+feature list, `*` is a feature that the processor has and `-` is a
+feature that it does not have. In the core and cache lists, each column
+is one logical processor. A processor without the CPUID instruction
+(a 386 or an early 486) shows only a note. The cores and the caches
+need Windows XP SP3 or later.
+
+## devices
+
+    devices [-a] [-p] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the devices that are not connected now. |
+| `-p` | Shows only the devices that have a problem or are disabled. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the devices whose name or class contains this text. |
+
+For each device, the applet shows the name, the class, the
+manufacturer, the driver service, the state and the device instance ID.
+The state is `OK`, `Disabled`, `Problem N` (the Device Manager problem
+code) or `Not connected`.
+
+## diskext
+
+    diskext [drive ...]
+
+For each volume, shows the disks and the areas (offset and length in
+bytes) that the volume uses. A spanned or striped volume has more than
+one area. Without a drive, the applet shows all fixed and removable
+drives.
 
 ## du
 
@@ -115,6 +215,22 @@ applet.
 
 The applet starts programs on this computer only. It does not support
 `\\computer` yet.
+
+## exports
+
+    exports [-c] [-f text] file ...
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-f text` | Shows only the functions whose name contains this text. |
+
+For each exported function, the applet shows the ordinal, the name and
+the address (relative virtual address), or the target of a forwarded
+function. A name without a directory, for example `kernel32.dll`, is
+searched as Windows searches for DLLs. The applet reads the file and
+does not load it, so it examines 32-bit and 64-bit files on all
+versions of Windows.
 
 ## getsid
 
@@ -266,6 +382,19 @@ computers opened through file shares.
 
 The applet needs administrator rights.
 
+## netif
+
+    netif [-c]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+
+For each network adapter, the applet shows the description, the name,
+the type, the state, the speed, the MAC address, the IP addresses with
+their masks, the gateways, the DHCP state and the received and sent
+bytes.
+
 ## passwd
 
     passwd [\\computer] [-o oldpassword] user [newpassword]
@@ -294,6 +423,14 @@ after use.
 
 Without a port, the applet sends ICMP echo requests. With a port, it
 measures a TCP connect. Only IPv4 is supported.
+
+## pipelist
+
+    pipelist [text]
+
+Shows the named pipes, the number of instances of each pipe and the
+maximum number of instances (`-1` is no limit). With `text`, the applet
+shows only the pipes whose name contains it.
 
 ## ports
 
@@ -327,6 +464,23 @@ does not have `iphlpapi.dll`.
 
 Windows 9x gives no times, memory or handle counts. The applet shows `-`
 for these values on 9x.
+
+## regjump
+
+    regjump [-c] [-p] key
+
+| Option | Function |
+| --- | --- |
+| `-c` | Reads the key from the clipboard. |
+| `-p` | Sets the key, but does not start Registry Editor. |
+
+The key can start with `HKLM`, `HKCU`, `HKCR`, `HKU` or `HKCC`, or with
+the full root name. The applet also accepts a key that starts with
+`Computer\` (the address bar of Windows 10 and later). The applet
+writes the key to the `LastKey` value of Registry Editor and starts
+Registry Editor. If Registry Editor is open, the applet closes it
+first, because Registry Editor reads this value only when it starts.
+Registry Editor of Windows 95 and 98 does not use this value.
 
 ## sdelete
 
@@ -474,6 +628,19 @@ it writes the file name before each string.
 
 Windows 95 and 98 cannot open the threads of another process. Thus the
 applet operates only on Windows ME and the NT family.
+
+## sync
+
+    sync [-r] [-e] [drive ...]
+
+| Option | Function |
+| --- | --- |
+| `-r` | Also flushes the removable drives. |
+| `-e` | Ejects the removable drives after the flush. |
+
+Without a drive, the applet flushes all fixed drives. This needs
+administrator rights. Windows 9x writes its disk cache by itself, so
+there the applet writes only a note.
 
 ## taskmgr
 

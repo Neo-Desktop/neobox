@@ -161,6 +161,22 @@ Not done yet: the App history page and the efficiency mode.
 | `usbview` | USBDeview | 98 and later | done | SetupAPI |
 | `shellext` | ShellExView | yes | done | |
 
+### Phase 4: more applets (done)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `regjump` | RegJump | yes | `LastKey` value of Registry Editor |
+| `coreinfo` | Coreinfo | yes | CPUID, `GetLogicalProcessorInformation` |
+| `clockres` | ClockRes | yes | `NtQueryTimerResolution`, `timeGetDevCaps` on 9x |
+| `pipelist` | PipeList | no | `NtQueryDirectoryFile` on `\\.\pipe\` |
+| `sync` | Sync | no operation | `FlushFileBuffers` on the volume |
+| `diskext` | DiskExt | no | `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS` |
+| `accesschk` | AccessChk | no | DACL entries; no group expansion |
+| `exports` | DLL Export Viewer | yes | Own PE parser |
+| `bsod` | BlueScreenView | yes | Dump headers only; no stack analysis |
+| `devices` | DevManView | 98 and later | SetupAPI, `CM_Get_DevNode_Status` |
+| `netif` | NetworkInterfacesView | 98 and later | `GetAdaptersInfo`, `GetIfEntry` |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
