@@ -63,9 +63,8 @@ Each applet copies the functions of a utility, not its code.
 
 - Decompiled or disassembled code of Sysinternals or NirSoft files.
 - Resources from these files: icons, dialogs, text tables.
-- Source code under a license that is not compatible with the neobox
-  license. Wine and ReactOS code is LGPL or GPL. Do not copy it into
-  neobox unless the neobox license permits it.
+- Source code under a license that is not compatible with
+  GPL-3.0-or-later. Refer to section 3.
 
 ### 2.3 Names
 
@@ -79,11 +78,14 @@ whether to use them.
 
 ## 3. The neobox license
 
-The project owner must select the license. These are the
-recommendations:
+neobox is under the GNU General Public License, version 3 or later
+(GPL-3.0-or-later). The full text is in [LICENSE](../LICENSE).
 
-| License | Effect |
-| --- | --- |
-| MIT | Short and permissive. Anyone can use the code, also in closed products. |
-| Apache-2.0 WITH LLVM-exception | Permissive, with a patent grant. It is the license of clang-retro. |
-| GPL-3.0 | Changes that others distribute must stay open. Permits Wine and ReactOS code under compatible terms. |
+- Put the line `/* SPDX-License-Identifier: GPL-3.0-or-later */` at the
+  top of each source file.
+- You can use code under a license that is compatible with
+  GPL-3.0-or-later, for example LGPL-2.1-or-later code from Wine or
+  GPL-2.0-or-later code from ReactOS. Keep the copyright notices of that
+  code, and record the source in the commit message.
+- You must not use code under GPL-2.0-only. It is not compatible with
+  GPL-3.0.

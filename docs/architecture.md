@@ -161,8 +161,7 @@ build. The owner of the project must make this decision.
 
 ## 9. Decisions for the project owner
 
-1. The license of neobox. Refer to [licensing.md](licensing.md).
-2. Whether neobox includes the password recovery applets (section 6).
-3. Whether neobox uses the Sysinternals and NirSoft command names (for
+1. Whether neobox includes the password recovery applets (section 6).
+2. Whether neobox uses the Sysinternals and NirSoft command names (for
    example `pslist`) as aliases. Refer to [licensing.md](licensing.md).
-4. The applets for Phase 1.
+3. The applets for Phase 1.

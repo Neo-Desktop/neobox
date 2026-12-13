@@ -14,3 +14,6 @@ The project is in the design stage. Refer to these documents:
 - [Architecture](docs/architecture.md)
 - [Licensing and clean-room rules](docs/licensing.md)
 - [Building](docs/building.md)
+
+neobox is free software under the GNU General Public License, version 3
+or later. Refer to [LICENSE](LICENSE).

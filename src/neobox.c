@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * neobox.c - The multi-call dispatcher of neobox.
  *

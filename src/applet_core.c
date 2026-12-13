@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * applet_core.c - The basic applets: list, uptime and ver.
  *
