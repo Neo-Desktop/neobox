@@ -22,6 +22,7 @@ Windows NT 3.1 to Windows 11.
 | `service` | Shows and controls services | NT |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
+| `taskmgr` | Opens the task manager window | All |
 | `uptime` | Shows the time since Windows started | All |
 | `ver` | Shows the Windows version | All |
 
@@ -166,6 +167,40 @@ A remote computer accepts `-s`, `-r` and `-a`.
 
 Windows 95 and 98 cannot open the threads of another process. Thus the
 applet operates only on Windows ME and the NT family.
+
+## taskmgr
+
+    taskmgr [-page name] [-selftest seconds]
+
+| Option | Function |
+| --- | --- |
+| `-page` | Open this page: `processes`, `performance`, `startup`, `users`, `details` or `services`. |
+| `-selftest` | Show each page in turn and close after this number of seconds. For automatic tests. |
+
+The window has the layout of the Windows 11 Task Manager:
+
+- The navigation pane at the left selects the page. The button at the
+  top makes the pane wide or narrow.
+- The command bar has the page title, a search box and the page
+  commands.
+
+| Page | Contents | Commands |
+| --- | --- | --- |
+| Processes | Apps and background processes: name, PID, status, CPU, memory (working set) | Run new task, End task |
+| Performance | CPU and memory graphs of the last 60 seconds, with statistics | Run new task |
+| Startup apps | Run keys and Startup folders, with the enabled state of Windows 8 and later | Run new task |
+| Users | The users with a loaded profile (on 9x, the current user) | Run new task |
+| Details | Name, PID, status, CPU, private memory, threads, handles, priority | Run new task, End task |
+| Services | Name, PID, description, status (NT only) | Start, Stop, Restart |
+
+Right-click a process for End task, End process tree and Set priority.
+The Delete key ends the selected process. Click a column header to sort.
+
+On Windows 9x, the CPU usage comes from `HKEY_DYN_DATA`; Windows 9x
+gives no CPU and memory values for each process. The window follows the
+light or dark app mode and the accent color of Windows 10 and 11. The
+springboard `taskmgr.exe` is a Windows program, so no console window
+opens.
 
 ## uptime
 

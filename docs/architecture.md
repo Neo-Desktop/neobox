@@ -126,11 +126,14 @@ program has now.
 Not done yet: PsExec, PsFile, PsPasswd, and the remote computer
 (`\\computer`) option of `ps`, `kill`, `suspend` and `info`.
 
-### Phase 2: task manager
+### Phase 2: task manager (first version done)
 
 `taskmgr`: a GUI applet with the layout of the Windows 11 Task Manager.
 It operates on Windows 95 to 11 and uses the same process snapshot as
-`ps` (`src/lib/nbproc.c`).
+`ps` (`src/lib/nbproc.c`). Refer to [applets.md](applets.md#taskmgr).
+
+Not done yet: the App history page, disk and network graphs, process
+icons, and the efficiency mode.
 
 ### Phase 3: more applets
 
@@ -170,6 +173,7 @@ antivirus programs could block the full program.
 | `src/lib/nbsec.c` | SID functions that operate on NT 3.1 and later |
 | `src/springboard.c` | Springboard program that starts one applet |
 | `tests/smoke.sh` | Smoke tests that run the programs in Wine |
+| `tests/screenshot.sh` | Self test and screenshots of `taskmgr` in Wine on Xvfb |
 | `docs/` | Technical documents |
 
 ### 7.1 Select applets at build time
@@ -186,7 +190,9 @@ Refer to [building.md](building.md).
    `int nb_applet_NAME(int argc, char **argv)`.
 2. Add a row to `src/applets.def` in an `#ifdef NB_WITH_NAME` block.
 3. If the applet needs more libraries, set `LIBS_NAME` in the
-   `Makefile`.
+   `Makefile`. If the applet has a window, set
+   `SBFLAGS_NAME := -mwindows -DNB_GUI`, so that its springboard opens
+   no console window.
 4. Get each function that Windows 95 does not have with `nb_proc()`.
    Do not import it.
 
@@ -198,7 +204,8 @@ Refer to [building.md](building.md).
    programs, if the toolchain image has it. This check finds imports
    that Windows 9x does not have.
 3. The CI workflow runs `tests/smoke.sh` in Wine for the x86 and the x64
-   programs.
+   programs. It also runs the `taskmgr` self test on Xvfb and keeps a
+   screenshot of each page as the `screenshots` workflow artifact.
 4. Before a release, run each applet on Windows 95, 98, NT 4.0, XP, 7
    and 11 in virtual machines.
 

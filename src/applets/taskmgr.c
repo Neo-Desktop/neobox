@@ -192,6 +192,7 @@ static double tm_cpu_now;
 static ULONGLONG tm_mem_total, tm_mem_used, tm_commit_total, tm_commit_used;
 static int tm_perf_sel; /* 0 = CPU, 1 = Memory */
 static BOOL tm_9x_cpu_started;
+static BOOL tm_hist_started;
 
 /* Self test. */
 static unsigned long tm_test_secs;
@@ -507,6 +508,16 @@ static void tm_collect(void)
         }
     }
 
+    if (!tm_hist_started) {
+        /* Start the graphs at the first values, not at zero. */
+        int k;
+        double mem = tm_mem_total ? (double)tm_mem_used * 100.0 / (double)tm_mem_total : 0.0;
+        for (k = 0; k < TM_HISTORY; k++) {
+            tm_cpu_hist[k] = tm_cpu_now;
+            tm_mem_hist[k] = mem;
+        }
+        tm_hist_started = TRUE;
+    }
     memmove(tm_cpu_hist, tm_cpu_hist + 1, (TM_HISTORY - 1) * sizeof(double));
     memmove(tm_mem_hist, tm_mem_hist + 1, (TM_HISTORY - 1) * sizeof(double));
     tm_cpu_hist[TM_HISTORY - 1] = tm_cpu_now;
@@ -576,6 +587,25 @@ static const char *tm_priority_name(LONG base)
 }
 
 /*
+ * Returns the priority class name of a process. Asks Windows for the
+ * priority class; if it cannot, uses the base priority of the snapshot.
+ */
+static const char *tm_process_priority(const struct nb_proc *p)
+{
+    HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, p->pid);
+    size_t i;
+
+    if (h != NULL) {
+        DWORD cls = GetPriorityClass(h);
+        CloseHandle(h);
+        for (i = 0; cls != 0 && i < sizeof tm_priorities / sizeof tm_priorities[0]; i++)
+            if (tm_priorities[i].cls == cls)
+                return tm_priorities[i].name;
+    }
+    return tm_priority_name(p->pri);
+}
+
+/*
  * Fills the rows of the Processes page (details FALSE) or the Details
  * page (details TRUE) from the last snapshot.
  */
@@ -598,6 +628,8 @@ static void tm_rows_processes(BOOL details)
         nb_proc_display_name(p, name, sizeof name);
         if (details)
             lstrcpynA(name, p->name[0] ? p->name : name, sizeof name);
+        else if (p->pid == GetCurrentProcessId())
+            lstrcpyA(name, "Task Manager");
         if (!tm_match_filter(name))
             continue;
         for (j = 0; j < apps.count; j++)
@@ -632,7 +664,7 @@ static void tm_rows_processes(BOOL details)
             } else {
                 lstrcpyA(r->text[6], "-");
             }
-            lstrcpyA(r->text[7], tm_priority_name(p->pri));
+            lstrcpyA(r->text[7], tm_process_priority(p));
             r->num[7] = (double)p->pri;
         }
     }
@@ -1912,6 +1944,14 @@ static void tm_create_children(HWND hwnd)
     /* LVS_EX_FULLROWSELECT needs comctl32 4.70; older versions ignore it. */
     SendMessageA(tm_list, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
                  LVS_EX_FULLROWSELECT | 0x00010000 /* LVS_EX_DOUBLEBUFFER */);
+    {
+        /* The row height of a report list view is at least the height
+         * of its small images. An empty image list makes rows taller,
+         * as in Windows 11. ImageList_Create is in Windows 95. */
+        HIMAGELIST il = ImageList_Create(1, tm_px(30), ILC_COLOR, 0, 1);
+        if (il != NULL)
+            ListView_SetImageList(tm_list, il, LVSIL_SMALL);
+    }
     ListView_SetBkColor(tm_list, tm_col_theme.content);
     ListView_SetTextBkColor(tm_list, tm_col_theme.content);
     ListView_SetTextColor(tm_list, tm_col_theme.text);
