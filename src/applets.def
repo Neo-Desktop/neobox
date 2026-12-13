@@ -12,6 +12,9 @@
 #ifdef NB_WITH_accesschk
 NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
 #endif
+#ifdef NB_WITH_appcrash
+NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
+#endif
 #ifdef NB_WITH_autoruns
 NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
 #endif
@@ -42,6 +45,9 @@ NB_APPLET(drivers, NB_OS_NT, "Show the loaded device drivers")
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
+#ifdef NB_WITH_efsdump
+NB_APPLET(efsdump, NB_OS_NT, "Show who can decrypt EFS files")
+#endif
 #ifdef NB_WITH_exec
 NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
 #endif
@@ -71,6 +77,12 @@ NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
 #endif
 #ifdef NB_WITH_listdlls
 NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
+#endif
+#ifdef NB_WITH_lnkinfo
+NB_APPLET(lnkinfo, NB_OS_ALL, "Show the data of shortcut files")
+#endif
+#ifdef NB_WITH_loadorder
+NB_APPLET(loadorder, NB_OS_NT, "Show the load order of drivers and services")
 #endif
 #ifdef NB_WITH_loggedon
 NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
@@ -108,8 +120,14 @@ NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
 #ifdef NB_WITH_ports
 NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #endif
+#ifdef NB_WITH_procdump
+NB_APPLET(procdump, NB_OS_NT, "Write a dump file of a process")
+#endif
 #ifdef NB_WITH_ps
 NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
+#endif
+#ifdef NB_WITH_regfind
+NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
 #endif
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
@@ -147,6 +165,9 @@ NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
 #endif
+#ifdef NB_WITH_turnedon
+NB_APPLET(turnedon, NB_OS_NT, "Show when the computer was started and shut down")
+#endif
 #ifdef NB_WITH_uninstall
 NB_APPLET(uninstall, NB_OS_ALL, "Show the installed programs")
 #endif
@@ -159,6 +180,15 @@ NB_APPLET(usbview, NB_OS_ALL, "Show connected and past USB devices")
 #ifdef NB_WITH_ver
 NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
 #endif
+#ifdef NB_WITH_vmmap
+NB_APPLET(vmmap, NB_OS_ALL, "Show the virtual memory map of a process")
+#endif
 #ifdef NB_WITH_whois
 NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
+#endif
+#ifdef NB_WITH_wifi
+NB_APPLET(wifi, NB_OS_NT, "Show the wireless networks")
+#endif
+#ifdef NB_WITH_winobj
+NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
 #endif

@@ -191,6 +191,21 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | `uninstall` | InstalledAppView, MyUninstaller | yes | Uninstall keys of the registry |
 | `monitors` | MonitorInfoView | 98 and later | EDID in the registry |
 
+### Phase 6: more applets (done)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `procdump` | ProcDump | no | Manual dumps only; `MiniDumpWriteDump` |
+| `vmmap` | VMMap | yes | `VirtualQueryEx`, `GetMappedFileName` |
+| `winobj` | WinObj | no | `NtQueryDirectoryObject`; console list |
+| `loadorder` | LoadOrder | no | Group and tag order from the registry |
+| `efsdump` | EFSDump | no | `QueryUsersOnEncryptedFile` |
+| `regfind` | RegScanner | yes | Strings and DWORD values |
+| `turnedon` | TurnedOnTimesView | no | System event log, events 6005, 6006, 6008, 1074 |
+| `appcrash` | AppCrashView | no | `Report.wer` files of Windows Error Reporting |
+| `wifi` | WifiInfoView | no | Native Wi-Fi API |
+| `lnkinfo` | ShortcutsMan | yes | Own Shell Link parser; read only |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
