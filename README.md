@@ -10,9 +10,10 @@ Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool.
 Each tool also has a small `TOOL.exe` program that starts neobox with
 that tool.
 
-The project is in the design stage. Refer to these documents:
+Phase 1 has the functions of the PsTools suite. Refer to these documents:
 
 - [Architecture](docs/architecture.md)
+- [Applets](docs/applets.md)
 - [Licensing and clean-room rules](docs/licensing.md)
 - [Building](docs/building.md)
 

@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * applets.def - The list of applets.
+ *
+ * Each row is NB_APPLET(name, families, summary). The build defines
+ * NB_WITH_name for each applet that it includes (refer to the APPLETS
+ * variable in the Makefile). The source file of an applet is
+ * src/applets/name.c and its entry function is nb_applet_name().
+ *
+ * Keep the rows in alphabetical order.
+ */
+#ifdef NB_WITH_getsid
+NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
+#endif
+#ifdef NB_WITH_info
+NB_APPLET(info, NB_OS_ALL, "Show system information")
+#endif
+#ifdef NB_WITH_kill
+NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
+#endif
+#ifdef NB_WITH_loggedon
+NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
+#endif
+#ifdef NB_WITH_loglist
+NB_APPLET(loglist, NB_OS_NT, "Show event log records")
+#endif
+#ifdef NB_WITH_ping
+NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
+#endif
+#ifdef NB_WITH_ps
+NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
+#endif
+#ifdef NB_WITH_service
+NB_APPLET(service, NB_OS_NT, "Show and control services")
+#endif
+#ifdef NB_WITH_shutdown
+NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
+#endif
+#ifdef NB_WITH_suspend
+NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
+#endif
+#ifdef NB_WITH_uptime
+NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
+#endif
+#ifdef NB_WITH_ver
+NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
+#endif

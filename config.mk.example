@@ -1,0 +1,14 @@
+# Copy this file to config.mk and change it to select the build.
+#
+# APPLETS: the applets to include in neobox.exe. Type "make applets" to
+# show all applets. Remove this line to include all applets.
+APPLETS = ps kill suspend info uptime ver
+
+# SPRINGBOARDS: 1 makes one small APPLET.exe for each applet.
+# 0 makes only neobox.exe.
+SPRINGBOARDS = 1
+
+# SPRINGBOARD_PREFIX: a prefix for the springboard names. "nb" makes
+# nbps.exe, nbping.exe and so on. Windows has its own ping.exe and
+# shutdown.exe; a prefix prevents a name conflict in PATH.
+SPRINGBOARD_PREFIX =
