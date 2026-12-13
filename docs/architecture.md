@@ -31,7 +31,8 @@ this gap with new code that you can build for all of these versions.
 `neobox uptime` runs the `uptime` applet.
 
 For each applet, the build also makes a springboard program, for
-example `uptime.exe` (`src/springboard.cpp`). The springboard does these
+example `nbuptime.exe` (`src/springboard.cpp`). The prefix `nb` is the
+default of `NEOBOX_SPRINGBOARD_PREFIX`. The springboard does these
 steps:
 
 1. It finds `neobox.exe` in its own directory.
@@ -40,7 +41,7 @@ steps:
 3. It ignores CTRL+C, waits for `neobox.exe` to stop, and returns the
    exit code of `neobox.exe`.
 
-Thus the user can type `uptime` when the build directory is in `PATH`.
+Thus the user can type `nbuptime` when the build directory is in `PATH`.
 `neobox.exe` does not examine its own file name. The build gives the
 applet name to the springboard with `-DNB_APPLET="name"`.
 
@@ -230,7 +231,6 @@ Refer to [building.md](building.md).
 
 ## 9. Decisions for the project owner
 
-1. Whether the default build adds a prefix to the springboard names.
-   Windows has its own `ping.exe` and `shutdown.exe`. Without a prefix,
-   the first one in `PATH` runs. The build has the
-   `NEOBOX_SPRINGBOARD_PREFIX` option for this.
+1. Decided: the default springboard prefix is `nb` (for example
+   `nbping.exe`), because Windows has its own `ping.exe` and
+   `shutdown.exe`.

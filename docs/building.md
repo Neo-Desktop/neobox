@@ -59,7 +59,7 @@ Give these options to the first `cmake` command with `-D`.
 | --- | --- | --- |
 | `NEOBOX_APPLETS` | `all` | The applets in `neobox.exe`. Separate the names with `;` or `,`. |
 | `NEOBOX_SPRINGBOARDS` | `ON` | `ON` makes one springboard for each applet. `OFF` makes only `neobox.exe`. |
-| `NEOBOX_SPRINGBOARD_PREFIX` | (none) | A prefix for the springboard names, for example `nb` makes `nbping.exe`. |
+| `NEOBOX_SPRINGBOARD_PREFIX` | `nb` | The prefix of the springboard names: `nb` makes `nbping.exe`. An empty value makes `ping.exe`. |
 | `NEOBOX_BUILD_TESTS` | `ON` | `ON` builds the GoogleTest programs. |
 | `NEOBOX_GTEST_SOURCE_DIR` | (none) | A GoogleTest source directory. If it is empty, CMake downloads GoogleTest. |
 
@@ -67,15 +67,16 @@ Examples:
 
     cmake --preset x86 -DNEOBOX_APPLETS="ps,kill,suspend"   # Only these three applets.
     cmake --preset x86 -DNEOBOX_SPRINGBOARDS=OFF             # Only neobox.exe.
-    cmake --preset x86 -DNEOBOX_SPRINGBOARD_PREFIX=nb        # nbps.exe, nbping.exe, ...
+    cmake --preset x86 -DNEOBOX_SPRINGBOARD_PREFIX=          # ps.exe, ping.exe, ... (no prefix)
     cmake --build --preset x86 --target applets             # Show the applets.
 
 The `list` applet is always in the program. If `NEOBOX_APPLETS` names
 an applet that does not exist, the configuration stops with an error.
 
-Windows has its own `ping.exe` and `shutdown.exe`. If the build
-directory and the Windows directory are both in `PATH`, the first one
-runs. Use `NEOBOX_SPRINGBOARD_PREFIX` to prevent this conflict.
+The default prefix `nb` prevents a conflict with the programs of
+Windows: Windows has its own `ping.exe` and `shutdown.exe`. If you set
+an empty prefix, and the build directory and the Windows directory are
+both in `PATH`, the first one in `PATH` runs.
 
 ## Tests
 

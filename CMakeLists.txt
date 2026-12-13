@@ -12,7 +12,8 @@
 #
 #   NEOBOX_APPLETS             "all", or a list of applets: "ps;kill".
 #   NEOBOX_SPRINGBOARDS        ON to build one springboard per applet.
-#   NEOBOX_SPRINGBOARD_PREFIX  A prefix for the springboard file names.
+#   NEOBOX_SPRINGBOARD_PREFIX  A prefix for the springboard file names
+#                              (default "nb": nbping.exe).
 #   NEOBOX_BUILD_TESTS         ON to build the GoogleTest programs.
 #
 # Refer to docs/building.md.
@@ -33,7 +34,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 set(NEOBOX_APPLETS "all" CACHE STRING "Applets to build: all, or a list such as ps;kill")
 option(NEOBOX_SPRINGBOARDS "Build one springboard program for each applet" ON)
-set(NEOBOX_SPRINGBOARD_PREFIX "" CACHE STRING "Prefix for the springboard file names")
+set(NEOBOX_SPRINGBOARD_PREFIX "nb" CACHE STRING "Prefix for the springboard file names")
 option(NEOBOX_BUILD_TESTS "Build the GoogleTest programs" ON)
 
 include(cmake/applets.cmake)

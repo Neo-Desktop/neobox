@@ -48,22 +48,45 @@ TEST(Core, Uptime)
     NB_EXPECT_OUTPUT(RunNeobox("uptime"), "up ");
 }
 
+namespace {
+
+/*
+ * Returns the file name of the springboard of an applet, with the
+ * prefix of the build, for example "nbps.exe".
+ */
+std::string Springboard(const char *applet)
+{
+    return std::string(NB_TEST_SPRINGBOARD_PREFIX) + applet + ".exe";
+}
+
+} // namespace
+
+// The springboard has the prefix of the build in its name.
+TEST(Springboard, HasPrefix)
+{
+    NB_REQUIRE_APPLET("ps");
+    if (!NB_TEST_SPRINGBOARDS)
+        GTEST_SKIP() << "the build has no springboards (NEOBOX_SPRINGBOARDS=OFF)";
+    EXPECT_TRUE(nbtest::FileExists(nbtest::ProgramDir() + Springboard("ps")))
+        << Springboard("ps");
+}
+
 // A springboard starts neobox.exe with its applet and the arguments.
 TEST(Springboard, PassesAppletAndArguments)
 {
     NB_REQUIRE_APPLET("ps");
-    if (!nbtest::FileExists(nbtest::ProgramDir() + "ps.exe"))
-        GTEST_SKIP() << "the build has no springboards, or they have a prefix";
-    NB_EXPECT_OUTPUT(RunProgram("ps.exe", "-t"), "Process tree");
+    if (!NB_TEST_SPRINGBOARDS)
+        GTEST_SKIP() << "the build has no springboards (NEOBOX_SPRINGBOARDS=OFF)";
+    NB_EXPECT_OUTPUT(RunProgram(Springboard("ps"), "-t"), "Process tree");
 }
 
 // A springboard returns the exit code of the applet.
 TEST(Springboard, ReturnsExitCode)
 {
     NB_REQUIRE_APPLET("kill");
-    if (!nbtest::FileExists(nbtest::ProgramDir() + "kill.exe"))
-        GTEST_SKIP() << "the build has no springboards, or they have a prefix";
-    auto r = RunProgram("kill.exe", "no-such-process-neobox");
+    if (!NB_TEST_SPRINGBOARDS)
+        GTEST_SKIP() << "the build has no springboards (NEOBOX_SPRINGBOARDS=OFF)";
+    auto r = RunProgram(Springboard("kill"), "no-such-process-neobox");
     NB_EXPECT_NO_CRASH(r);
     EXPECT_NE(r.code, 0u) << r.output;
 }

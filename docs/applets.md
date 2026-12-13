@@ -527,7 +527,7 @@ The Delete key ends the selected process. Click a column header to sort.
 On Windows 9x, the CPU usage comes from `HKEY_DYN_DATA`; Windows 9x
 gives no CPU and memory values for each process. The window follows the
 light or dark app mode and the accent color of Windows 10 and 11. The
-springboard `taskmgr.exe` is a Windows program, so no console window
+springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
 
 ## uptime

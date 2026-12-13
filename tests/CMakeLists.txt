@@ -64,6 +64,9 @@ add_executable(neobox_applet_tests
 target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)
+target_compile_definitions(neobox_applet_tests PRIVATE
+    NB_TEST_SPRINGBOARD_PREFIX="${NEOBOX_SPRINGBOARD_PREFIX}"
+    NB_TEST_SPRINGBOARDS=$<BOOL:${NEOBOX_SPRINGBOARDS}>)
 if(NEOBOX_SPRINGBOARDS)
     foreach(applet IN LISTS NEOBOX_SELECTED_APPLETS)
         add_dependencies(neobox_applet_tests sb_${applet})

@@ -7,8 +7,8 @@ Windows 11. The code is new. It does not contain Sysinternals or NirSoft
 code or files.
 
 Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool.
-Each tool also has a small `TOOL.exe` program that starts neobox with
-that tool.
+Each tool also has a small `nbTOOL.exe` program (for example `nbping.exe`)
+that starts neobox with that tool.
 
 neobox has the functions of the PsTools suite, a Windows 11 style task
 manager, and file, disk, network, handle, signature and startup tools.
