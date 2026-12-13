@@ -26,6 +26,21 @@ else()
     FetchContent_MakeAvailable(googletest)
 endif()
 
+# clang-retro uses the mingw-w64 Windows headers, but its picolibc
+# target does not define __MINGW32__. GoogleTest then declares its
+# critical section with the MSVC type name, which these headers do not
+# have. Tell GoogleTest that the headers are those of mingw-w64.
+include(CheckCXXSourceCompiles)
+check_cxx_source_compiles("
+#ifndef __MINGW32__
+#error not mingw
+#endif
+int main() { return 0; }" NEOBOX_HAVE_MINGW32)
+if(NOT NEOBOX_HAVE_MINGW32)
+    target_compile_definitions(gtest PUBLIC GTEST_OS_WINDOWS_MINGW=1)
+    target_compile_definitions(gtest_main PUBLIC GTEST_OS_WINDOWS_MINGW=1)
+endif()
+
 add_executable(neobox_unit_tests
     unit/nbutil_test.cpp
     unit/nbproc_test.cpp
