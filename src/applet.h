@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * applet.h - The applet table of neobox.
+ *
+ * Each applet is one tool. The dispatcher finds an applet by its name
+ * and calls its entry function.
+ */
+#ifndef NEOBOX_APPLET_H
+#define NEOBOX_APPLET_H
+
+#include <windows.h>
+
+/* Flags that tell on which Windows families an applet operates. */
+#define NB_OS_9X 0x01 /* Windows 95, 98 and ME */
+#define NB_OS_NT 0x02 /* Windows NT 3.1 and later */
+#define NB_OS_ALL (NB_OS_9X | NB_OS_NT)
+
+/*
+ * Applet entry function. It gets the arguments that follow the applet
+ * name. argv[0] is the applet name. It returns the process exit code.
+ */
+typedef int (*nb_applet_fn)(int argc, char **argv);
+
+/* One row of the applet table. */
+struct nb_applet {
+    const char *name;    /* Name that the user types, in lowercase. */
+    nb_applet_fn main;   /* Entry function. */
+    unsigned os;         /* NB_OS_* flags. */
+    const char *summary; /* One line of help text. */
+};
+
+/* The applet table. The last row has a NULL name. */
+extern const struct nb_applet nb_applets[];
+
+/*
+ * Returns TRUE if the program operates on Windows 95, 98 or ME.
+ * Returns FALSE if the program operates on the NT family.
+ */
+BOOL nb_is_win9x(void);
+
+/* Applet entry functions. */
+int nb_applet_list(int argc, char **argv);
+int nb_applet_uptime(int argc, char **argv);
+int nb_applet_ver(int argc, char **argv);
+
+#endif /* NEOBOX_APPLET_H */
