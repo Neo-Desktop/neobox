@@ -26,7 +26,11 @@ set(NEOBOX_LIBS_whois wsock32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
 
 # More source files of an applet, in a subdirectory with the applet name.
-set(NEOBOX_SOURCES_taskmgr src/applets/taskmgr/perfdata.cpp src/applets/taskmgr/procicon.cpp)
+set(NEOBOX_SOURCES_taskmgr
+    src/applets/taskmgr/apphist.cpp
+    src/applets/taskmgr/efficiency.cpp
+    src/applets/taskmgr/perfdata.cpp
+    src/applets/taskmgr/procicon.cpp)
 
 # Applets that open a window. Their springboards have no console.
 set(NEOBOX_GUI_APPLETS taskmgr)

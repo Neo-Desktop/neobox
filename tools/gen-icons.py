@@ -36,6 +36,7 @@ ICONS = [
     ("users", "people"),
     ("details", "apps_list"),
     ("services", "puzzle_piece"),
+    ("history", "history"),
 ]
 
 

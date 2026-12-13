@@ -20,3 +20,15 @@ TEST(Taskmgr, SelfTest)
     NB_EXPECT_NO_CRASH(r);
     EXPECT_EQ(r.code, 0u) << r.output;
 }
+
+// The App history page opens, and the self test (which also turns the
+// efficiency mode on and off) closes it with exit code 0.
+TEST(Taskmgr, AppHistoryPage)
+{
+    NB_REQUIRE_APPLET("taskmgr");
+    if (std::getenv("NEOBOX_TEST_GUI") == nullptr)
+        GTEST_SKIP() << "set NEOBOX_TEST_GUI to test the window";
+    auto r = nbtest::RunNeobox("taskmgr -page apphistory -selftest 3", 120000);
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 0u) << r.output;
+}

@@ -28,7 +28,8 @@ fi
 failures=0
 # "performance-N" selects card N of the Performance page: 2 and later
 # are the disks and the network adapters.
-for shot in processes performance performance-2 performance-3 startup users details services; do
+for shot in processes performance performance-2 performance-3 apphistory startup users details \
+    services; do
     page=${shot%%-*}
     resource=0
     [ "$page" != "$shot" ] && resource=${shot#*-}

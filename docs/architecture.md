@@ -130,17 +130,16 @@ program has now.
 Not done yet: the remote computer (`\\computer`) option of `exec`,
 `ps`, `kill`, `suspend` and `info`.
 
-### Phase 2: task manager (first version done)
+### Phase 2: task manager (done)
 
 `taskmgr`: a GUI applet with the layout of the Windows 11 Task Manager.
 It operates on Windows 95 to 11 and uses the same process snapshot as
 `ps` (`src/lib/nbproc.cpp`). Refer to [applets.md](applets.md#taskmgr).
 
 The applet has more source files in `src/applets/taskmgr/`:
-`perfdata.cpp` reads the disk and network counters, and `procicon.cpp`
-finds the process icons.
-
-Not done yet: the App history page and the efficiency mode.
+`perfdata.cpp` reads the disk and network counters, `procicon.cpp`
+finds the process icons, `apphist.cpp` keeps the App history data and
+`efficiency.cpp` sets the efficiency mode.
 
 ### Phase 3: more applets (done)
 
