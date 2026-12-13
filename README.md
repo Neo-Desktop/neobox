@@ -7,12 +7,16 @@ Windows 11. The code is new. It does not contain Sysinternals or NirSoft
 code or files.
 
 Type `neobox list` to show the tools. Type `neobox TOOL` to run a tool.
-Each tool also has a small `TOOL.exe` program that starts neobox with
-that tool.
+Each tool also has a small `nbTOOL.exe` program (for example `nbping.exe`)
+that starts neobox with that tool.
 
-The project is in the design stage. Refer to these documents:
+neobox has the functions of the PsTools suite, a Windows 11 style task
+manager, and file, disk, network, handle, signature and startup tools.
+It is written in C++ and
+builds with CMake. The tests use GoogleTest. Refer to these documents:
 
 - [Architecture](docs/architecture.md)
+- [Applets](docs/applets.md)
 - [Licensing and clean-room rules](docs/licensing.md)
 - [Building](docs/building.md)
 

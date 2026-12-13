@@ -2,17 +2,33 @@
 
 ## Toolchain
 
-neobox uses the [clang-retro](https://clang-retro.github.io/) compiler
-and its [win32-sdk](https://github.com/clang-retro/win32-sdk) sysroots.
-One compiler makes the 32-bit and the 64-bit programs.
+neobox is C++17. It uses CMake 3.21 or later, Ninja, and the
+[clang-retro](https://clang-retro.github.io/) compiler with its
+[win32-sdk](https://github.com/clang-retro/win32-sdk) sysroots. One
+compiler makes the 32-bit and the 64-bit programs.
 
-| Directory | Config file | Windows versions | C library |
-| --- | --- | --- | --- |
-| `build/x86/` | `win32-picolibc.cfg` | 95, 98, ME, NT 4.0 to 11 (32-bit) | picolibc, static |
-| `build/x64/` | `vista-x64.cfg` | Vista to 11 (64-bit) | msvcrt.dll |
+| Preset | Toolchain file | Config file | Windows versions | C and C++ library |
+| --- | --- | --- | --- | --- |
+| `x86` | `cmake/clang-retro-x86.cmake` | `win32-picolibc.cfg` | 95, 98, ME, NT 4.0 to 11 (32-bit) | picolibc and libc++, static |
+| `x64` | `cmake/clang-retro-x64.cmake` | `vista-x64.cfg` | Vista to 11 (64-bit) | msvcrt.dll |
+| `mingw` | `cmake/mingw-w64.cmake` | (none) | Check build only | mingw-w64 |
 
-The x86 program links picolibc statically. Thus it needs no C runtime
-DLL. A new Windows 95 installation does not have `msvcrt.dll`.
+The x86 program links picolibc and libc++ statically. Thus it needs no
+C runtime DLL. A new Windows 95 installation does not have
+`msvcrt.dll`.
+
+Do not release programs from the `mingw` preset. A mingw-w64 program
+imports functions that Windows 9x does not have. Use this preset only
+to examine the code on a computer without clang-retro.
+
+## C++ rules for the programs
+
+The programs (`neobox.exe` and the springboards) use C++ without
+exceptions and without RTTI (`-fno-exceptions -fno-rtti`). This keeps
+the programs small. Do not use the C++ standard library containers in
+the applets. Use the Windows API and the functions in `src/lib/`.
+
+The test programs use the full C++ standard library and GoogleTest.
 
 ## Procedure on Linux
 
@@ -21,22 +37,96 @@ DLL. A new Windows 95 installation does not have `msvcrt.dll`.
        curl -fsSL https://clang-retro.github.io/install.sh | sh -s -- win32
        export PATH="$HOME/.local/opt/clang-retro/bin:$PATH"
 
-2. Build the two programs:
+   If the toolchain is not in `/opt/clang-retro`, set the environment
+   variable `CLANG_RETRO_ROOT` to its directory.
 
-       make
+2. Configure and build the two programs:
+
+       cmake --preset x86
+       cmake --build --preset x86
+       cmake --preset x64
+       cmake --build --preset x64
 
 3. Find the programs in `build/x86/` and `build/x64/`. Each directory
    has `neobox.exe` and one springboard program for each applet. Keep
    the springboards in the same directory as `neobox.exe`.
 
+## Select the applets
+
+Give these options to the first `cmake` command with `-D`.
+
+| Option | Default | Function |
+| --- | --- | --- |
+| `NEOBOX_APPLETS` | `all` | The applets in `neobox.exe`. Separate the names with `;` or `,`. |
+| `NEOBOX_SPRINGBOARDS` | `ON` | `ON` makes one springboard for each applet. `OFF` makes only `neobox.exe`. |
+| `NEOBOX_SPRINGBOARD_PREFIX` | `nb` | The prefix of the springboard names: `nb` makes `nbping.exe`. An empty value makes `ping.exe`. |
+| `NEOBOX_BUILD_TESTS` | `ON` | `ON` builds the GoogleTest programs. |
+| `NEOBOX_GTEST_SOURCE_DIR` | (none) | A GoogleTest source directory. If it is empty, CMake downloads GoogleTest. |
+
+Examples:
+
+    cmake --preset x86 -DNEOBOX_APPLETS="ps,kill,suspend"   # Only these three applets.
+    cmake --preset x86 -DNEOBOX_SPRINGBOARDS=OFF             # Only neobox.exe.
+    cmake --preset x86 -DNEOBOX_SPRINGBOARD_PREFIX=          # ps.exe, ping.exe, ... (no prefix)
+    cmake --build --preset x86 --target applets             # Show the applets.
+
+The `list` applet is always in the program. If `NEOBOX_APPLETS` names
+an applet that does not exist, the configuration stops with an error.
+
+The default prefix `nb` prevents a conflict with the programs of
+Windows: Windows has its own `ping.exe` and `shutdown.exe`. If you set
+an empty prefix, and the build directory and the Windows directory are
+both in `PATH`, the first one in `PATH` runs.
+
+## Tests
+
+The tests use [GoogleTest](https://github.com/google/googletest).
+CMake downloads GoogleTest 1.17.0 when it configures the build. There
+are two test programs:
+
+| Program | Contents |
+| --- | --- |
+| `neobox_unit_tests.exe` | Tests of the shared functions in `src/lib/`. |
+| `neobox_applet_tests.exe` | Starts `neobox.exe` and the springboards, and examines their output and exit codes. |
+
+Run the tests with `ctest`. On Linux, `ctest` runs the programs in Wine:
+
+    ctest --preset x86
+
+You can also run a test program directly, on Windows or in Wine:
+
+    wine build/x86/neobox_applet_tests.exe --gtest_filter=Ps.*
+
+Wine does not have all of the functions that some applets need (event
+logs, account lookups, alternate data streams). For these applets, the
+tests only make sure that the applet does not crash. A test of an
+applet that the build does not contain is skipped.
+
+The task manager test needs a desktop. It operates only if the
+environment variable `NEOBOX_TEST_GUI` is set. On Linux, run it on a
+virtual X screen:
+
+    NEOBOX_TEST_GUI=1 xvfb-run ctest --preset x86
+
+`tests/screenshot.sh` saves a screenshot of each task manager page.
+
 ## Procedure with Docker
 
 1. Run this command in the root directory of the repository:
 
-       docker run --rm -v "$PWD:/src" ghcr.io/clang-retro/win32 make
+       docker run --rm -v "$PWD:/src" -w /src ghcr.io/clang-retro/win32 \
+           sh -c "cmake --preset x86 && cmake --build --preset x86"
 
 ## Continuous integration
 
-The GitHub Actions workflow `.github/workflows/build.yml` builds the two
-build directories in the `ghcr.io/clang-retro/win32` image for each push. It
-keeps them as a workflow artifact with the name `neobox`.
+The GitHub Actions workflow `.github/workflows/build.yml` does these
+steps for each push:
+
+1. It configures and builds a subset of applets without springboards,
+   and makes sure that the subset is correct.
+2. It builds the x86 and the x64 presets with the tests in the
+   `ghcr.io/clang-retro/win32` image.
+3. It runs `check-imports.py` on the x86 programs, if the image has it.
+4. It keeps the programs as a workflow artifact with the name `neobox`.
+5. It runs the two test programs in Wine for x86 and x64, on a virtual
+   X screen, and saves screenshots of the task manager.

@@ -3,7 +3,7 @@
  * applet.h - The applet table of neobox.
  *
  * Each applet is one tool. The dispatcher finds an applet by its name
- * and calls its entry function.
+ * and calls its entry function. src/applets.def lists the applets.
  */
 #ifndef NEOBOX_APPLET_H
 #define NEOBOX_APPLET_H
@@ -38,9 +38,9 @@ extern const struct nb_applet nb_applets[];
  */
 BOOL nb_is_win9x(void);
 
-/* Applet entry functions. */
-int nb_applet_list(int argc, char **argv);
-int nb_applet_uptime(int argc, char **argv);
-int nb_applet_ver(int argc, char **argv);
+/* Declare the entry function of each applet in the build. */
+#define NB_APPLET(name, os, summary) int nb_applet_##name(int argc, char **argv);
+#include "applets.def"
+#undef NB_APPLET
 
 #endif /* NEOBOX_APPLET_H */

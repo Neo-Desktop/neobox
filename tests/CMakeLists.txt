@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# tests/CMakeLists.txt - The GoogleTest programs.
+#
+#   neobox_unit_tests    Tests the shared functions in src/lib/.
+#   neobox_applet_tests  Starts neobox.exe and the springboards and
+#                        examines their output.
+#
+# GoogleTest comes from its release archive. To build without network
+# access, set NEOBOX_GTEST_SOURCE_DIR to a GoogleTest source directory.
+
+set(NEOBOX_GTEST_SOURCE_DIR "" CACHE PATH "GoogleTest source directory (empty: download)")
+set(NEOBOX_GTEST_URL
+    "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz"
+    CACHE STRING "GoogleTest release archive")
+
+set(gtest_disable_pthreads ON CACHE BOOL "" FORCE)
+set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+
+if(NEOBOX_GTEST_SOURCE_DIR)
+    add_subdirectory(${NEOBOX_GTEST_SOURCE_DIR} ${CMAKE_BINARY_DIR}/googletest EXCLUDE_FROM_ALL)
+else()
+    include(FetchContent)
+    FetchContent_Declare(googletest URL ${NEOBOX_GTEST_URL})
+    FetchContent_MakeAvailable(googletest)
+endif()
+
+# clang-retro's picolibc target uses the mingw-w64 Windows headers with
+# picolibc in place of the mingw-w64 C runtime headers. GoogleTest
+# expects macros and functions of that C runtime. gtest_compat.h gives
+# them. Refer to that file.
+include(CheckCXXSourceCompiles)
+check_cxx_source_compiles("
+#include <windows.h>
+#include <stdlib.h>
+#if defined(__MINGW32__) && (!defined(__MINGW64_VERSION_MAJOR) || !defined(_OUT_TO_STDERR))
+#error needs gtest_compat.h
+#endif
+int main() { return 0; }" NEOBOX_GTEST_NATIVE)
+if(NOT NEOBOX_GTEST_NATIVE)
+    foreach(t gtest gtest_main)
+        target_compile_options(${t} PUBLIC
+            -include ${CMAKE_CURRENT_SOURCE_DIR}/gtest_compat.h)
+    endforeach()
+endif()
+
+add_executable(neobox_unit_tests
+    unit/nbutil_test.cpp
+    unit/nbproc_test.cpp
+    unit/nbsec_test.cpp
+    unit/nbhash_test.cpp)
+target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main)
+add_test(NAME unit COMMAND neobox_unit_tests)
+
+add_executable(neobox_applet_tests
+    applets/runner.cpp
+    applets/core_test.cpp
+    applets/pstools_test.cpp
+    applets/files_test.cpp
+    applets/network_test.cpp
+    applets/taskmgr_test.cpp
+    applets/tools_test.cpp)
+target_include_directories(neobox_applet_tests PRIVATE applets)
+target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
+add_dependencies(neobox_applet_tests neobox)
+target_compile_definitions(neobox_applet_tests PRIVATE
+    NB_TEST_SPRINGBOARD_PREFIX="${NEOBOX_SPRINGBOARD_PREFIX}"
+    NB_TEST_SPRINGBOARDS=$<BOOL:${NEOBOX_SPRINGBOARDS}>)
+if(NEOBOX_SPRINGBOARDS)
+    foreach(applet IN LISTS NEOBOX_SELECTED_APPLETS)
+        add_dependencies(neobox_applet_tests sb_${applet})
+    endforeach()
+endif()
+add_test(NAME applets COMMAND neobox_applet_tests)

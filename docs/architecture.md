@@ -31,7 +31,8 @@ this gap with new code that you can build for all of these versions.
 `neobox uptime` runs the `uptime` applet.
 
 For each applet, the build also makes a springboard program, for
-example `uptime.exe` (`src/springboard.c`). The springboard does these
+example `nbuptime.exe` (`src/springboard.cpp`). The prefix `nb` is the
+default of `NEOBOX_SPRINGBOARD_PREFIX`. The springboard does these
 steps:
 
 1. It finds `neobox.exe` in its own directory.
@@ -40,7 +41,7 @@ steps:
 3. It ignores CTRL+C, waits for `neobox.exe` to stop, and returns the
    exit code of `neobox.exe`.
 
-Thus the user can type `uptime` when the build directory is in `PATH`.
+Thus the user can type `nbuptime` when the build directory is in `PATH`.
 `neobox.exe` does not examine its own file name. The build gives the
 applet name to the springboard with `-DNB_APPLET="name"`.
 
@@ -57,8 +58,8 @@ or aliases.
 
 Each applet has one row in the applet table (`src/applet.h`). The row
 holds the name, the entry function, the Windows families on which the
-applet operates, and one line of help text. When you add an applet, add
-its name to `APPLETS` in the `Makefile` also.
+applet operates, and one line of help text. The build finds the
+applets in `src/applets/` (refer to section 7.1).
 
 ## 4. Program files
 
@@ -105,48 +106,60 @@ operate on all families first.
 
 ## 6. Applet catalogue
 
-The table gives the first proposal. The "Source" column names the
-utility whose functions the applet gives. The "9x" column tells if the
-applet can operate on Windows 9x.
+[applets.md](applets.md) gives the usage of each applet that the
+program has now.
 
-### Phase 1: console applets
+### Phase 1: the PsTools applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
-| `list`, `ver`, `uptime` | none | yes | In the skeleton now |
-| `ps` | PsList | yes | Toolhelp32, PSAPI, `NtQuerySystemInformation` |
+| `ps` | PsList | yes | `NtQuerySystemInformation` on NT, Toolhelp32 on 9x |
 | `kill` | PsKill | yes | |
-| `sysinfo` | PsInfo | yes | |
-| `strings` | Strings | yes | ASCII and UTF-16 strings in files |
-| `du` | Du | yes | |
-| `whois` | Whois | yes | Winsock 1.1 |
-| `autoruns` | Autoruns (console) | yes | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
-| `ports` | CurrPorts, TCPView | 98 and later | `GetTcpTable`, `GetExtendedTcpTable` |
-| `movefile` | MoveFile, PendMoves | yes | `WININIT.INI` on 9x |
-| `cmd` | NirCmd (part) | yes | A selected set of NirCmd commands |
-
-### Phase 2: more console applets
-
-| Applet | Source | 9x | Notes |
-| --- | --- | --- | --- |
-| `listdlls` | ListDLLs | yes | |
-| `handle` | Handle | no | No driver, user-mode method |
+| `suspend` | PsSuspend | ME only | 95 and 98 cannot open threads |
+| `info` | PsInfo | yes | |
+| `getsid` | PsGetSid | no | |
+| `loggedon` | PsLoggedOn | no | |
 | `service` | PsService | no | |
-| `junction` | Junction | no | NTFS reparse points, 2000 and later |
-| `streams` | Streams | no | NTFS alternate data streams |
-| `sdelete` | SDelete | yes | |
-| `sigcheck` | Sigcheck | 98 and later | `WinVerifyTrust` |
-| `accesschk` | AccessChk | no | |
-| `usbview` | USBDeview | 98 and later | SetupAPI |
-| `shellext` | ShellExView | yes | |
-| `bluescreen` | BlueScreenView | no | Minidump files, XP and later |
-| `openfiles` | OpenedFilesView | no | |
+| `shutdown` | PsShutdown | yes | |
+| `loglist` | PsLogList | no | |
+| `ping` | PsPing | yes | IPv4 only |
+| `exec` | PsExec | yes | This computer only |
+| `netfile` | PsFile | no | |
+| `passwd` | PsPasswd | no | |
 
-### Phase 3: GUI applets
+Not done yet: the remote computer (`\\computer`) option of `exec`,
+`ps`, `kill`, `suspend` and `info`.
 
-Process viewer (Process Explorer), Autoruns GUI, TCPView and other
-window applets. They use the USER32 and common controls functions that
-Windows 95 has.
+### Phase 2: task manager (first version done)
+
+`taskmgr`: a GUI applet with the layout of the Windows 11 Task Manager.
+It operates on Windows 95 to 11 and uses the same process snapshot as
+`ps` (`src/lib/nbproc.cpp`). Refer to [applets.md](applets.md#taskmgr).
+
+The applet has more source files in `src/applets/taskmgr/`:
+`perfdata.cpp` reads the disk and network counters, and `procicon.cpp`
+finds the process icons.
+
+Not done yet: the App history page and the efficiency mode.
+
+### Phase 3: more applets (done)
+
+| Applet | Source | 9x | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `strings` | Strings | yes | done | |
+| `du` | Du | yes | done | |
+| `ports` | CurrPorts, TCPView | 98 and later | done | `GetTcpTable`, `GetExtendedTcpTable` |
+| `movefile` | MoveFile, PendMoves | yes | done | `WININIT.INI` on 9x |
+| `listdlls` | ListDLLs | yes | done | Toolhelp32, `psapi.dll` on NT 4.0 |
+| `junction` | Junction | no | done | NTFS reparse points, 2000 and later |
+| `streams` | Streams | no | done | NTFS alternate data streams |
+| `whois` | Whois | yes | done | Winsock 1.1 |
+| `autoruns` | Autoruns (console) | yes | done | Run keys, Startup folders, `WIN.INI`, `SYSTEM.INI` on 9x |
+| `handle` | Handle | no | done | No driver, user-mode method |
+| `sdelete` | SDelete | yes | done | |
+| `sigcheck` | Sigcheck | yes (signatures: 98 and later) | done | `WinVerifyTrust`, catalogs, own hashes |
+| `usbview` | USBDeview | 98 and later | done | SetupAPI |
+| `shellext` | ShellExView | yes | done | |
 
 ### Not included
 
@@ -159,23 +172,65 @@ antivirus programs could block the full program.
 
 | Path | Contents |
 | --- | --- |
-| `src/neobox.c` | Dispatcher and applet table |
-| `src/springboard.c` | Springboard program that starts one applet |
-| `src/applet.h` | Applet table types and entry functions |
-| `src/applet_*.c` | One file for each applet or group of applets |
-| `src/compat/` (later) | Wrappers that select a code path for each Windows family |
+| `CMakeLists.txt` | The build: programs, applet selection and springboards |
+| `CMakePresets.json` | The `x86`, `x64` and `mingw` presets |
+| `cmake/` | Toolchain files for clang-retro and mingw-w64, and the applet list |
+| `src/neobox.cpp` | Dispatcher, applet table and the `list` applet |
+| `src/applets.def` | The list of applets, their Windows families and their help text |
+| `src/applets/NAME.cpp` | One file for each applet |
+| `src/applets/NAME/` | More source files of a large applet (now only `taskmgr`) |
+| `src/lib/nbutil.cpp` | Run-time function loading, options, registry, time and text functions |
+| `src/lib/nbproc.cpp` | Process and thread snapshot for NT and 9x |
+| `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
+| `src/springboard.cpp` | Springboard program that starts one applet |
+| `tests/unit/` | GoogleTest unit tests of `src/lib/` |
+| `tests/applets/` | GoogleTest tests that run `neobox.exe` and the springboards |
+| `tests/screenshot.sh` | Screenshots of `taskmgr` in Wine on Xvfb |
 | `docs/` | Technical documents |
+
+### 7.1 Select applets at build time
+
+The CMake option `NEOBOX_APPLETS` selects the applets, as the BusyBox
+configuration does. The build compiles only the source files of
+the selected applets, and defines `NB_WITH_NAME` for each of them.
+`src/applets.def` uses these definitions to make the applet table.
+Refer to [building.md](building.md).
+
+### 7.2 Add an applet
+
+1. Write `src/applets/NAME.cpp` with the entry function
+   `int nb_applet_NAME(int argc, char **argv)`. Do not use C++
+   exceptions, RTTI or standard library containers in the applet.
+2. Add a row to `src/applets.def` in an `#ifdef NB_WITH_NAME` block.
+3. If the applet needs more libraries, set `NEOBOX_LIBS_NAME` in
+   `cmake/applets.cmake`. If the applet has a window, add its name to
+   `NEOBOX_GUI_APPLETS`, so that its springboard opens no console
+   window. If the applet has more source files, put them in
+   `src/applets/NAME/` and set `NEOBOX_SOURCES_NAME`.
+4. Get each function that Windows 95 does not have with `nb_proc()`.
+   Do not import it.
+5. Add GoogleTest tests in `tests/applets/`. Start each test with
+   `NB_REQUIRE_APPLET("NAME")`, so that a build without the applet
+   skips the test.
 
 ## 8. Tests
 
-1. The CI workflow builds the two programs for each push.
-2. Later, the CI workflow will:
-   - run `check-imports.py` from win32-sdk on the x86 program, to find
-     imports that Windows 9x does not have;
-   - run the console applets in Wine.
-3. Before a release, run each applet on Windows 95, 98, NT 4.0, XP, 7
+1. The CI workflow builds the programs for each push. It also builds a
+   subset of applets without springboards.
+2. The CI workflow runs `check-imports.py` from win32-sdk on the x86
+   programs, if the toolchain image has it. This check finds imports
+   that Windows 9x does not have.
+3. The CI workflow runs the GoogleTest programs `neobox_unit_tests.exe`
+   and `neobox_applet_tests.exe` in Wine for the x86 and the x64
+   programs, on Xvfb. The applet tests include the `taskmgr` self test.
+   The workflow keeps a screenshot of each task manager page as the
+   `screenshots` workflow artifact. Refer to
+   [building.md](building.md#tests).
+4. Before a release, run each applet on Windows 95, 98, NT 4.0, XP, 7
    and 11 in virtual machines.
 
 ## 9. Decisions for the project owner
 
-1. The applets for Phase 1.
+1. Decided: the default springboard prefix is `nb` (for example
+   `nbping.exe`), because Windows has its own `ping.exe` and
+   `shutdown.exe`.

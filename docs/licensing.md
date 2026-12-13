@@ -86,5 +86,16 @@ neobox is under the GNU General Public License, version 3 or later
   GPL-3.0-or-later, for example LGPL-2.1-or-later code from Wine or
   GPL-2.0-or-later code from ReactOS. Keep the copyright notices of that
   code, and record the source in the commit message.
+- The `taskmgr` icons come from the Fluent UI System Icons of Microsoft
+  (MIT License), in `third_party/fluentui-system-icons`. The MIT License
+  is compatible with GPL-3.0-or-later. Keep its `LICENSE` file.
+- The tests use GoogleTest (BSD 3-Clause License). CMake downloads it
+  when it configures the build. GoogleTest is only in the test
+  programs. The release programs do not contain it. The BSD 3-Clause
+  License is compatible with GPL-3.0-or-later.
+- C++ source files have the line
+  `// SPDX-License-Identifier: GPL-3.0-or-later` or the `/* */` form.
+- Do not copy icons or fonts from Windows (for example Segoe Fluent
+  Icons). Their license does not permit it.
 - You must not use code under GPL-2.0-only. It is not compatible with
   GPL-3.0.

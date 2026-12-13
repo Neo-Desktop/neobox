@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * neobox.c - The multi-call dispatcher of neobox.
+ * neobox.cpp - The multi-call dispatcher of neobox.
  *
  * neobox runs the applet that the first argument names. For example,
  * "neobox uptime" runs the "uptime" applet. A springboard program
- * (springboard.c), such as uptime.exe, starts neobox in this way.
+ * (springboard.cpp), such as uptime.exe, starts neobox in this way.
  *
  * This file uses only ANSI ("A") Windows functions, so that it operates
  * on Windows 95 and later.
@@ -15,11 +15,31 @@
 
 #include "applet.h"
 
-/* The applet table. Keep the rows in alphabetical order. */
+/*
+ * The "list" applet. Writes the name and the summary of each applet,
+ * and marks the applets that do not operate on this Windows family.
+ * The build always includes it.
+ */
+static int nb_applet_list(int argc, char **argv)
+{
+    const struct nb_applet *a;
+    unsigned family = nb_is_win9x() ? NB_OS_9X : NB_OS_NT;
+
+    (void)argc;
+    (void)argv;
+    for (a = nb_applets; a->name != NULL; a++) {
+        printf("%-12s %s%s\n", a->name, a->summary,
+               (a->os & family) ? "" : " (not on this Windows)");
+    }
+    return 0;
+}
+
+/* The applet table, from applets.def and the NB_WITH_* definitions. */
 const struct nb_applet nb_applets[] = {
     {"list", nb_applet_list, NB_OS_ALL, "Show the applets in this program"},
-    {"uptime", nb_applet_uptime, NB_OS_ALL, "Show the time since Windows started"},
-    {"ver", nb_applet_ver, NB_OS_ALL, "Show the Windows version"},
+#define NB_APPLET(name, os, summary) {#name, nb_applet_##name, os, summary},
+#include "applets.def"
+#undef NB_APPLET
     {NULL, NULL, 0, NULL},
 };
 

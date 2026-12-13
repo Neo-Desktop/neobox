@@ -1,0 +1,101 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * applets.def - The list of applets.
+ *
+ * Each row is NB_APPLET(name, families, summary). The build defines
+ * NB_WITH_name for each applet that it includes (refer to the
+ * NEOBOX_APPLETS option in CMakeLists.txt). The source file of an applet is
+ * src/applets/name.cpp and its entry function is nb_applet_name().
+ *
+ * Keep the rows in alphabetical order.
+ */
+#ifdef NB_WITH_autoruns
+NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
+#endif
+#ifdef NB_WITH_du
+NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
+#endif
+#ifdef NB_WITH_exec
+NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
+#endif
+#ifdef NB_WITH_getsid
+NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
+#endif
+#ifdef NB_WITH_handle
+NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
+#endif
+#ifdef NB_WITH_info
+NB_APPLET(info, NB_OS_ALL, "Show system information")
+#endif
+#ifdef NB_WITH_junction
+NB_APPLET(junction, NB_OS_NT, "Make, show and delete NTFS junctions")
+#endif
+#ifdef NB_WITH_kill
+NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
+#endif
+#ifdef NB_WITH_listdlls
+NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
+#endif
+#ifdef NB_WITH_loggedon
+NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
+#endif
+#ifdef NB_WITH_loglist
+NB_APPLET(loglist, NB_OS_NT, "Show event log records")
+#endif
+#ifdef NB_WITH_movefile
+NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
+#endif
+#ifdef NB_WITH_netfile
+NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
+#endif
+#ifdef NB_WITH_passwd
+NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
+#endif
+#ifdef NB_WITH_ping
+NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
+#endif
+#ifdef NB_WITH_ports
+NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
+#endif
+#ifdef NB_WITH_ps
+NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
+#endif
+#ifdef NB_WITH_sdelete
+NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
+#endif
+#ifdef NB_WITH_service
+NB_APPLET(service, NB_OS_NT, "Show and control services")
+#endif
+#ifdef NB_WITH_shellext
+NB_APPLET(shellext, NB_OS_ALL, "Show, disable and enable shell extensions")
+#endif
+#ifdef NB_WITH_shutdown
+NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
+#endif
+#ifdef NB_WITH_sigcheck
+NB_APPLET(sigcheck, NB_OS_ALL, "Show file versions, hashes and signatures")
+#endif
+#ifdef NB_WITH_streams
+NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")
+#endif
+#ifdef NB_WITH_strings
+NB_APPLET(strings, NB_OS_ALL, "Find text in binary files")
+#endif
+#ifdef NB_WITH_suspend
+NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
+#endif
+#ifdef NB_WITH_taskmgr
+NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
+#endif
+#ifdef NB_WITH_uptime
+NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
+#endif
+#ifdef NB_WITH_usbview
+NB_APPLET(usbview, NB_OS_ALL, "Show connected and past USB devices")
+#endif
+#ifdef NB_WITH_ver
+NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
+#endif
+#ifdef NB_WITH_whois
+NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
+#endif

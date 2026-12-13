@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * springboard.c - A small program that starts one neobox applet.
+ * springboard.cpp - A small program that starts one neobox applet.
  *
  * The build makes one springboard for each applet, for example
  * uptime.exe. The build sets the applet name with -DNB_APPLET="uptime".
@@ -11,6 +11,10 @@
  *      and the same standard handles.
  *   3. It waits for neobox.exe to stop, and returns its exit code.
  *
+ * For a window applet, the build also sets -DNB_GUI and makes a Windows
+ * (not a console) program. The springboard then starts neobox.exe
+ * without a console window (DETACHED_PROCESS).
+ *
  * This file uses only ANSI ("A") functions of kernel32.dll, so that it
  * operates on Windows 95 and later.
  */
@@ -18,6 +22,12 @@
 
 #ifndef NB_APPLET
 #error "Set the applet name with -DNB_APPLET=\"name\""
+#endif
+
+#ifdef NB_GUI
+#define SB_CREATE_FLAGS DETACHED_PROCESS
+#else
+#define SB_CREATE_FLAGS 0
 #endif
 
 /* Name of the main program, in the directory of the springboard. */
@@ -119,7 +129,8 @@ int main(void)
     ZeroMemory(&si, sizeof si);
     si.cb = sizeof si;
     ZeroMemory(&pi, sizeof pi);
-    if (!CreateProcessA(path, cmd, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+    if (!CreateProcessA(path, cmd, NULL, NULL, TRUE, SB_CREATE_FLAGS, NULL, NULL, &si,
+                        &pi)) {
         sb_error(NB_APPLET ": cannot start " NB_MAIN_EXE
                            " (it must be in the same directory)\r\n");
         HeapFree(GetProcessHeap(), 0, cmd);
