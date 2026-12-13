@@ -177,7 +177,10 @@ applet operates only on Windows ME and the NT family.
 | `-page` | Open this page: `processes`, `performance`, `startup`, `users`, `details` or `services`. |
 | `-selftest` | Show each page in turn and close after this number of seconds. For automatic tests. |
 
-The window has the layout of the Windows 11 Task Manager:
+The window has the layout of the Windows 11 Task Manager. The icons are
+from the Fluent UI System Icons (MIT License), the icon set of Windows 11.
+They are in the program, so they look the same on Windows 95 and on
+Windows 11. The icon of the current page is filled.
 
 - The navigation pane at the left selects the page. The button at the
   top makes the pane wide or narrow.

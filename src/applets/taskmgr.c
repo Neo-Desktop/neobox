@@ -32,6 +32,7 @@
 #include "../lib/nbproc.h"
 #include "../lib/nbsec.h"
 #include "../lib/nbutil.h"
+#include "taskmgr_icons.h"
 
 /* ---------------------------------------------------------------- */
 /* Constants and types                                              */
@@ -91,32 +92,32 @@ struct tm_row {
 struct tm_page_def {
     const char *name;     /* Name for -page and the title. */
     const char *title;    /* Title in the command bar. */
-    WCHAR glyph;          /* Icon in Segoe Fluent Icons or Segoe MDL2 Assets. */
+    int icon;             /* Index in tm_icons (taskmgr_icons.h). */
     int ncols;            /* Number of columns; 0 for no list. */
     struct tm_col cols[TM_MAXCOL];
     const char *buttons[3]; /* Command bar buttons, or NULL. */
 };
 
 static const struct tm_page_def tm_pages[TM_PAGE_COUNT] = {
-    {"processes", "Processes", 0xE9F5, 5,
+    {"processes", "Processes", 1, 5,
      {{"Name", 260, FALSE}, {"PID", 70, TRUE}, {"Status", 110, FALSE},
       {"CPU", 70, TRUE}, {"Memory", 100, TRUE}},
      {"Run new task", "End task", NULL}},
-    {"performance", "Performance", 0xE9D9, 0, {{NULL, 0, FALSE}},
+    {"performance", "Performance", 2, 0, {{NULL, 0, FALSE}},
      {"Run new task", NULL, NULL}},
-    {"startup", "Startup apps", 0xE7B5, 4,
+    {"startup", "Startup apps", 3, 4,
      {{"Name", 220, FALSE}, {"Command", 320, FALSE}, {"Location", 150, FALSE},
       {"Status", 90, FALSE}},
      {"Run new task", NULL, NULL}},
-    {"users", "Users", 0xE716, 3,
+    {"users", "Users", 4, 3,
      {{"User", 260, FALSE}, {"SID", 320, FALSE}, {"Status", 100, FALSE}},
      {"Run new task", NULL, NULL}},
-    {"details", "Details", 0xE8FD, 8,
+    {"details", "Details", 5, 8,
      {{"Name", 200, FALSE}, {"PID", 60, TRUE}, {"Status", 90, FALSE},
       {"CPU", 55, TRUE}, {"Memory (private)", 120, TRUE}, {"Threads", 65, TRUE},
       {"Handles", 65, TRUE}, {"Priority", 100, FALSE}},
      {"Run new task", "End task", NULL}},
-    {"services", "Services", 0xE912, 4,
+    {"services", "Services", 6, 4,
      {{"Name", 200, FALSE}, {"PID", 60, TRUE}, {"Description", 300, FALSE},
       {"Status", 100, FALSE}},
      {"Start", "Stop", "Restart"}},
@@ -162,8 +163,7 @@ static const struct {
 static HINSTANCE tm_inst;
 static HWND tm_main, tm_nav, tm_list, tm_perf, tm_search;
 static HWND tm_btn[3];
-static HFONT tm_font, tm_font_bold, tm_font_title, tm_font_big, tm_font_icon;
-static BOOL tm_have_icons;
+static HFONT tm_font, tm_font_bold, tm_font_title, tm_font_big;
 static struct tm_theme tm_col_theme;
 static HBRUSH tm_brush_bg, tm_brush_content;
 static int tm_dpi = 96;
@@ -1369,37 +1369,58 @@ static int tm_nav_item_h(void)
 }
 
 /*
- * Draws an icon: a glyph of the icon font, or the first letter of the
- * label in a rounded square when Windows does not have the icon font.
+ * Returns the index in tm_icon_sizes of the mask size that is nearest
+ * to the icon size for the screen DPI (20 pixels at 96 DPI).
  */
-static void tm_draw_icon(HDC dc, int x, int y, WCHAR glyph, const char *label, COLORREF color)
+static int tm_icon_size_index(void)
 {
-    RECT r;
+    int want = tm_px(20), best = 0, i;
 
-    SetTextColor(dc, color);
-    if (tm_have_icons) {
-        /* TextOutW and GetTextExtentPoint32W are also in Windows 9x;
-         * DrawTextW is not. */
-        HGDIOBJ old = SelectObject(dc, tm_font_icon);
-        SIZE sz;
-        GetTextExtentPoint32W(dc, &glyph, 1, &sz);
-        TextOutW(dc, x + (tm_px(20) - sz.cx) / 2, y + (tm_px(20) - sz.cy) / 2, &glyph, 1);
-        SelectObject(dc, old);
-    } else {
-        HGDIOBJ old = SelectObject(dc, tm_font_bold);
-        HPEN pen = CreatePen(PS_SOLID, 1, color);
-        HGDIOBJ op = SelectObject(dc, pen);
-        HGDIOBJ ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
-        RoundRect(dc, x, y, x + tm_px(20), y + tm_px(20), tm_px(6), tm_px(6));
-        SelectObject(dc, op);
-        SelectObject(dc, ob);
-        DeleteObject(pen);
-        r.left = x;
-        r.top = y;
-        r.right = x + tm_px(20);
-        r.bottom = y + tm_px(20);
-        DrawTextA(dc, label, 1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-        SelectObject(dc, old);
+    for (i = 1; i < TM_ICON_SIZES; i++) {
+        int d = tm_icon_sizes[i] - want, bd = tm_icon_sizes[best] - want;
+        if ((d < 0 ? -d : d) < (bd < 0 ? -bd : bd))
+            best = i;
+    }
+    return best;
+}
+
+/*
+ * Blends an icon mask into a 32-bit top-down DIB with the given color.
+ * bits and width describe the DIB; height is its height in rows. x and
+ * y are the top left corner. filled selects the filled style.
+ */
+static void tm_blend_icon(DWORD *bits, int width, int height, int x, int y, int icon,
+                          BOOL filled, COLORREF color)
+{
+    int si = tm_icon_size_index();
+    int size = tm_icon_sizes[si];
+    const unsigned char *mask = tm_icons[icon][(filled ? TM_ICON_SIZES : 0) + si];
+    int cr = GetRValue(color), cg = GetGValue(color), cb = GetBValue(color);
+    int px, py;
+
+    for (py = 0; py < size; py++) {
+        int dy = y + py;
+        if (dy < 0 || dy >= height)
+            continue;
+        for (px = 0; px < size; px++) {
+            int dx = x + px, n = py * size + px;
+            DWORD d;
+            int a, r, g, b;
+            if (dx < 0 || dx >= width)
+                continue;
+            a = ((n & 1) ? (mask[n / 2] & 0x0F) : (mask[n / 2] >> 4)) * 17;
+            if (a == 0)
+                continue;
+            /* DIB pixels are 0x00RRGGBB. */
+            d = bits[dy * width + dx];
+            r = (int)((d >> 16) & 0xFF);
+            g = (int)((d >> 8) & 0xFF);
+            b = (int)(d & 0xFF);
+            r = r + (cr - r) * a / 255;
+            g = g + (cg - g) * a / 255;
+            b = b + (cb - b) * a / 255;
+            bits[dy * width + dx] = ((DWORD)r << 16) | ((DWORD)g << 8) | (DWORD)b;
+        }
     }
 }
 
@@ -1415,28 +1436,32 @@ static void tm_nav_paint(HWND hwnd)
     HDC dc;
     HBITMAP bmp;
     HGDIOBJ obmp;
+    BITMAPINFO bi;
+    DWORD *bits = NULL;
     int i, h = tm_nav_item_h();
+    int isz = tm_icon_sizes[tm_icon_size_index()];
 
     GetClientRect(hwnd, &rc);
+    if (rc.right <= 0 || rc.bottom <= 0) {
+        EndPaint(hwnd, &ps);
+        return;
+    }
+    /* A 32-bit top-down DIB section, so that the icons can be blended
+     * into its pixels. CreateDIBSection is in Windows 95. */
+    memset(&bi, 0, sizeof bi);
+    bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+    bi.bmiHeader.biWidth = rc.right;
+    bi.bmiHeader.biHeight = -rc.bottom;
+    bi.bmiHeader.biPlanes = 1;
+    bi.bmiHeader.biBitCount = 32;
+    bi.bmiHeader.biCompression = BI_RGB;
     dc = CreateCompatibleDC(wdc);
-    bmp = CreateCompatibleBitmap(wdc, rc.right, rc.bottom);
+    bmp = CreateDIBSection(wdc, &bi, DIB_RGB_COLORS, (void **)&bits, NULL, 0);
+    if (bmp == NULL || bits == NULL)
+        bmp = CreateCompatibleBitmap(wdc, rc.right, rc.bottom), bits = NULL;
     obmp = SelectObject(dc, bmp);
     tm_fill(dc, &rc, tm_col_theme.bg);
     SetBkMode(dc, TRANSPARENT);
-
-    /* The menu button (three lines). */
-    if (tm_have_icons) {
-        tm_draw_icon(dc, tm_px(14), tm_px(12), 0xE700, "=", tm_col_theme.text);
-    } else {
-        HPEN pen = CreatePen(PS_SOLID, tm_px(2) > 1 ? tm_px(2) : 1, tm_col_theme.text);
-        HGDIOBJ op = SelectObject(dc, pen);
-        for (i = 0; i < 3; i++) {
-            MoveToEx(dc, tm_px(16), tm_px(16) + i * tm_px(6), NULL);
-            LineTo(dc, tm_px(32), tm_px(16) + i * tm_px(6));
-        }
-        SelectObject(dc, op);
-        DeleteObject(pen);
-    }
 
     for (i = 0; i < TM_PAGE_COUNT; i++) {
         int y = tm_px(48) + i * h;
@@ -1453,8 +1478,6 @@ static void tm_nav_paint(HWND hwnd)
             bar.bottom = r.bottom - tm_px(10);
             tm_round_rect(dc, &bar, tm_px(3), tm_col_theme.accent, tm_col_theme.accent);
         }
-        tm_draw_icon(dc, tm_px(14), y + (h - tm_px(20)) / 2, tm_pages[i].glyph,
-                     tm_pages[i].title, tm_col_theme.text);
         if (tm_nav_wide) {
             HGDIOBJ old = SelectObject(dc, tm_font);
             RECT t = r;
@@ -1463,6 +1486,20 @@ static void tm_nav_paint(HWND hwnd)
             DrawTextA(dc, tm_pages[i].title, -1, &t,
                       DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
             SelectObject(dc, old);
+        }
+    }
+
+    /* The icons: the menu button, then one for each page. The current
+     * page has the filled style, as in Windows 11. */
+    if (bits != NULL) {
+        GdiFlush();
+        tm_blend_icon(bits, rc.right, rc.bottom, tm_px(24) - isz / 2, tm_px(22) - isz / 2, 0,
+                      FALSE, tm_col_theme.text);
+        for (i = 0; i < TM_PAGE_COUNT; i++) {
+            int y = tm_px(48) + i * h + h / 2;
+            tm_blend_icon(bits, rc.right, rc.bottom, tm_px(24) - isz / 2, y - isz / 2,
+                          tm_pages[i].icon, i == (int)tm_cur,
+                          i == (int)tm_cur ? tm_col_theme.accent : tm_col_theme.text);
         }
     }
 
@@ -2123,31 +2160,17 @@ static BOOL tm_register(void)
 
 /*
  * Makes the fonts. Uses Segoe UI where Windows has it, else Tahoma or
- * MS Sans Serif. Uses the icon font of Windows 10 or 11 if present.
+ * MS Sans Serif.
  */
 static void tm_fonts(void)
 {
     static const char *const ui[] = {"Segoe UI", "Tahoma", "MS Sans Serif", NULL};
     static const char *const ui_bold[] = {"Segoe UI Semibold", "Segoe UI", "Tahoma",
                                           "MS Sans Serif", NULL};
-    static const char *const icons[] = {"Segoe Fluent Icons", "Segoe MDL2 Assets", NULL};
-    HDC dc = GetDC(NULL);
-    char face[LF_FACESIZE];
-    HGDIOBJ old;
-
     tm_font = tm_make_font(ui, 9, FW_NORMAL);
     tm_font_bold = tm_make_font(ui_bold, 9, FW_SEMIBOLD);
     tm_font_title = tm_make_font(ui_bold, 14, FW_SEMIBOLD);
     tm_font_big = tm_make_font(ui_bold, 12, FW_SEMIBOLD);
-    tm_font_icon = tm_make_font(icons, 11, FW_NORMAL);
-    tm_have_icons = FALSE;
-    if (tm_font_icon != NULL) {
-        old = SelectObject(dc, tm_font_icon);
-        GetTextFaceA(dc, sizeof face, face);
-        SelectObject(dc, old);
-        tm_have_icons = _stricmp(face, icons[0]) == 0 || _stricmp(face, icons[1]) == 0;
-    }
-    ReleaseDC(NULL, dc);
 }
 
 /*
