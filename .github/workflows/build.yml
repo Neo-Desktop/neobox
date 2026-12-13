@@ -46,7 +46,8 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends wine64 wine32:i386
+          sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386
+          command -v wine
           wineboot -i || true
       - name: Run the x86 programs in Wine
         run: sh tests/smoke.sh build/x86
