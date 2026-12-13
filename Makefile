@@ -36,7 +36,10 @@ CFG_x64 := vista-x64.cfg
 
 # Libraries that an applet needs, in addition to the default ones.
 LIBS_ping    := -lwsock32
-LIBS_taskmgr := -lgdi32 -lcomctl32
+LIBS_taskmgr := -lgdi32 -lcomctl32 -lshell32
+
+# Springboard flags of window applets: a Windows program, no console.
+SBFLAGS_taskmgr := -mwindows -DNB_GUI
 
 UNKNOWN := $(filter-out $(ALL_APPLETS),$(APPLETS))
 ifneq ($(UNKNOWN),)
@@ -82,7 +85,7 @@ build/$1/neobox.exe: $$($1_OBJS)
 
 build/$1/$(SPRINGBOARD_PREFIX)%.exe: src/springboard.c
 	@mkdir -p $$(dir $$@)
-	$$(CC) --config=$(CFG_$1) $$(CFLAGS) -DNB_APPLET='"$$*"' $$< -o $$@
+	$$(CC) --config=$(CFG_$1) $$(CFLAGS) $$(SBFLAGS_$$*) -DNB_APPLET='"$$*"' $$< -o $$@
 endef
 
 $(foreach arch,$(ARCHS),$(eval $(call ARCH_RULES,$(arch))))

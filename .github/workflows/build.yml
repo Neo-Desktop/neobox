@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386
+          sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386 xvfb imagemagick
           command -v wine
           wineboot -i || true
       - name: Start a TCP listener for the ping test
@@ -55,3 +55,13 @@ jobs:
         run: TCP_PORT=8765 sh tests/smoke.sh build/x86
       - name: Run the x64 programs in Wine
         run: TCP_PORT=8765 sh tests/smoke.sh build/x64
+      - name: Take task manager screenshots in Wine
+        run: |
+          sh tests/screenshot.sh build/x64 screenshots/x64
+          sh tests/screenshot.sh build/x86 screenshots/x86
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/

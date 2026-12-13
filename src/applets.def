@@ -39,6 +39,9 @@ NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
 #ifdef NB_WITH_suspend
 NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
 #endif
+#ifdef NB_WITH_taskmgr
+NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
+#endif
 #ifdef NB_WITH_uptime
 NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
 #endif
