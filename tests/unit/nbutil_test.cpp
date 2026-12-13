@@ -114,7 +114,7 @@ TEST(FormatSpan, HoursMinutesSeconds)
     EXPECT_EQ(FormatSpan(37234560000ULL), "1:02:03.456");
 }
 
-// Only len characters are converted.
+// The function converts only len characters.
 TEST(WideToAnsi, CountedString)
 {
     const WCHAR text[] = {'n', 'e', 'o', 'b', 'o', 'x', 'X'};
@@ -196,7 +196,7 @@ TEST(Getopt, IgnoresCase)
     EXPECT_EQ(opts[0].c, 'a');
 }
 
-// "-nobanner" and "-accepteula" are ignored.
+// nb_getopt ignores "-nobanner" and "-accepteula".
 TEST(Getopt, IgnoresPsToolsOptions)
 {
     int index = 0;
@@ -224,7 +224,7 @@ TEST(Memory, AllocIsZeroed)
     nb_free(p);
 }
 
-// nb_realloc() keeps the data; nb_free(NULL) is permitted.
+// nb_realloc() keeps the data, and nb_free(NULL) is correct.
 TEST(Memory, ReallocKeepsData)
 {
     auto *p = static_cast<char *>(nb_alloc(8));

@@ -59,7 +59,8 @@ static void ar_usage(void)
 }
 
 /*
- * Starts a new location. Its header is written before its first entry.
+ * Starts a new location. The applet writes its header before its first
+ * entry.
  */
 static void ar_location(struct ar_opts *o, const char *location)
 {
@@ -469,7 +470,8 @@ static void ar_run_keys(struct ar_opts *o, REGSAM sam)
 
 /*
  * Reads a whole file into memory, with a terminating zero byte. Returns
- * NULL if the file cannot be read or is larger than limit bytes. The
+ * NULL if the applet cannot read the file or the file is larger than
+ * limit bytes. The
  * caller releases the memory with nb_free().
  */
 static char *ar_read_file(const char *path, DWORD limit, DWORD *size)

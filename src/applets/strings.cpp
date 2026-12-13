@@ -80,7 +80,7 @@ static void str_header(const struct str_opts *o, ULONGLONG start)
 
 /*
  * Adds one character to a run. Writes the run if its buffer is full
- * and the run is long sufficiently.
+ * and the run is sufficiently long.
  */
 static void str_add(const struct str_opts *o, struct str_run *r, char c,
                     ULONGLONG off)
@@ -98,7 +98,7 @@ static void str_add(const struct str_opts *o, struct str_run *r, char c,
 }
 
 /*
- * Ends a run. Writes it if it is long sufficiently, then clears it.
+ * Ends a run. Writes it if it is sufficiently long, then clears it.
  */
 static void str_end(const struct str_opts *o, struct str_run *r)
 {
@@ -191,7 +191,7 @@ static BOOL str_file(struct str_opts *o, const char *path)
  * Searches all files that agree with the pattern in the directory dir
  * (dir ends with a backslash or is empty). With -s, it also searches
  * the subdirectories. Returns the number of files that it could not
- * read. *found is increased for each file that agrees.
+ * read. Adds 1 to *found for each file that agrees.
  */
 static int str_walk(struct str_opts *o, const char *dir, const char *pattern,
                     int *found)

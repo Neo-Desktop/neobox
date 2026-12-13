@@ -95,8 +95,8 @@ static void dv_csv(const char *text, BOOL last)
 
 /*
  * Writes the state of a device into buf: "OK", "Disabled", "Problem N"
- * or "Not connected". Returns TRUE if the device has a problem or is
- * disabled.
+ * or "Not connected". Returns TRUE if the device has a problem or if
+ * the user disabled it.
  */
 static BOOL dv_state(dv_status_fn status, DWORD devinst, char *buf)
 {

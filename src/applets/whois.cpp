@@ -38,8 +38,9 @@ static void wh_usage(void)
 }
 
 /*
- * Waits until the socket can be read (write is FALSE) or written
- * (write is TRUE). Returns TRUE if it can, FALSE on timeout or error.
+ * Waits until the applet can read from the socket (write is FALSE) or
+ * write to it (write is TRUE). Returns TRUE if it can, and FALSE on
+ * timeout or error.
  */
 static BOOL wh_wait(SOCKET s, BOOL write)
 {

@@ -230,7 +230,7 @@ static int tm_px(int v)
 
 /*
  * Makes a font. Tries each face name in the list until Windows has one.
- * height is in points; weight is FW_NORMAL, FW_SEMIBOLD or FW_BOLD.
+ * points is the height in points; weight is FW_NORMAL, FW_SEMIBOLD or FW_BOLD.
  */
 static HFONT tm_make_font(const char *const *faces, int points, int weight)
 {
@@ -1718,9 +1718,9 @@ static int tm_card_count(void)
 }
 
 /*
- * Returns the graph color of a card, as Windows 11 shows it: blue for
- * the CPU (the accent color), purple for memory, green for disks and
- * orange for networks.
+ * Returns the graph color of a card, as Windows 11 shows it. The CPU
+ * uses the accent color (blue), memory uses purple, disks use green and
+ * networks use orange.
  */
 static COLORREF tm_card_color(int card)
 {

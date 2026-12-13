@@ -158,7 +158,8 @@ static void ll_append(char *out, size_t size, size_t *len, const char *text, siz
 
 /*
  * Puts the insertion strings into a message text. "%1" becomes the
- * first string, and so on. A format part such as "!s!" is removed.
+ * first string, and so on. The function removes a format part such as
+ * "!s!".
  */
 static void ll_substitute(const char *fmt, char **strings, WORD nstrings, char *out,
                           size_t size)

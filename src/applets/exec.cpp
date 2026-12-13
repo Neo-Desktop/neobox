@@ -171,9 +171,9 @@ static int ex_finish(const struct ex_opts *o, HANDLE process, HANDLE thread, DWO
 }
 
 /*
- * Finds a process that runs as SYSTEM in the session of this process
- * (winlogon.exe) or in session 0 (services.exe, lsass.exe), and returns
- * a primary token that is a copy of its token. Returns NULL on error.
+ * Finds a process that runs as SYSTEM: winlogon.exe in the session of
+ * this process, or services.exe or lsass.exe in session 0. Returns a
+ * primary token that is a copy of its token, or NULL on error.
  */
 static HANDLE ex_system_token(void)
 {
@@ -370,8 +370,8 @@ static int ex_run_elevated(const struct ex_opts *o, const char *program, const c
 
 /*
  * Runs the program with a restricted copy of the token of this process:
- * the administrators group is "deny only" and all privileges are
- * removed. Returns the exit code of the applet.
+ * the administrators group is "deny only" and the token has no
+ * privileges. Returns the exit code of the applet.
  */
 static int ex_run_limited(const struct ex_opts *o, char *cmd)
 {

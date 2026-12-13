@@ -106,7 +106,7 @@ static WORD pt_port(DWORD v)
 
 /*
  * Calls a table function that takes (buffer, size, ...) until the
- * buffer is large sufficiently. Returns the buffer or NULL. The caller
+ * buffer is sufficiently large. Returns the buffer or NULL. The caller
  * releases it with nb_free().
  */
 static BYTE *pt_get(pt_ext_fn ext, pt_table_fn plain, ULONG af, int cls)
@@ -135,8 +135,8 @@ static BYTE *pt_get(pt_ext_fn ext, pt_table_fn plain, ULONG af, int cls)
 }
 
 /*
- * Adds the rows of the IPv4 TCP table. Returns FALSE if the table
- * cannot be read.
+ * Adds the rows of the IPv4 TCP table. Returns FALSE if the applet
+ * cannot read the table.
  */
 static BOOL pt_tcp4(struct pt_list *l, HMODULE ip)
 {
@@ -185,8 +185,8 @@ static BOOL pt_tcp4(struct pt_list *l, HMODULE ip)
 }
 
 /*
- * Adds the rows of the IPv4 UDP table. Returns FALSE if the table
- * cannot be read.
+ * Adds the rows of the IPv4 UDP table. Returns FALSE if the applet
+ * cannot read the table.
  */
 static BOOL pt_udp4(struct pt_list *l, HMODULE ip)
 {

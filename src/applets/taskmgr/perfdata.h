@@ -58,9 +58,9 @@ int tm_res_init(struct tm_res *res, int max);
 void tm_res_update(struct tm_res *res, int count);
 
 /*
- * Returns a round scale maximum (1, 2 or 5 times a power of ten) that
- * is not less than any value of the histories a and b. b can be NULL.
- * The result is not less than floor.
+ * Returns a round scale maximum: 1, 2 or 5 times a power of ten. The
+ * result is not less than floor or any value of the histories a and b.
+ * b can be NULL.
  */
 double tm_res_scale(const double *a, const double *b, double floor);
 

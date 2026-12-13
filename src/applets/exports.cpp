@@ -44,7 +44,7 @@ static void ex_usage(void)
 }
 
 /*
- * Reads a 16-bit or 32-bit little-endian value from the file. Returns 0
+ * Reads a 32-bit little-endian value from the file. Returns 0
  * if the offset is outside the file.
  */
 static DWORD ex_u32(const struct ex_file *f, DWORD off)

@@ -18,9 +18,9 @@ namespace {
 
 /*
  * Returns true if the IPv4 TCP table of Windows has a listening row on
- * the port. The test uses GetExtendedTcpTable directly, to tell a fault
- * of neobox from a TCP table that the system does not fill (for
- * example in some Wine versions).
+ * the port. The test uses GetExtendedTcpTable directly. Thus it can
+ * tell a fault of neobox from a TCP table that the system does not
+ * fill (for example in some Wine versions).
  */
 bool SystemShowsListener(unsigned port)
 {
