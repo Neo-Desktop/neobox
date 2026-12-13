@@ -82,6 +82,28 @@ static BOOL pw_read_hidden(const char *prompt, WCHAR *out)
 }
 
 /*
+ * Asks for level 0 data of an account, to find out if it exists.
+ * Returns 0 if it exists or if the system cannot tell, else the error
+ * code (for example NERR_UserNotFound).
+ */
+static DWORD pw_check_user(const WCHAR *server, const WCHAR *user)
+{
+    typedef DWORD(WINAPI * get_fn)(LPCWSTR, LPCWSTR, DWORD, LPBYTE *);
+    typedef DWORD(WINAPI * free_fn)(LPVOID);
+    get_fn get = (get_fn)(void *)nb_proc("netapi32.dll", "NetUserGetInfo");
+    free_fn fre = (free_fn)(void *)nb_proc("netapi32.dll", "NetApiBufferFree");
+    LPBYTE buf = NULL;
+    DWORD rc;
+
+    if (get == NULL || fre == NULL)
+        return 0;
+    rc = get(server, user, 0, &buf);
+    if (buf != NULL)
+        fre(buf);
+    return rc;
+}
+
+/*
  * Entry function of the "passwd" applet.
  */
 int nb_applet_passwd(int argc, char **argv)
@@ -120,6 +142,13 @@ int nb_applet_passwd(int argc, char **argv)
     if (server != NULL)
         MultiByteToWideChar(CP_ACP, 0, server, -1, wserver, MAX_PATH);
     MultiByteToWideChar(CP_ACP, 0, argv[st.index], -1, wuser, PW_MAX);
+    /* Make sure that the account exists before the applet asks for a
+     * password. */
+    rc = pw_check_user(server ? wserver : NULL, wuser);
+    if (rc != 0) {
+        nb_win_error("passwd", "cannot find the account", rc);
+        return 1;
+    }
     if (nargs == 2) {
         MultiByteToWideChar(CP_ACP, 0, argv[st.index + 1], -1, wnew, PW_MAX);
     } else {
