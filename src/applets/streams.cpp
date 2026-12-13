@@ -94,7 +94,7 @@ static int sm_list_find(const struct sm_opts *o, const char *path,
 
 /*
  * Finds the alternate streams of a file with BackupRead. Returns the
- * number of streams in out, or -1 if the file cannot be read.
+ * number of streams in out, or -1 if the applet cannot read the file.
  */
 static int sm_list_backup(const struct sm_opts *o, const char *path,
                           struct sm_stream *out)

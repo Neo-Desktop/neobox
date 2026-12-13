@@ -226,7 +226,7 @@ static void sc_version(const char *path, struct sc_info *in)
 
 /*
  * Reads the whole file and computes its hashes. Returns FALSE if the
- * file cannot be read.
+ * applet cannot read the file.
  */
 static BOOL sc_hash_file(const char *path, struct nb_digest *d)
 {

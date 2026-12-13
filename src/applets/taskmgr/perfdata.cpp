@@ -264,7 +264,7 @@ static const char *tm_net_title(DWORD type)
 }
 
 /*
- * Returns TRUE if an interface is connected. Windows Vista and later
+ * Returns TRUE if an interface has a connection. Windows Vista and later
  * give IF_OPER_STATUS values (1 = up); older versions give
  * MIB_IF_OPER_STATUS values (4 = connected, 5 = operational).
  */
@@ -501,8 +501,8 @@ void tm_res_update(struct tm_res *res, int count)
 }
 
 /*
- * Returns a round scale maximum (1, 2 or 5 times a power of ten) that
- * is not less than any value of the histories a and b, or floor.
+ * Returns a round scale maximum: 1, 2 or 5 times a power of ten. The
+ * result is not less than floor or any value of the histories a and b.
  */
 double tm_res_scale(const double *a, const double *b, double floor)
 {

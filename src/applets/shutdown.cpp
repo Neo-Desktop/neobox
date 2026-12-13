@@ -56,8 +56,8 @@ static void sd_usage(void)
 }
 
 /*
- * Waits for the countdown and writes the remaining seconds. Used when
- * Windows does not have InitiateSystemShutdown.
+ * Waits for the countdown and writes the remaining seconds. The applet
+ * uses it when Windows does not have InitiateSystemShutdown.
  */
 static void sd_countdown(unsigned long secs)
 {

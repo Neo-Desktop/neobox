@@ -4,8 +4,8 @@
  * the Windows 11 Task Manager, for Windows 95 to Windows 11.
  *
  * Usage: taskmgr [-page name] [-resource n] [-selftest seconds]
- *   -page      Open this page: processes, performance, startup, users,
- *              details or services.
+ *   -page      Open this page: processes, performance, apphistory,
+ *              startup, users, details or services.
  *   -resource  Select this card on the Performance page: 0 is the CPU,
  *              1 is memory, then the disks and the network adapters.
  *   -selftest  Show each page in turn, then close after the given
@@ -34,6 +34,8 @@
 #include "../lib/nbproc.h"
 #include "../lib/nbsec.h"
 #include "../lib/nbutil.h"
+#include "taskmgr/apphist.h"
+#include "taskmgr/efficiency.h"
 #include "taskmgr/perfdata.h"
 #include "taskmgr/procicon.h"
 #include "taskmgr_icons.h"
@@ -63,12 +65,14 @@
 /* Menu command IDs. */
 #define TM_CMD_END 200
 #define TM_CMD_END_TREE 201
+#define TM_CMD_ECO 202
 #define TM_CMD_PRI_BASE 210 /* + index in tm_priorities */
 
 /* The pages, in navigation order. */
 enum tm_page {
     TM_PROCESSES,
     TM_PERFORMANCE,
+    TM_APPHISTORY,
     TM_STARTUP,
     TM_USERS,
     TM_DETAILS,
@@ -107,8 +111,12 @@ static const struct tm_page_def tm_pages[TM_PAGE_COUNT] = {
     {"processes", "Processes", 1, 5,
      {{"Name", 260, FALSE}, {"PID", 70, TRUE}, {"Status", 110, FALSE},
       {"CPU", 70, TRUE}, {"Memory", 100, TRUE}},
-     {"Run new task", "End task", NULL}},
+     {"Run new task", "End task", "Efficiency mode"}},
     {"performance", "Performance", 2, 0, {{NULL, 0, FALSE}},
+     {"Run new task", NULL, NULL}},
+    {"apphistory", "App history", 7, 5,
+     {{"Name", 260, FALSE}, {"CPU time", 110, TRUE}, {"I/O read", 110, TRUE},
+      {"I/O write", 110, TRUE}, {"Running", 80, TRUE}},
      {"Run new task", NULL, NULL}},
     {"startup", "Startup apps", 3, 4,
      {{"Name", 220, FALSE}, {"Command", 320, FALSE}, {"Location", 150, FALSE},
@@ -206,6 +214,7 @@ static BOOL tm_hist_started;
 /* Self test. */
 static unsigned long tm_test_secs;
 static unsigned long tm_test_ticks;
+static BOOL tm_test_failed; /* A self-test check failed: exit code 3. */
 
 /* ---------------------------------------------------------------- */
 /* Helpers                                                          */
@@ -221,7 +230,7 @@ static int tm_px(int v)
 
 /*
  * Makes a font. Tries each face name in the list until Windows has one.
- * height is in points; weight is FW_NORMAL, FW_SEMIBOLD or FW_BOLD.
+ * points is the height in points; weight is FW_NORMAL, FW_SEMIBOLD or FW_BOLD.
  */
 static HFONT tm_make_font(const char *const *faces, int points, int weight)
 {
@@ -489,6 +498,7 @@ static void tm_collect(void)
     tm_prev_time = now;
     nb_proc_free(&tm_procs);
     tm_procs = pl;
+    tm_hist_update(&tm_procs);
 
     /* Memory. */
     {
@@ -655,7 +665,10 @@ static void tm_rows_processes(BOOL details)
         lstrcpynA(r->text[0], name, TM_TEXT);
         sprintf(r->text[1], "%lu", (unsigned long)p->pid);
         r->num[1] = (double)p->pid;
-        lstrcpyA(r->text[2], tm_is_suspended(p) ? "Suspended" : details ? "Running" : "");
+        lstrcpyA(r->text[2], tm_is_suspended(p)                  ? "Suspended"
+                             : tm_eco_get(p->pid, p->create) ? "Efficiency mode"
+                             : details                       ? "Running"
+                                                             : "");
         if (tm_procs.detailed) {
             tm_pct(cpu, r->text[3]);
             r->num[3] = cpu;
@@ -681,6 +694,48 @@ static void tm_rows_processes(BOOL details)
         }
     }
     nb_free(apps.pids);
+}
+
+/*
+ * Fills the rows of the App history page: one row for each program,
+ * with the most CPU time first.
+ */
+static void tm_rows_apphistory(void)
+{
+    const struct tm_app_usage *apps;
+    int n = tm_hist_list(&apps), i;
+
+    for (i = 0; i < n; i++) {
+        const struct tm_app_usage *a = &apps[i];
+        struct tm_row *r;
+        ULONGLONG s = a->cpu / 10000000ULL;
+        if (!tm_match_filter(a->name))
+            continue;
+        r = tm_add_row();
+        if (r == NULL)
+            break;
+        lstrcpynA(r->key, a->name, TM_TEXT);
+        lstrcpynA(r->text[0], a->name, TM_TEXT);
+        sprintf(r->text[1], "%lu:%02lu:%02lu", (unsigned long)(s / 3600ULL),
+                (unsigned long)((s / 60ULL) % 60ULL), (unsigned long)(s % 60ULL));
+        r->num[1] = (double)a->cpu;
+        tm_bytes(a->read, r->text[2]);
+        r->num[2] = (double)a->read;
+        tm_bytes(a->write, r->text[3]);
+        r->num[3] = (double)a->write;
+        sprintf(r->text[4], "%lu", (unsigned long)a->running);
+        r->num[4] = (double)a->running;
+    }
+    /* The default order: the most CPU time first. */
+    if (tm_sort_col < 0) {
+        int j;
+        for (i = 1; i < tm_nrows; i++) {
+            struct tm_row t = tm_rows[i];
+            for (j = i - 1; j >= 0 && tm_rows[j].num[1] < t.num[1]; j--)
+                tm_rows[j + 1] = tm_rows[j];
+            tm_rows[j + 1] = t;
+        }
+    }
 }
 
 /*
@@ -1050,6 +1105,7 @@ static void tm_list_refresh(void)
     switch (tm_cur) {
     case TM_PROCESSES: tm_rows_processes(FALSE); break;
     case TM_DETAILS: tm_rows_processes(TRUE); break;
+    case TM_APPHISTORY: tm_rows_apphistory(); break;
     case TM_STARTUP: tm_rows_startup(); break;
     case TM_USERS: tm_rows_users(); break;
     case TM_SERVICES: tm_rows_services(); break;
@@ -1166,6 +1222,48 @@ static void tm_set_priority(DWORD pid, DWORD cls)
     }
     if (h != NULL)
         CloseHandle(h);
+}
+
+/*
+ * Self test of the efficiency mode: turns it on and off for this
+ * process. Sets tm_test_failed if a step fails.
+ */
+static void tm_test_eco(void)
+{
+    DWORD i, pid = GetCurrentProcessId();
+    for (i = 0; i < tm_procs.count; i++) {
+        const struct nb_proc *p = &tm_procs.procs[i];
+        if (p->pid != pid)
+            continue;
+        if (!tm_eco_set(pid, p->create, TRUE) || !tm_eco_get(pid, p->create) ||
+            GetPriorityClass(GetCurrentProcess()) != IDLE_PRIORITY_CLASS ||
+            !tm_eco_set(pid, p->create, FALSE) || tm_eco_get(pid, p->create) ||
+            GetPriorityClass(GetCurrentProcess()) != NORMAL_PRIORITY_CLASS)
+            tm_test_failed = TRUE;
+        return;
+    }
+    tm_test_failed = TRUE; /* This process is not in the snapshot. */
+}
+
+/*
+ * Turns the efficiency mode of a process on if it is off, or off if it
+ * is on. Shows a message on error.
+ */
+static void tm_toggle_eco(DWORD pid)
+{
+    DWORD i;
+    for (i = 0; i < tm_procs.count; i++) {
+        const struct nb_proc *p = &tm_procs.procs[i];
+        if (p->pid != pid)
+            continue;
+        if (!tm_eco_set(pid, p->create, !tm_eco_get(pid, p->create))) {
+            char msg[128];
+            sprintf(msg, "Cannot change the efficiency mode (error %lu).",
+                    (unsigned long)GetLastError());
+            MessageBoxA(tm_main, msg, "Task Manager", MB_OK | MB_ICONWARNING);
+        }
+        return;
+    }
 }
 
 /*
@@ -1331,6 +1429,9 @@ static void tm_button(int index)
     } else if (strcmp(label, "End task") == 0) {
         if (sel != NULL)
             tm_end_process(sel->pid, FALSE, 0);
+    } else if (strcmp(label, "Efficiency mode") == 0) {
+        if (sel != NULL && sel->pid != 0)
+            tm_toggle_eco(sel->pid);
     } else if (tm_cur == TM_SERVICES && sel != NULL) {
         tm_service_command(sel->key, index);
     }
@@ -1358,6 +1459,14 @@ static void tm_context_menu(int x, int y)
     for (i = 0; i < sizeof tm_priorities / sizeof tm_priorities[0]; i++)
         AppendMenuA(pri, MF_STRING, TM_CMD_PRI_BASE + (UINT)i, tm_priorities[i].name);
     AppendMenuA(menu, MF_POPUP, (UINT_PTR)pri, "Set priority");
+    {
+        BOOL on = FALSE;
+        DWORD k;
+        for (k = 0; k < tm_procs.count; k++)
+            if (tm_procs.procs[k].pid == sel->pid)
+                on = tm_eco_get(sel->pid, tm_procs.procs[k].create);
+        AppendMenuA(menu, MF_STRING | (on ? MF_CHECKED : 0), TM_CMD_ECO, "Efficiency mode");
+    }
     if (x == -1 && y == -1) {
         RECT r;
         GetWindowRect(tm_list, &r);
@@ -1371,6 +1480,8 @@ static void tm_context_menu(int x, int y)
     DestroyMenu(menu);
     if (cmd == TM_CMD_END || cmd == TM_CMD_END_TREE)
         tm_end_process(sel->pid, cmd == TM_CMD_END_TREE, 0);
+    else if (cmd == TM_CMD_ECO)
+        tm_toggle_eco(sel->pid);
     else if (cmd >= TM_CMD_PRI_BASE &&
              cmd < TM_CMD_PRI_BASE + (int)(sizeof tm_priorities / sizeof tm_priorities[0]))
         tm_set_priority(sel->pid, tm_priorities[cmd - TM_CMD_PRI_BASE].cls);
@@ -1607,9 +1718,9 @@ static int tm_card_count(void)
 }
 
 /*
- * Returns the graph color of a card, as Windows 11 shows it: blue for
- * the CPU (the accent color), purple for memory, green for disks and
- * orange for networks.
+ * Returns the graph color of a card, as Windows 11 shows it. The CPU
+ * uses the accent color (blue), memory uses purple, disks use green and
+ * networks use orange.
  */
 static COLORREF tm_card_color(int card)
 {
@@ -2172,6 +2283,21 @@ static void tm_main_paint(HWND hwnd)
     SetTextColor(dc, tm_col_theme.text);
     of = SelectObject(dc, tm_font_title);
     DrawTextA(dc, tm_pages[tm_cur].title, -1, &r, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    if (tm_cur == TM_APPHISTORY) {
+        /* "Resource usage since ..." after the title, as in Windows 11. */
+        const SYSTEMTIME *t = tm_hist_since();
+        char since[64];
+        RECT tr = r;
+        SIZE sz;
+        GetTextExtentPoint32A(dc, tm_pages[tm_cur].title, (int)strlen(tm_pages[tm_cur].title),
+                              &sz);
+        tr.left += sz.cx + tm_px(16);
+        sprintf(since, "Resource usage since %04u-%02u-%02u %02u:%02u", t->wYear, t->wMonth,
+                t->wDay, t->wHour, t->wMinute);
+        SelectObject(dc, tm_font);
+        SetTextColor(dc, tm_col_theme.subtle);
+        DrawTextA(dc, since, -1, &tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    }
     SelectObject(dc, of);
     EndPaint(hwnd, &ps);
 }
@@ -2311,7 +2437,8 @@ static LRESULT CALLBACK tm_main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             tm_collect();
             if (tm_pages[tm_cur].ncols > 0) {
                 /* Startup apps and users change seldom. */
-                if (tm_cur == TM_PROCESSES || tm_cur == TM_DETAILS || tm_cur == TM_SERVICES)
+                if (tm_cur == TM_PROCESSES || tm_cur == TM_DETAILS || tm_cur == TM_SERVICES ||
+                    tm_cur == TM_APPHISTORY)
                     tm_list_refresh();
             } else {
                 InvalidateRect(tm_perf, NULL, FALSE);
@@ -2320,6 +2447,8 @@ static LRESULT CALLBACK tm_main_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             tm_test_ticks++;
             tm_perf_sel = (int)(tm_test_ticks % (unsigned long)tm_card_count());
             tm_show_page((enum tm_page)(tm_test_ticks % TM_PAGE_COUNT));
+            if (tm_test_ticks == 2)
+                tm_test_eco();
             if (tm_test_ticks == 3) {
                 tm_nav_wide = FALSE;
                 tm_layout();
@@ -2545,5 +2674,9 @@ int nb_applet_taskmgr(int argc, char **argv)
     nb_free(tm_rows);
     DeleteObject(tm_brush_bg);
     DeleteObject(tm_brush_content);
+    if (tm_test_failed) {
+        fprintf(stderr, "taskmgr: a self-test check failed\n");
+        return 3;
+    }
     return 0;
 }

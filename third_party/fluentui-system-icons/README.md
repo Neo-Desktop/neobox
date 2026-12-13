@@ -19,3 +19,4 @@ The `taskmgr` applet uses them for its navigation pane.
 | `ic_fluent_people_20_*` | Users |
 | `ic_fluent_apps_list_20_*` | Details |
 | `ic_fluent_puzzle_piece_20_*` | Services |
+| `ic_fluent_history_20_*` | App history (from the `main` branch, December 2026) |

@@ -123,7 +123,7 @@ static DWORD sd_overwrite(struct sd_opts *o, HANDLE h)
 
 /*
  * Gives the file at path (in directory dir) new names of the same
- * length, "AAA..." to "ZZZ...", and returns the last name in out
+ * length, from "AAA..." to "ZZZ...". Writes the last name into out
  * (MAX_PATH bytes). If a rename fails, out keeps the last good name.
  */
 static void sd_rename(const char *dir, const char *path, char *out)
