@@ -31,11 +31,17 @@ bool FileExists(const std::string &path)
 }
 
 /*
- * Puts a path in double quotes for a command line.
+ * Puts a path in double quotes for a command line. Doubles a final
+ * backslash, so that it does not escape the closing quote.
  */
 std::string Quote(const std::string &path)
 {
-    return "\"" + path + "\"";
+    // A backslash before the closing quote would escape the quote (the
+    // rules of CommandLineToArgvW and the C runtime). Double it.
+    std::string p = path;
+    if (!p.empty() && p.back() == '\\')
+        p += '\\';
+    return "\"" + p + "\"";
 }
 
 /*

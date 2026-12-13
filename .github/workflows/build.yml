@@ -67,25 +67,21 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386 xvfb imagemagick
+          sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386 xvfb xauth imagemagick
           command -v wine
           wineboot -i || true
-      - name: Start a virtual X screen
-        run: |
-          Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
-          echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - name: Run the x86 tests in Wine
         env:
           NEOBOX_TEST_GUI: "1"
         run: |
-          wine build/x86/neobox_unit_tests.exe
-          wine build/x86/neobox_applet_tests.exe
+          xvfb-run -a -s "-screen 0 1280x800x24" wine build/x86/neobox_unit_tests.exe
+          xvfb-run -a -s "-screen 0 1280x800x24" wine build/x86/neobox_applet_tests.exe
       - name: Run the x64 tests in Wine
         env:
           NEOBOX_TEST_GUI: "1"
         run: |
-          wine build/x64/neobox_unit_tests.exe
-          wine build/x64/neobox_applet_tests.exe
+          xvfb-run -a -s "-screen 0 1280x800x24" wine build/x64/neobox_unit_tests.exe
+          xvfb-run -a -s "-screen 0 1280x800x24" wine build/x64/neobox_applet_tests.exe
       - name: Take task manager screenshots in Wine
         run: |
           sh tests/screenshot.sh build/x64 screenshots/x64
