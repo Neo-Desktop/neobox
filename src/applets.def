@@ -33,6 +33,9 @@ NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
 #ifdef NB_WITH_cacheset
 NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
 #endif
+#ifdef NB_WITH_clipboard
+NB_APPLET(clipboard, NB_OS_ALL, "Show or set the clipboard")
+#endif
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
 #endif
@@ -44,6 +47,9 @@ NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and cach
 #endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
+#endif
+#ifdef NB_WITH_desktops
+NB_APPLET(desktops, NB_OS_NT, "Show, make or switch desktops")
 #endif
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
@@ -213,6 +219,9 @@ NB_APPLET(sigcheck, NB_OS_ALL, "Show file versions, hashes and signatures")
 #ifdef NB_WITH_smart
 NB_APPLET(smart, NB_OS_ALL, "Show the S.M.A.R.T. data of disks")
 #endif
+#ifdef NB_WITH_sound
+NB_APPLET(sound, NB_OS_ALL, "Show or set the mixer volume")
+#endif
 #ifdef NB_WITH_streams
 NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")
 #endif
@@ -245,6 +254,12 @@ NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
 #endif
 #ifdef NB_WITH_vmmap
 NB_APPLET(vmmap, NB_OS_ALL, "Show the virtual memory map of a process")
+#endif
+#ifdef NB_WITH_volumeid
+NB_APPLET(volumeid, NB_OS_ALL, "Show or change volume serial numbers")
+#endif
+#ifdef NB_WITH_wakeonlan
+NB_APPLET(wakeonlan, NB_OS_ALL, "Send a Wake-on-LAN packet")
 #endif
 #ifdef NB_WITH_watchdir
 NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")

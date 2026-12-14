@@ -22,10 +22,12 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
+| `clipboard` | Shows the clipboard formats, and reads, sets or empties the clipboard text | All |
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
 | `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
+| `desktops` | Shows the desktops, makes a desktop and switches between desktops | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
@@ -83,6 +85,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
 | `sigcheck` | Shows file versions, hashes and signatures | All (signatures: 98, NT 4.0 and later) |
 | `smart` | Shows the S.M.A.R.T. data of ATA and SATA disks | All (9x: with SMARTVSD.VXD) |
+| `sound` | Shows and sets the volume and the mute state of the mixer lines | All |
 | `streams` | Shows and deletes NTFS alternate data streams | NT 4.0 and later |
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
@@ -94,6 +97,8 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
 | `vmmap` | Shows the virtual memory map of a process | All (files: NT 4.0 and later) |
+| `volumeid` | Shows the serial numbers of the volumes and changes them | All (change: NT) |
+| `wakeonlan` | Sends Wake-on-LAN packets to start computers | All |
 | `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
@@ -246,6 +251,23 @@ system cache.
 To change the values, the applet must run as an administrator on
 Windows Vista or later (Windows Server 2003 SP1 or later).
 
+## clipboard
+
+    clipboard [-c]
+    clipboard -t
+    clipboard -s text
+    clipboard -e
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the ID, the name and the size of each format on the clipboard. |
+| `-c` | Writes the format list as CSV. |
+| `-t` | Writes the text on the clipboard. |
+| `-s` | Puts the text on the clipboard. |
+| `-e` | Empties the clipboard. |
+
+Use `-t` and `-s` to move text between scripts and other programs.
+
 ## clockres
 
     clockres
@@ -304,6 +326,25 @@ The applet shows the debug output that programs write with
 text. The applet uses the DBWIN protocol. Only one program at a time
 can get the output. If another debug viewer runs, the applet stops with
 an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
+
+## desktops
+
+    desktops [-c]
+    desktops -n name [-k] [command]
+    desktops -s name
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows each desktop of each window station. |
+| `-c` | Writes CSV. |
+| `-n` | Makes the desktop `name`, starts the command on it and switches to it. The default command is `cmd.exe`. |
+| `-k` | With `-n`: does not switch to the new desktop. |
+| `-s` | Switches to the desktop `name`. |
+
+The list marks the desktop of the applet with "current". It marks the
+desktop that gets the keyboard and the mouse with "input". The usual
+desktop has the name `Default`. To go back from a new desktop, type
+`neobox desktops -s Default` in the command prompt on that desktop.
 
 ## devices
 
@@ -1152,6 +1193,24 @@ needs the `SMARTVSD.VXD` driver. NVMe disks and disks behind most USB
 adapters do not give their data in this way. The exit code is 1 if no
 disk gave data.
 
+## sound
+
+    sound [-c]
+    sound [-d device] -l line [-v percent] [-m on|off]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows each line of each mixer device with its volume and mute state. |
+| `-c` | Writes CSV. |
+| `-d` | Uses this mixer device number. The default is 0. |
+| `-l` | The line to change. `N` is destination line N, for example the speakers. `N.M` is source line M of destination N, for example the microphone. |
+| `-v` | Sets the volume, from 0 to 100 percent. |
+| `-m` | Sets the mute state: `on` or `off`. |
+
+The list shows the line numbers for `-l`. The applet uses the mixer
+functions of `winmm.dll`. On Windows Vista and later, Windows maps these
+functions to the volume of the audio device.
+
 ## streams
 
     streams [-s] [-d] file | directory | pattern ...
@@ -1339,6 +1398,40 @@ For each memory area of the process, the applet shows the address, the
 type, the size, the committed size, the protection and the file of
 image and mapped areas. The summary shows the totals of each type. A
 32-bit build sees only the first 4 GB of a 64-bit process.
+
+## volumeid
+
+    volumeid [-c]
+    volumeid drive: xxxx-xxxx
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the drive, the label, the file system and the serial number of each volume. |
+| `-c` | Writes CSV. |
+| `drive: xxxx-xxxx` | Writes a new serial number into the boot sector of the volume. |
+
+The change needs an administrator and the NT family. The applet changes
+FAT12, FAT16, FAT32 and NTFS volumes. On FAT32, it also changes the
+copy of the boot sector. On NTFS, it changes the low 32 bits of the
+64-bit serial number. If the volume is in use, Windows shows the new
+serial number after the next restart. Some licences of programs use the
+serial number. Make a backup before you change it.
+
+## wakeonlan
+
+    wakeonlan [-b address] [-p port] [-n count] mac [mac ...]
+
+| Option | Function |
+| --- | --- |
+| `-b` | Sends to this IPv4 address. The default is `255.255.255.255`. |
+| `-p` | Sends to this UDP port. The default is 9. |
+| `-n` | Sends each packet this number of times. The default is 1. |
+
+A MAC address has 12 hexadecimal digits, with or without `:`, `-` or
+`.` between them. The packet has 6 bytes of `FF` and 16 copies of the
+MAC address. The computer must have Wake-on-LAN on in its firmware and
+its network adapter. To start a computer on another subnet, use the
+broadcast address of that subnet, for example `192.168.1.255`.
 
 ## watchdir
 

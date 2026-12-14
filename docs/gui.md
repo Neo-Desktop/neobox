@@ -68,12 +68,12 @@ These applets show a list. The window adds the option `-c`
 (CSV output) to their arguments. The first CSV row gives the column
 names.
 
-accessenum, appcrash, assoc, autoruns, bsod, devices, drivers, drives,
-du, executed, exports, findfiles, folders, fonts, gdiview, hashfiles,
-heaps, lnkinfo, loadorder, logonsessions, monitors, netif, ports,
-recent, regfind, regsnap, resources, routes, ru, shares, shellext,
-sigcheck, smart, turnedon, uninstall, usbview, vmmap, watchdir, wifi,
-windows.
+accessenum, appcrash, assoc, autoruns, bsod, clipboard, desktops,
+devices, drivers, drives, du, executed, exports, findfiles, folders,
+fonts, gdiview, hashfiles, heaps, lnkinfo, loadorder, logonsessions,
+monitors, netif, ports, recent, regfind, regsnap, resources, routes,
+ru, shares, shellext, sigcheck, smart, sound, turnedon, uninstall,
+usbview, vmmap, volumeid, watchdir, wifi, windows.
 
 The other applets show text.
 
@@ -82,9 +82,9 @@ run these applets when it opens. Type the options, then push **Run**:
 
 accesschk, accessenum, contig, dnsquery, du, efsdump, exec, exports,
 findfiles, findlinks, hashfiles, heaps, hex2dec, junction, kill,
-lnkinfo, movefile, netfile, passwd, ping, procdump, regdelnull, regfind,
-regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck, streams,
-strings, suspend, sync, vmmap, watchdir, whois.
+lnkinfo, movefile, netfile, passwd, ping, procdump, regdelnull,
+regfind, regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck,
+streams, strings, suspend, sync, vmmap, wakeonlan, watchdir, whois.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

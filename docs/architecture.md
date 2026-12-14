@@ -249,6 +249,16 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `regsnap` | RegistryChangesView | yes | Own text snapshot format |
 | `resources` | ResourcesExtract, IconsExtract | yes | Saves `.ico`, `.cur` and `.bmp` files |
 
+### Phase 10: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `wakeonlan` | WakeMeOnLan | yes | Command line part only; no network scan |
+| `clipboard` | InsideClipboard | yes | Format list, and the text as CF_TEXT |
+| `volumeid` | VolumeID | list only | Changes FAT and NTFS boot sectors |
+| `sound` | SoundVolumeView | yes | `winmm` mixer lines; no per-program volume |
+| `desktops` | Desktops | no | No hot keys and no tray icon |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the

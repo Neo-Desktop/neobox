@@ -24,6 +24,8 @@ list(SORT NEOBOX_ALL_APPLETS)
 set(NEOBOX_LIBS_ping wsock32)
 set(NEOBOX_LIBS_whois wsock32)
 set(NEOBOX_LIBS_dnsquery wsock32)
+set(NEOBOX_LIBS_wakeonlan wsock32)
+set(NEOBOX_LIBS_sound winmm)
 set(NEOBOX_LIBS_fonts gdi32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
 
