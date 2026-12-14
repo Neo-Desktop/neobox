@@ -90,7 +90,7 @@ int nb_applet_gdiview(int argc, char **argv)
     }
 
     nb_enable_privilege("SeDebugPrivilege");
-    if (nb_proc_snapshot(&pl, FALSE) == 0) {
+    if (nb_proc_snapshot(&pl, FALSE) != 0) {
         fprintf(stderr, "gdiview: cannot read the process list\n");
         return 1;
     }

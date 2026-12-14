@@ -53,7 +53,7 @@ static DWORD hp_find(const char *text, char *name, size_t size)
     struct nb_proclist pl;
     DWORD i, pid = 0;
 
-    if (nb_proc_snapshot(&pl, FALSE) == 0)
+    if (nb_proc_snapshot(&pl, FALSE) != 0)
         return 0;
     for (i = 0; i < pl.count; i++) {
         if (nb_proc_match(&pl.procs[i], text, FALSE)) {
