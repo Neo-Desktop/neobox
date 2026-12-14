@@ -18,6 +18,9 @@ NB_APPLET(accessenum, NB_OS_NT, "Show where permissions differ from the parent")
 #ifdef NB_WITH_appcrash
 NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
 #endif
+#ifdef NB_WITH_arp
+NB_APPLET(arp, NB_OS_ALL, "Show the ARP table or scan a subnet")
+#endif
 #ifdef NB_WITH_assoc
 NB_APPLET(assoc, NB_OS_ALL, "Show the file types and their programs")
 #endif
@@ -26,6 +29,9 @@ NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
 #endif
 #ifdef NB_WITH_battery
 NB_APPLET(battery, NB_OS_ALL, "Show the power state and the batteries")
+#endif
+#ifdef NB_WITH_bluetooth
+NB_APPLET(bluetooth, NB_OS_ALL, "Show the Bluetooth devices")
 #endif
 #ifdef NB_WITH_bsod
 NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
@@ -150,6 +156,9 @@ NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
 #ifdef NB_WITH_netif
 NB_APPLET(netif, NB_OS_ALL, "Show the network adapters and their addresses")
 #endif
+#ifdef NB_WITH_netres
+NB_APPLET(netres, NB_OS_ALL, "Show the network resources")
+#endif
 #ifdef NB_WITH_ntfsinfo
 NB_APPLET(ntfsinfo, NB_OS_NT, "Show the layout data of an NTFS volume")
 #endif
@@ -243,6 +252,9 @@ NB_APPLET(turnedon, NB_OS_NT, "Show when the computer was started and shut down"
 #ifdef NB_WITH_uninstall
 NB_APPLET(uninstall, NB_OS_ALL, "Show the installed programs")
 #endif
+#ifdef NB_WITH_updates
+NB_APPLET(updates, NB_OS_ALL, "Show the installed Windows updates")
+#endif
 #ifdef NB_WITH_uptime
 NB_APPLET(uptime, NB_OS_ALL, "Show the time since Windows started")
 #endif
@@ -275,4 +287,7 @@ NB_APPLET(windows, NB_OS_ALL, "Show the windows and their processes")
 #endif
 #ifdef NB_WITH_winobj
 NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
+#endif
+#ifdef NB_WITH_wmi
+NB_APPLET(wmi, NB_OS_ALL, "Run a WMI query")
 #endif

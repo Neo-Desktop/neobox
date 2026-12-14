@@ -17,9 +17,11 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
+| `arp` | Shows the ARP table, or scans a subnet for computers that answer | 98, NT 4.0 SP4 and later (scan: 2000 and later) |
 | `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
 | `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
+| `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
 | `clipboard` | Shows the clipboard formats, and reads, sets or empties the clipboard text | All |
@@ -62,6 +64,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `movefile` | Moves or deletes files at the next start of Windows | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
+| `netres` | Shows the domains, computers and shares of the network | All |
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
@@ -93,6 +96,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `taskmgr` | Opens the task manager window | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
 | `uninstall` | Shows the installed programs | All |
+| `updates` | Shows the installed Windows updates and hotfixes | All |
 | `uptime` | Shows the time since Windows started | All |
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
@@ -104,6 +108,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `wifi` | Shows the wireless networks | XP SP3 and later |
 | `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
+| `wmi` | Runs a WMI query and shows the objects | 2000 and later (98, NT 4.0 with the WMI core) |
 
 ## accesschk
 
@@ -159,6 +164,23 @@ The applet reads each `Report.wer` file in the `ReportArchive` and
 the current user. For each report, it shows the event type, the time,
 the application, its version, the fault module, the exception code, the
 exception offset and the application path.
+
+## arp
+
+    arp [-c]
+    arp -s range [-r] [-c]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the ARP table: the IPv4 address, the MAC address and the type of each entry. |
+| `-s` | Sends an ARP request to each address in the range. |
+| `-r` | With `-s`: also finds the host name of each address. |
+| `-c` | Writes CSV. |
+
+A range is `a.b.c.d/nn`, `a.b.c.d-e` or `a.b.c.d-a.b.c.e`. The applet
+scans 4096 addresses at most, with 64 threads. ARP does not go through
+routers, so the scan finds only the computers on the same subnet. Use
+the MAC addresses that the scan finds with `wakeonlan`.
 
 ## assoc
 
@@ -216,6 +238,21 @@ Shows the power source, the charge and the remaining time. On Windows
 manufacturer, the serial number, the chemistry, the designed and full
 capacities, the wear level, the charge cycles, the voltage and the
 charge rate.
+
+## bluetooth
+
+    bluetooth [-s] [-t seconds] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also searches for the devices that are in range now. |
+| `-t` | The search time in seconds, 2 to 60. The default is 10. |
+| `-c` | Writes CSV (the devices only). |
+
+The applet shows each radio of this computer. Then it shows each device
+that Windows knows, with its name, address, device class, and the
+connected and paired state. The applet uses the Microsoft Bluetooth
+stack. It does not operate with other stacks, for example Widcomm.
 
 ## bsod
 
@@ -829,6 +866,22 @@ the type, the state, the speed, the MAC address, the IP addresses with
 their masks, the gateways, the DHCP state and the received and sent
 bytes.
 
+## netres
+
+    netres [-m] [-d depth] [-c] [\\computer]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the network from the top: the domains and workgroups, their computers, and the shares of each computer. |
+| `\\computer` | Shows only the shared folders and printers of this computer. |
+| `-m` | Shows the network drives and printers that are connected now, with their local names. |
+| `-d` | Goes down this number of levels. The default is 3. |
+| `-c` | Writes CSV. |
+
+The list of computers comes from the Computer Browser service. Windows
+10 and later do not start this service by default, so the full list can
+be empty. A computer name still operates.
+
 ## ntfsinfo
 
     ntfsinfo drive
@@ -1361,6 +1414,22 @@ and the user that started it. The data comes from the System event log.
 The list comes from the Uninstall keys of HKLM and HKCU. On 64-bit
 Windows, the applet also reads the 32-bit view of HKLM.
 
+## updates
+
+    updates [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `text` | Shows only the updates whose ID, name or product contains this text. |
+
+The applet shows the ID (for example `KB5012170`), the name, the
+product, the installation date, the user and the source of each update.
+It reads the Component Based Servicing packages (Vista and later), the
+`Updates` and `Hotfix` keys (NT 4.0 to Server 2003), and the entries
+with a KB or Q number in the `Uninstall` key (all versions). Each
+update shows one time.
+
 ## uptime
 
     uptime
@@ -1502,3 +1571,19 @@ class and the title. The CSV output also has the position and the size.
 
 For each object, the applet shows the name and the type. For a symbolic
 link, it also shows the target.
+
+## wmi
+
+    wmi [-n namespace] [-c] query
+
+| Option | Function |
+| --- | --- |
+| `-n` | Uses this WMI namespace. The default is `ROOT\CIMV2`. |
+| `-c` | Writes CSV. The columns are the properties of the first object. |
+| `query` | A WQL query. |
+
+For example, type
+`wmi "SELECT Caption, Version FROM Win32_OperatingSystem"`. Without
+`-c`, the applet writes `name = value` for each property and an empty
+line after each object. The applet shows an array as `{a, b, c}`. It
+stops if WMI does not answer in 30 seconds.

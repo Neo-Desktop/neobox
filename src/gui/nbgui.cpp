@@ -52,8 +52,10 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"accesschk", NB_GUI_MANUAL},
     {"accessenum", NB_GUI_CSV | NB_GUI_MANUAL},
     {"appcrash", NB_GUI_CSV},
+    {"arp", NB_GUI_CSV},
     {"assoc", NB_GUI_CSV},
     {"autoruns", NB_GUI_CSV},
+    {"bluetooth", NB_GUI_CSV},
     {"bsod", NB_GUI_CSV},
     {"clipboard", NB_GUI_CSV},
     {"contig", NB_GUI_MANUAL},
@@ -84,6 +86,7 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"movefile", NB_GUI_MANUAL},
     {"netfile", NB_GUI_MANUAL},
     {"netif", NB_GUI_CSV},
+    {"netres", NB_GUI_CSV},
     {"passwd", NB_GUI_MANUAL},
     {"ping", NB_GUI_MANUAL},
     {"ports", NB_GUI_CSV},
@@ -109,6 +112,7 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"sync", NB_GUI_MANUAL},
     {"turnedon", NB_GUI_CSV},
     {"uninstall", NB_GUI_CSV},
+    {"updates", NB_GUI_CSV},
     {"usbview", NB_GUI_CSV},
     {"vmmap", NB_GUI_CSV | NB_GUI_MANUAL},
     {"volumeid", NB_GUI_CSV},
@@ -117,6 +121,7 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"whois", NB_GUI_MANUAL},
     {"wifi", NB_GUI_CSV},
     {"windows", NB_GUI_CSV},
+    {"wmi", NB_GUI_CSV | NB_GUI_MANUAL},
 };
 
 /* Window messages from the reader threads to the window. */

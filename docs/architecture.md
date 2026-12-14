@@ -239,7 +239,7 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 The window mode (`-gui`) gives each applet a window. Refer to
 [Window mode](gui.md).
 
-### Phase 9: more applets (in progress)
+### Phase 9: more applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -249,7 +249,7 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `regsnap` | RegistryChangesView | yes | Own text snapshot format |
 | `resources` | ResourcesExtract, IconsExtract | yes | Saves `.ico`, `.cur` and `.bmp` files |
 
-### Phase 10: more applets (in progress)
+### Phase 10: more applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -258,6 +258,16 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `volumeid` | VolumeID | list only | Changes FAT and NTFS boot sectors |
 | `sound` | SoundVolumeView | yes | `winmm` mixer lines; no per-program volume |
 | `desktops` | Desktops | no | No hot keys and no tray icon |
+
+### Phase 11: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `netres` | NetResView | yes | WNet functions of `mpr.dll` |
+| `arp` | WakeMeOnLan scan, Wireless Network Watcher | table: 98 | Scan with `SendARP`; no packet sniffer |
+| `updates` | WinUpdatesList | yes | Registry only; no Windows Update history database |
+| `bluetooth` | BluetoothView | no | Microsoft stack only; no background monitor |
+| `wmi` | SimpleWMIView | with the WMI core | WQL queries; no class browser |
 
 ### Not included
 
