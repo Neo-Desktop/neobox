@@ -134,8 +134,12 @@ static DWORD hp_peb_heaps(DWORD pid, ULONG_PTR *heaps, DWORD max, ULONG_PTR *def
          * 64-bit process. */
         if (query(h, 26, &peb, sizeof peb, NULL) != 0)
             peb = 0;
-    } else {
+    }
+    if (peb == 0) {
+        /* ProcessBasicInformation. In a 32-bit caller on 64-bit Windows
+         * (WOW64), the system gives the 32-bit PEB of a 32-bit process. */
         struct hp_basic bi;
+        memset(&bi, 0, sizeof bi);
         if (query(h, 0, &bi, sizeof bi, NULL) == 0)
             peb = (ULONG_PTR)bi.peb;
     }
