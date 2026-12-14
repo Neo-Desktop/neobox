@@ -244,7 +244,7 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
 | `gdiview` | GDIView | no | `GetGuiResources`; counts only, not the objects |
-| `heaps` | HeapMemView | yes (not NT 4.0) | Tool Help heap functions; heap totals only |
+| `heaps` | HeapMemView | yes | Tool Help heap functions; PEB heap list on NT 4.0 |
 | `smart` | DiskSmartView | with SMARTVSD.VXD | `SMART_RCV_DRIVE_DATA`; ATA and SATA only |
 | `regsnap` | RegistryChangesView | yes | Own text snapshot format |
 | `resources` | ResourcesExtract, IconsExtract | yes | Saves `.ico`, `.cur` and `.bmp` files |

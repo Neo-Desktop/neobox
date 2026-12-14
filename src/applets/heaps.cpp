@@ -12,7 +12,9 @@
  *
  * The applet uses the Tool Help functions Heap32ListFirst, Heap32First
  * and Heap32Next. Windows 95, 98, ME and Windows 2000 and later have
- * them. Windows NT 4.0 does not.
+ * them. If they are not there or fail (Windows NT 4.0, Wine), the
+ * applet reads the list of heaps from the process environment block
+ * (PEB) on the NT family. Then it cannot count the blocks.
  */
 #include <stdio.h>
 #include <string.h>
@@ -35,6 +37,15 @@ struct hp_api {
     hp_list_fn list_next;  /* Heap32ListNext */
     hp_first_fn first;     /* Heap32First */
     hp_next_fn next;       /* Heap32Next */
+};
+
+typedef LONG(WINAPI *hp_query_fn)(HANDLE, ULONG, PVOID, ULONG, PULONG);
+
+/* The start of PROCESS_BASIC_INFORMATION. */
+struct hp_basic {
+    LONG exit_status;
+    PVOID peb;
+    ULONG_PTR rest[4];
 };
 
 /* The totals of one heap. */
@@ -99,6 +110,101 @@ static void hp_count(const struct hp_api *api, DWORD pid, ULONG_PTR heap, unsign
 }
 
 /*
+ * Reads the heap handles of a process from its PEB (NT family). Writes
+ * at most max handles into heaps and the default heap into *def.
+ * Returns the number of heaps, or 0 on failure. A 32-bit neobox can
+ * read only 32-bit processes.
+ */
+static DWORD hp_peb_heaps(DWORD pid, ULONG_PTR *heaps, DWORD max, ULONG_PTR *def)
+{
+    hp_query_fn query = (hp_query_fn)(void *)nb_proc("ntdll.dll", "NtQueryInformationProcess");
+    ULONG_PTR peb = 0, list = 0;
+    ULONG count = 0;
+    SIZE_T got;
+    HANDLE h;
+    DWORD off_def, off_count, off_list;
+
+    if (query == NULL)
+        return 0;
+    h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
+    if (h == NULL)
+        return 0;
+    if (nb_is_wow64()) {
+        /* ProcessWow64Information (26) gives the 32-bit PEB, or 0 for a
+         * 64-bit process. */
+        if (query(h, 26, &peb, sizeof peb, NULL) != 0)
+            peb = 0;
+    } else {
+        struct hp_basic bi;
+        if (query(h, 0, &bi, sizeof bi, NULL) == 0)
+            peb = (ULONG_PTR)bi.peb;
+    }
+    /* The offsets of ProcessHeap, NumberOfHeaps and ProcessHeaps. */
+    if (sizeof(void *) == 8) {
+        off_def = 0x30;
+        off_count = 0xE8;
+        off_list = 0xF0;
+    } else {
+        off_def = 0x18;
+        off_count = 0x88;
+        off_list = 0x90;
+    }
+    if (peb == 0 ||
+        !ReadProcessMemory(h, (LPCVOID)(peb + off_def), def, sizeof *def, &got) ||
+        !ReadProcessMemory(h, (LPCVOID)(peb + off_count), &count, sizeof count, &got) ||
+        !ReadProcessMemory(h, (LPCVOID)(peb + off_list), &list, sizeof list, &got) ||
+        list == 0) {
+        CloseHandle(h);
+        return 0;
+    }
+    if (count > max)
+        count = max;
+    if (!ReadProcessMemory(h, (LPCVOID)list, heaps, count * sizeof *heaps, &got))
+        count = 0;
+    CloseHandle(h);
+    return count;
+}
+
+/*
+ * Writes the heaps from the PEB, without block counts. Returns the exit
+ * code.
+ */
+static int hp_show_peb(DWORD pid, const char *name, BOOL csv)
+{
+    static ULONG_PTR heaps[1024];
+    ULONG_PTR def = 0;
+    DWORD n = nb_is_win9x() ? 0 : hp_peb_heaps(pid, heaps, 1024, &def), i;
+
+    if (n == 0)
+        return 1;
+    if (csv)
+        printf("\"Heap ID\",\"Default\",\"Used blocks\",\"Used bytes\",\"Moveable\","
+               "\"Free blocks\",\"Free bytes\",\"Complete\"\n");
+    else
+        printf("Heaps of %s (PID %lu), from the PEB: no block counts\n\n%-18s %s\n", name,
+               (unsigned long)pid, "Heap ID", "Default");
+    for (i = 0; i < n; i++) {
+        char id[24];
+        sprintf(id, "0x%08lX", (unsigned long)heaps[i]);
+        if (csv) {
+            nb_csv_field(id, FALSE);
+            nb_csv_field(heaps[i] == def ? "Yes" : "No", FALSE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("No", TRUE);
+        } else {
+            printf("%-18s %s\n", id, heaps[i] == def ? "Yes" : "");
+        }
+    }
+    if (!csv)
+        printf("\n%lu heaps\n", (unsigned long)n);
+    return 0;
+}
+
+/*
  * Entry function of the "heaps" applet.
  */
 int nb_applet_heaps(int argc, char **argv)
@@ -110,7 +216,7 @@ int nb_applet_heaps(int argc, char **argv)
     char name[MAX_PATH];
     HEAPLIST32 hl;
     HANDLE snap;
-    DWORD pid, heaps = 0;
+    DWORD pid, heaps = 0, err;
     ULONGLONG all_used = 0, all_free = 0;
     int c;
 
@@ -134,20 +240,25 @@ int nb_applet_heaps(int argc, char **argv)
     api.list_next = (hp_list_fn)(void *)nb_proc("kernel32.dll", "Heap32ListNext");
     api.first = (hp_first_fn)(void *)nb_proc("kernel32.dll", "Heap32First");
     api.next = (hp_next_fn)(void *)nb_proc("kernel32.dll", "Heap32Next");
-    if (api.snapshot == NULL || api.list_first == NULL || api.list_next == NULL ||
-        api.first == NULL || api.next == NULL) {
-        fprintf(stderr, "heaps: this version of Windows has no Tool Help heap functions\n");
-        return 1;
-    }
     pid = hp_find(argv[go.index], name, sizeof name);
     if (pid == 0) {
         fprintf(stderr, "heaps: %s: process not found\n", argv[go.index]);
         return 1;
     }
     nb_enable_privilege("SeDebugPrivilege");
-    snap = api.snapshot(TH32CS_SNAPHEAPLIST, pid);
+    snap = INVALID_HANDLE_VALUE;
+    err = ERROR_CALL_NOT_IMPLEMENTED;
+    if (api.snapshot != NULL && api.list_first != NULL && api.list_next != NULL &&
+        api.first != NULL && api.next != NULL) {
+        snap = api.snapshot(TH32CS_SNAPHEAPLIST, pid);
+        if (snap == INVALID_HANDLE_VALUE)
+            err = GetLastError();
+    }
     if (snap == INVALID_HANDLE_VALUE) {
-        nb_win_error("heaps", "cannot read the heaps", GetLastError());
+        /* No Tool Help heap list: read the heaps from the PEB. */
+        if (hp_show_peb(pid, name, csv) == 0)
+            return 0;
+        nb_win_error("heaps", "cannot read the heaps", err);
         return 1;
     }
 

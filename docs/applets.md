@@ -44,7 +44,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
-| `heaps` | Shows the heaps of a process and their blocks | 95, 98, ME, 2000 and later |
+| `heaps` | Shows the heaps of a process and their blocks | All (NT 4.0: no block counts) |
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
@@ -576,8 +576,12 @@ exit code is 0 only if all files agree.
 For each heap of the process, the applet shows the heap ID, if it is
 the default heap, and the number and the size of the used and the free
 blocks. Reading blocks is slow on the NT family. If `-m` stops the
-count, the applet marks the heap as partial. Windows NT 4.0 does not
-have the Tool Help heap functions.
+count, the applet marks the heap as partial.
+
+Windows NT 4.0 and Wine do not give the Tool Help heap list. There, the
+applet reads the heap list from the process environment block (PEB),
+and shows the heaps without block counts. A 32-bit neobox can read
+only 32-bit processes in this way.
 
 ## hex2dec
 
