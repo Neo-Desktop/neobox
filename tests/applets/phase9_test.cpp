@@ -87,6 +87,9 @@ TEST(Heaps, OwnProcess)
     NB_REQUIRE_APPLET("heaps");
     auto r = RunNeobox("heaps -m 1000 -c " + std::to_string(GetCurrentProcessId()));
     NB_EXPECT_NO_CRASH(r);
+    // Wine does not implement TH32CS_SNAPHEAPLIST. Windows does.
+    if (r.code == 1 && r.output.find("(error 120)") != std::string::npos)
+        GTEST_SKIP() << "this system has no heap snapshots: " << r.output;
     NB_EXPECT_OUTPUT(r, "\"Heap ID\",\"Default\"");
 }
 
