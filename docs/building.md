@@ -27,6 +27,8 @@ The programs (`neobox.exe` and the springboards) use C++ without
 exceptions and without RTTI (`-fno-exceptions -fno-rtti`). This keeps
 the programs small. Do not use the C++ standard library containers in
 the applets. Use the Windows API and the functions in `src/lib/`.
+The window mode in `src/gui/` is the only exception (refer to
+[Window mode (MFC)](#window-mode-mfc)).
 
 The test programs use the full C++ standard library and GoogleTest.
 
@@ -122,6 +124,50 @@ virtual X screen:
 
 `tests/screenshot.sh` saves a screenshot of each task manager page.
 
+## Window mode (MFC)
+
+The window mode (`-gui`, refer to [Window mode](gui.md)) uses
+[clang-retro MFC](https://github.com/clang-retro/mfc). The option
+`NEOBOX_GUI` is ON by default. The build includes the window mode only
+if it finds MFC. If it does not find MFC, CMake shows a warning, and
+`-gui` gives the error "this build has no window mode".
+
+1. Get MFC and build its static libraries for the two presets:
+
+       git clone https://github.com/clang-retro/mfc ext/mfc
+       make -C ext/mfc BIN=/opt/clang-retro/bin CFG=win32-picolibc.cfg static
+       make -C ext/mfc BIN=/opt/clang-retro/bin CFG=vista-x64.cfg static
+
+   The libraries go to `ext/mfc/build/win32-picolibc/libmfc.a` and
+   `ext/mfc/build/vista-x64/libmfc.a`.
+
+2. Give the MFC directory to CMake, then build:
+
+       export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
+       cmake --preset x86
+       cmake --build --preset x86
+
+   You can also use `-DNEOBOX_MFC_ROOT=dir`. `cmake/mfc.cmake` finds the
+   library in `build/CONFIG/`, `build/TRIPLE/` (mingw-w64) or `lib/`.
+
+CMake shows `neobox window mode: ON` when it finds MFC. To build without
+the window mode, set `-DNEOBOX_GUI=OFF`.
+
+MFC needs C++ exceptions and RTTI. Thus `src/gui/` compiles with
+`-fexceptions -frtti`. The applets keep `-fno-exceptions -fno-rtti`.
+The window mode adds approximately 1 MB to `neobox.exe`.
+
+clang-retro MFC calls five Unicode functions (`CreateDCW`,
+`LoadStringW`, `wsprintfW`, `lstrcmpiW` and `lstrcpynW`) that Windows
+9x has only as stubs. In the x86 program, `src/gui/nbgui.cpp` replaces
+them with functions that use the ANSI functions. Thus `neobox.exe` does
+not import them, and `check-imports.py` passes. The
+springboards do not get bigger.
+
+For the `mingw` preset, build MFC with
+`make TARGET=x86_64-w64-mingw32 STDLIB="..." static`, as the MFC
+document `docs/building.md` tells.
+
 ## Procedure with Docker
 
 1. Run this command in the root directory of the repository:
@@ -138,9 +184,12 @@ steps for each push:
    documentation comment.
 2. It configures and builds a subset of applets without springboards,
    and makes sure that the subset is correct.
-3. It builds the x86 and the x64 presets with the tests in the
+3. It gets clang-retro MFC at a fixed commit, and builds its libraries
+   (or gets them from the cache). Then it builds the x86 and the x64
+   presets with the tests and the window mode in the
    `ghcr.io/clang-retro/win32` image.
 4. It runs `check-imports.py` on the x86 programs, if the image has it.
 5. It keeps the programs as a workflow artifact with the name `neobox`.
 6. It runs the two test programs in Wine for x86 and x64, on a virtual
-   X screen, and saves screenshots of the task manager.
+   X screen, and saves screenshots of the task manager and of the
+   window mode.

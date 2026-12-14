@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include <string>
+#include <vector>
 
 namespace nbtest {
 
@@ -69,6 +70,24 @@ bool WriteFileBytes(const std::string &path, const void *data, size_t size);
  * Puts a path in double quotes for a command line.
  */
 std::string Quote(const std::string &path);
+
+/*
+ * Appends a 16-bit or 32-bit little-endian value to buf.
+ */
+void AddLe(std::vector<unsigned char> &buf, unsigned long v, int bytes);
+
+/*
+ * Appends a StringData entry in UTF-16 (a 16-bit count, then the
+ * characters) to buf. The text must be ASCII.
+ */
+void AddString(std::vector<unsigned char> &buf, const char *text);
+
+/*
+ * Makes a shortcut file for the target "C:\nb-test\tool.exe" with a
+ * comment, arguments, the hotkey Ctrl+Alt+N and the Minimized run
+ * mode.
+ */
+std::vector<unsigned char> MakeShortcut();
 
 } // namespace nbtest
 

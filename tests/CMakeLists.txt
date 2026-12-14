@@ -62,13 +62,17 @@ add_executable(neobox_applet_tests
     applets/taskmgr_test.cpp
     applets/tools_test.cpp
     applets/phase4_test.cpp
-    applets/phase5_test.cpp)
+    applets/phase5_test.cpp
+    applets/phase6_test.cpp
+    applets/phase7_test.cpp
+    applets/phase8_test.cpp)
 target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)
 target_compile_definitions(neobox_applet_tests PRIVATE
     NB_TEST_SPRINGBOARD_PREFIX="${NEOBOX_SPRINGBOARD_PREFIX}"
-    NB_TEST_SPRINGBOARDS=$<BOOL:${NEOBOX_SPRINGBOARDS}>)
+    NB_TEST_SPRINGBOARDS=$<BOOL:${NEOBOX_SPRINGBOARDS}>
+    NB_TEST_GUI_BUILT=$<BOOL:${NEOBOX_GUI_ENABLED}>)
 if(NEOBOX_SPRINGBOARDS)
     foreach(applet IN LISTS NEOBOX_SELECTED_APPLETS)
         add_dependencies(neobox_applet_tests sb_${applet})

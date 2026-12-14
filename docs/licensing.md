@@ -89,6 +89,12 @@ neobox is under the GNU General Public License, version 3 or later
 - The `taskmgr` icons come from the Fluent UI System Icons of Microsoft
   (MIT License), in `third_party/fluentui-system-icons`. The MIT License
   is compatible with GPL-3.0-or-later. Keep its `LICENSE` file.
+- The window mode (`src/gui/`) links clang-retro MFC
+  (<https://github.com/clang-retro/mfc>, Apache License 2.0 with LLVM
+  Exceptions). It is a new implementation of MFC. It does not contain
+  Microsoft MFC code. The Apache License 2.0 is compatible with
+  GPL-3.0-or-later. The build gets MFC from its repository. A release
+  with the window mode must include the MFC licence text.
 - The tests use GoogleTest (BSD 3-Clause License). CMake downloads it
   when it configures the build. GoogleTest is only in the test
   programs. The release programs do not contain it. The BSD 3-Clause

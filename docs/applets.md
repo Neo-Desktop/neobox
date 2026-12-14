@@ -7,32 +7,50 @@ springboard. Options start with `-` or `/`. The applets ignore
 The "Windows" column tells where the applet operates. "NT" means
 Windows NT 3.1 to Windows 11.
 
+Add `-gui` to show the output of an applet in a window. A double-click
+on a springboard does the same. Refer to [Window mode](gui.md).
+
 ## Summary
 
 | Applet | Function | Windows |
 | --- | --- | --- |
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
+| `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
+| `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
+| `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
+| `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
+| `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
+| `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
 | `drivers` | Shows the loaded device drivers | NT 4.0 and later |
+| `drives` | Shows the drives, their type, label, size and free space | All |
 | `du` | Shows the disk usage of a directory | All |
+| `efsdump` | Shows the users who can decrypt EFS files | 2000 and later |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
+| `executed` | Shows the programs that the user started | All |
 | `exports` | Shows the functions that a DLL or a program exports | All |
+| `findfiles` | Finds files by name, size, date and text | All |
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
+| `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
+| `fonts` | Shows the installed fonts and font files | All |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
+| `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kill` | Stops processes | All |
 | `list` | Shows the applets in the program | All |
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
+| `lnkinfo` | Shows the data of shortcut files | All |
+| `loadorder` | Shows the load order of drivers and services | NT |
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
 | `logonsessions` | Shows the logon sessions | XP and later |
@@ -45,11 +63,18 @@ Windows NT 3.1 to Windows 11.
 | `ping` | Measures ICMP and TCP latency | All |
 | `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
+| `procdump` | Writes a dump file of a process | NT (with dbghelp.dll 5.1 or later) |
 | `ps` | Shows processes, threads and memory | All |
+| `rammap` | Shows how Windows uses the physical memory | All (page lists: Vista and later) |
+| `recent` | Shows the recently opened files | All |
+| `regdelnull` | Finds and deletes registry keys with a NUL in the name | NT |
+| `regfind` | Finds text in the registry | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
+| `routes` | Shows the IPv4 routing table | 98, NT 4.0 SP4 and later |
 | `ru` | Shows the space that registry keys use | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
 | `service` | Shows and controls services | NT |
+| `shares` | Shows the network shares | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
 | `sigcheck` | Shows file versions, hashes and signatures | All (signatures: 98, NT 4.0 and later) |
@@ -58,11 +83,17 @@ Windows NT 3.1 to Windows 11.
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
 | `taskmgr` | Opens the task manager window | All |
+| `turnedon` | Shows when the computer was started and shut down | NT |
 | `uninstall` | Shows the installed programs | All |
 | `uptime` | Shows the time since Windows started | All |
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
+| `vmmap` | Shows the virtual memory map of a process | All (files: NT 4.0 and later) |
+| `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
 | `whois` | Looks up domain and IP registration records | All |
+| `wifi` | Shows the wireless networks | XP SP3 and later |
+| `windows` | Shows the windows and their processes | All |
+| `winobj` | Shows the object manager namespace | NT |
 
 ## accesschk
 
@@ -84,6 +115,54 @@ starts with `Deny`.
 
 With an account, the applet shows only the entries of that SID. It does
 not add the access that the account gets from its groups.
+
+## accessenum
+
+    accessenum [-k] [-f] [-c] [-d depth] path
+
+| Option | Function |
+| --- | --- |
+| `-k` | `path` is a registry key, for example `HKLM\Software`. |
+| `-f` | Also examines the files (folders only). |
+| `-c` | Writes CSV. |
+| `-d` | Examines only this number of levels below `path`. The default is no limit. |
+
+For each object, the applet makes three lists from the access control
+list: the accounts with read access, the accounts with write access and
+the accounts with a deny entry. The applet shows the start object. Then
+it shows each object with lists that are not the same as the lists of
+its parent. Thus you can find the folders and keys that have their own
+permissions.
+
+## appcrash
+
+    appcrash [-c] [-f folder] [text]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-f` | Reads the reports in this folder, not in the WER folders. |
+| `text` | Shows only the reports with this text in the application name. |
+
+The applet reads each `Report.wer` file in the `ReportArchive` and
+`ReportQueue` folders of Windows Error Reporting, for all users and for
+the current user. For each report, it shows the event type, the time,
+the application, its version, the fault module, the exception code, the
+exception offset and the application path.
+
+## assoc
+
+    assoc [-c] [-a] [extension]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-a` | Also shows extensions that have no program. |
+| `extension` | Shows only this extension, for example `.txt` or `txt`. |
+
+For each extension, the applet shows the type (ProgID), the
+description, the MIME type, the perceived type and the command of the
+default verb. A `UserChoice` of Windows Vista and later has priority.
 
 ## autoruns
 
@@ -117,6 +196,16 @@ The applet examines these locations:
 
 For each entry, the applet shows the command, the file description and
 the company. It shows "File not found" if the file does not exist.
+
+## battery
+
+    battery
+
+Shows the power source, the charge and the remaining time. On Windows
+2000 and later, the applet also shows each battery: the name, the
+manufacturer, the serial number, the chemistry, the designed and full
+capacities, the wear level, the charge cycles, the voltage and the
+charge rate.
 
 ## bsod
 
@@ -193,6 +282,24 @@ is one logical processor. A processor without the CPUID instruction
 (a 386 or an early 486) shows only a note. The cores and the caches
 need Windows XP SP3 or later.
 
+## dbgview
+
+    dbgview [-g] [-t seconds] [-n count] [-p pid] [text]
+
+| Option | Function |
+| --- | --- |
+| `-g` | Also gets the output of services and of other sessions (`Global\` objects). This needs an administrator. |
+| `-t` | Stops after this number of seconds. |
+| `-n` | Stops after this number of messages. |
+| `-p` | Shows only the messages of this process ID. |
+| `text` | Shows only the messages that contain this text. |
+
+The applet shows the debug output that programs write with
+`OutputDebugString`. Each line has the time, the process ID and the
+text. The applet uses the DBWIN protocol. Only one program at a time
+can get the output. If another debug viewer runs, the applet stops with
+an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
+
 ## devices
 
     devices [-a] [-p] [-c] [text]
@@ -218,6 +325,20 @@ bytes) that the volume uses. A spanned or striped volume has more than
 one area. Without a drive, the applet shows all fixed and removable
 drives.
 
+## dnsquery
+
+    dnsquery [-t type] [-s server] [-w] name
+
+| Option | Function |
+| --- | --- |
+| `-t` | The record type: A, AAAA, CNAME, MX, NS, PTR, SOA, SRV, TXT or ANY. The default is A. |
+| `-s` | Asks this DNS server (an IPv4 address). |
+| `-w` | Does not use the DNS cache or the hosts file. |
+
+For type PTR and an IPv4 address, the applet makes the
+`in-addr.arpa` name. Windows 95, 98 and NT 4.0 have no `DnsQuery`;
+there, the applet shows A records from `gethostbyname` only.
+
 ## drivers
 
     drivers [-v] [-c] [text]
@@ -230,6 +351,21 @@ drives.
 
 Windows 8.1 and later show the load addresses to administrators only.
 For other users, the address column shows `(hidden)`.
+
+## drives
+
+    drives [-a] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also reads the floppy drives A: and B:. |
+| `-c` | Writes CSV. |
+
+For each drive letter, the applet shows the drive type, the volume
+label, the file system, the serial number, the size, the free space and
+the device name (NT). Without `-a`, the applet does not read A: and B:,
+because this is slow and noisy. The applet does not show "There is no
+disk in the drive" messages.
 
 ## du
 
@@ -248,6 +384,18 @@ into junctions and symbolic links, because they can make loops.
 
 "Size on disk" includes NTFS compression and the cluster size of the
 volume. On Windows 9x, the size on disk includes only the cluster size.
+
+## efsdump
+
+    efsdump [-s] [-q] file ...
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also does the files in the subdirectories. |
+| `-q` | Does not show files that are not encrypted. |
+
+A file name can contain `*` and `?`. For each encrypted file, the
+applet shows the accounts that can decrypt it and the recovery agents.
 
 ## exec
 
@@ -271,6 +419,19 @@ applet.
 The applet starts programs on this computer only. It does not support
 `\\computer` yet.
 
+## executed
+
+    executed [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `text` | Shows only the programs with this text in the path. |
+
+The applet reads the UserAssist keys (with the run count and the last
+run time), the MuiCache keys and the Prefetch folder. To read the
+Prefetch folder, the applet must run as an administrator.
+
 ## exports
 
     exports [-c] [-f text] file ...
@@ -287,6 +448,25 @@ searched as Windows searches for DLLs. The applet reads the file and
 does not load it, so it examines 32-bit and 64-bit files on all
 versions of Windows.
 
+## findfiles
+
+    findfiles [-n] [-d] [-t text] [-m min] [-x max] [-a days] [-c] folder [pattern...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Does not search the subfolders. |
+| `-d` | Also shows the folders whose name matches. |
+| `-t` | Shows only the files that contain this text. The comparison ignores case. |
+| `-m` | Shows only the files of this size in bytes or larger. |
+| `-x` | Shows only the files of this size in bytes or smaller. |
+| `-a` | Shows only the files that changed in the last `days` days. |
+| `-c` | Writes CSV. |
+
+The patterns use the wildcards `*` and `?`, for example `*.txt`. The
+default pattern is `*`. You can give more than one pattern. The applet
+does not follow junctions and symbolic links. The exit code is 1 if
+the applet finds no file.
+
 ## findlinks
 
     findlinks file
@@ -294,6 +474,34 @@ versions of Windows.
 Shows the file index (the NTFS file ID) and the number of other hard
 links to the file. On Windows Vista and later, the applet also shows
 the path of each link, including the file itself.
+
+## folders
+
+    folders [-c] [-o name] [text]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-o` | Opens the special folder with this name (or CSIDL number) in Explorer. |
+| `text` | Shows only the folders whose name or path contains this text. |
+
+The applet shows the special folders (for example Desktop, Start Menu
+and Application Data), their CSIDL numbers and their paths. It does not
+show the folders that do not exist on this computer.
+
+## fonts
+
+    fonts [-f] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-f` | Shows the font files that the registry lists, not the font families. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the fonts whose name contains this text. |
+
+Without `-f`, the applet shows each font family and each script of the
+family, with the style, the type (TrueType, raster or vector) and the
+pitch.
 
 ## getsid
 
@@ -319,6 +527,22 @@ applet needs no driver. It copies each handle into its own process and
 asks the name with `NtQueryObject`. A name query of some pipe handles
 does not end, thus the applet stops each file name query after 200 ms.
 Run the applet as administrator to see the handles of all processes.
+
+## hashfiles
+
+    hashfiles [-s] [-c] [-a alg] path ...
+    hashfiles -v list
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also does the files in the subfolders. |
+| `-c` | Writes CSV. |
+| `-a` | Shows only one hash (`crc32`, `md5`, `sha1` or `sha256`) in the `HASH  NAME` format of `sha256sum`. |
+| `-v` | Checks the files in a hash list. The length of each hash tells the algorithm. |
+
+`path` is a file, a folder or a name with `*` and `?`. With `-v`, a
+name that is not a full path is relative to the folder of the list. The
+exit code is 0 only if all files agree.
 
 ## hex2dec
 
@@ -386,6 +610,36 @@ The module lists come from the Toolhelp32 functions on Windows 9x, 2000
 and later, and from `psapi.dll` on Windows NT 4.0. A 32-bit build
 cannot read the modules of 64-bit processes. Use the x64 build on
 64-bit Windows.
+
+## lnkinfo
+
+    lnkinfo [-s] [-c] [-b] path ...
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also does the shortcuts in the subfolders. |
+| `-c` | Writes CSV. |
+| `-b` | Shows only the shortcuts with a target that does not exist. |
+
+`path` is a shortcut file or a folder. For each shortcut, the applet
+shows the target, the arguments, the start folder, the comment, the
+icon, the hotkey and the run mode. The applet reads the shortcut format
+by itself and does not use the shell.
+
+## loadorder
+
+    loadorder [-d] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-d` | Shows the drivers only. |
+| `-c` | Writes CSV. |
+
+The applet shows the boot, system and automatic drivers and services in
+the order that Windows loads them: by start type, then by group
+(`ServiceGroupOrder`), then by tag (`GroupOrderList`). The order is an
+estimate. Windows can change it when a driver fails or depends on
+another driver.
 
 ## loggedon
 
@@ -557,6 +811,24 @@ SP2. Windows 98, ME, NT 4.0 SP4 and 2000 do not give process IDs: the
 PID column shows `-`. IPv6 rows need Windows Vista or later. Windows 95
 does not have `iphlpapi.dll`.
 
+## procdump
+
+    procdump [-ma] [-mp] [-o] [-n count] [-s seconds] process [file]
+
+| Option | Function |
+| --- | --- |
+| `-ma` | Writes a full dump with all memory of the process. |
+| `-mp` | Writes a dump with the private memory of the process. |
+| `-o` | Overwrites a dump file that exists. |
+| `-n` | Writes this number of dumps. The default is 1. |
+| `-s` | Waits this number of seconds between dumps. The default is 10. |
+
+`process` is a process ID or a name. The default file name is
+`NAME_yymmdd_hhmmss.dmp` in the current folder. If `file` is a folder,
+the dump goes into it. Without `-ma` and `-mp`, the dump has the
+threads, the modules, the handles and the data segments. A 32-bit build
+cannot dump a 64-bit process.
+
 ## ps
 
     ps [-d] [-m] [-x] [-t] [-e] [name | pid]
@@ -571,6 +843,66 @@ does not have `iphlpapi.dll`.
 
 Windows 9x gives no times, memory or handle counts. The applet shows `-`
 for these values on 9x.
+
+## rammap
+
+    rammap [-e workingsets | standby | modified]
+
+| Option | Function |
+| --- | --- |
+| `-e workingsets` | Removes the pages of all working sets. |
+| `-e standby` | Releases the standby list. |
+| `-e modified` | Writes the modified list to the disk. |
+
+Without options, the applet shows the physical memory, the commit
+charge, the kernel pools and the system cache. On Windows Vista and
+later, it also shows the page lists, with the standby list for each
+priority. The `-e` commands need Windows Vista or later and must run as
+an administrator.
+
+## recent
+
+    recent [-c] [-n count] [-f folder]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-n` | Shows only the newest `count` files. |
+| `-f` | Reads the shortcuts in this folder, not in the Recent folder. |
+
+The applet shows the target and the time of each shortcut in the
+Recent folder of the user, newest first. Then it shows the commands of
+the Run box.
+
+## regdelnull
+
+    regdelnull [-s] [-d] key
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also searches the subkeys. |
+| `-d` | Deletes each key that the applet finds, with its subkeys. |
+
+Registry Editor cannot open a key with a NUL character in the name.
+The applet uses the native registry functions, which accept these
+names. In the output, `*` shows the place of each NUL.
+
+## regfind
+
+    regfind [-k] [-v] [-d] [-x] [-c] key text
+
+| Option | Function |
+| --- | --- |
+| `-k` | Finds the text in key names. |
+| `-v` | Finds the text in value names. |
+| `-d` | Finds the text in value data. |
+| `-x` | The full name or data must be the same as the text. |
+| `-c` | Writes CSV. |
+
+Without `-k`, `-v` and `-d`, the applet finds the text in all three.
+The applet compares string data, and DWORD values as decimal and as
+`0x` hexadecimal text. It ignores the difference between capital and
+small letters.
 
 ## regjump
 
@@ -588,6 +920,14 @@ writes the key to the `LastKey` value of Registry Editor and starts
 Registry Editor. If Registry Editor is open, the applet closes it
 first, because Registry Editor reads this value only when it starts.
 Registry Editor of Windows 95 and 98 does not use this value.
+
+## routes
+
+    routes [-c]
+
+For each route, the applet shows the destination, the mask, the
+gateway, the interface address, the metric, the type, the protocol and
+the age. `-c` writes CSV.
 
 ## ru
 
@@ -647,6 +987,14 @@ other cells.
 | `setconfig name auto\|demand\|disabled` | Change the start type. |
 
 `-g` needs Windows 2000 or later.
+
+## shares
+
+    shares [\\computer] [-c]
+
+Shows the name, the type, the folder and the remark of each share.
+`-c` writes CSV with the connection counts. For the folder and the
+counts, the applet must run as an administrator.
 
 ## shellext
 
@@ -836,6 +1184,19 @@ light or dark app mode and the accent color of Windows 10 and 11. The
 springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
 
+## turnedon
+
+    turnedon [-n count] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Shows only the newest `count` periods. |
+| `-c` | Writes CSV. |
+
+For each period, the applet shows the startup time, the shutdown time,
+the duration, the shutdown type and, for a normal shutdown, the program
+and the user that started it. The data comes from the System event log.
+
 ## uninstall
 
     uninstall [-s] [-c] [text]
@@ -873,6 +1234,36 @@ of the device key. It is near the time of the last connection.
 
     ver
 
+## vmmap
+
+    vmmap [-s] [-c] process
+
+| Option | Function |
+| --- | --- |
+| `-s` | Shows the summary only. |
+| `-c` | Writes CSV. |
+
+For each memory area of the process, the applet shows the address, the
+type, the size, the committed size, the protection and the file of
+image and mapped areas. The summary shows the totals of each type. A
+32-bit build sees only the first 4 GB of a 64-bit process.
+
+## watchdir
+
+    watchdir [-s] [-t seconds] [-n count] [-c] [folder]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also watches the subfolders. |
+| `-t` | Stops after this number of seconds. |
+| `-n` | Stops after this number of changes. |
+| `-c` | Writes CSV. |
+
+The applet shows each file that is added, removed, changed or renamed
+in the folder, with the time. The default folder is the current folder.
+Push Ctrl+C to stop. Windows 9x does not tell which file changed. There,
+the applet shows only that the folder changed.
+
 ## whois
 
     whois [-v] name [server[:port]]
@@ -887,3 +1278,42 @@ server of the top-level domain or of the IP address range. The applet
 follows that referral. With `-v`, it also follows the referral to the
 registrar server. The applet uses TCP port 43 (RFC 3912) and Winsock
 1.1.
+## wifi
+
+    wifi [-s] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Starts a new scan first and waits 4 seconds. |
+| `-c` | Writes CSV. |
+
+For each access point that the Wi-Fi adapters can see, the applet shows
+the network name, the MAC address, the signal strength, the signal
+quality, the channel, the band, the PHY type and the security.
+
+## windows
+
+    windows [-a] [-k] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the hidden windows. |
+| `-k` | Also shows the child windows (one level). |
+| `-c` | Writes CSV. |
+| `text` | Shows only the windows whose title, class or process name contains this text. |
+
+For each top-level window, the applet shows the handle, the state
+(normal, minimized, maximized or hidden), the process ID and name, the
+class and the title. The CSV output also has the position and the size.
+
+## winobj
+
+    winobj [-s] [path]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also shows the subdirectories. |
+| `path` | The object directory. The default is `\`. |
+
+For each object, the applet shows the name and the type. For a symbolic
+link, it also shows the target.

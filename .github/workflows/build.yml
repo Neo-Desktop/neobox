@@ -15,19 +15,45 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: ghcr.io/clang-retro/win32:latest
+    env:
+      # The clang-retro MFC commit for the window mode (-gui).
+      MFC_COMMIT: c36626e139af8ec8c1e5210066d10b696c726be0
     steps:
       - uses: actions/checkout@v4
-      - name: Install CMake and Ninja
+      - name: Install CMake, Ninja and make
         run: |
-          if command -v cmake >/dev/null && command -v ninja >/dev/null; then exit 0; fi
+          if command -v cmake >/dev/null && command -v ninja >/dev/null &&
+             command -v make >/dev/null; then exit 0; fi
           if command -v apt-get >/dev/null; then
-            apt-get update -q && apt-get install -y -q --no-install-recommends cmake ninja-build
+            apt-get update -q
+            apt-get install -y -q --no-install-recommends cmake ninja-build make
           elif command -v apk >/dev/null; then
-            apk add --no-cache cmake ninja
+            apk add --no-cache cmake ninja make
           else
             python3 -m pip install cmake ninja
           fi
           cmake --version
+      - name: Get clang-retro MFC
+        uses: actions/checkout@v4
+        with:
+          repository: clang-retro/mfc
+          ref: ${{ env.MFC_COMMIT }}
+          path: ext/mfc
+      - name: Restore the MFC libraries
+        id: mfc-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ext/mfc/build/win32-picolibc/libmfc.a
+            ext/mfc/build/vista-x64/libmfc.a
+          key: mfc-${{ env.MFC_COMMIT }}-v1
+      - name: Build the MFC libraries for x86 and x64
+        if: steps.mfc-cache.outputs.cache-hit != 'true'
+        run: |
+          jobs=$(nproc 2>/dev/null || echo 4)
+          make -C ext/mfc -j"$jobs" BIN=/opt/clang-retro/bin CFG=win32-picolibc.cfg static
+          make -C ext/mfc -j"$jobs" BIN=/opt/clang-retro/bin CFG=vista-x64.cfg static
+          ls -l ext/mfc/build/win32-picolibc/libmfc.a ext/mfc/build/vista-x64/libmfc.a
       - name: Build a subset without springboards
         run: |
           cmake -S . -B build/subset -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-retro-x86.cmake \
@@ -38,11 +64,15 @@ jobs:
           test ! -e build/subset/ps.exe
       - name: Build all applets and the tests for x86
         run: |
-          cmake --preset x86
+          export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
+          cmake --preset x86 2>&1 | tee build-x86.log
+          grep -q "window mode: ON" build-x86.log
           cmake --build --preset x86
       - name: Build all applets and the tests for x64
         run: |
-          cmake --preset x64
+          export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
+          cmake --preset x64 2>&1 | tee build-x64.log
+          grep -q "window mode: ON" build-x64.log
           cmake --build --preset x64
       - name: Check the x86 imports against Windows 9x
         run: |

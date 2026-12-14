@@ -12,8 +12,20 @@
 #ifdef NB_WITH_accesschk
 NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
 #endif
+#ifdef NB_WITH_accessenum
+NB_APPLET(accessenum, NB_OS_NT, "Show where permissions differ from the parent")
+#endif
+#ifdef NB_WITH_appcrash
+NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
+#endif
+#ifdef NB_WITH_assoc
+NB_APPLET(assoc, NB_OS_ALL, "Show the file types and their programs")
+#endif
 #ifdef NB_WITH_autoruns
 NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
+#endif
+#ifdef NB_WITH_battery
+NB_APPLET(battery, NB_OS_ALL, "Show the power state and the batteries")
 #endif
 #ifdef NB_WITH_bsod
 NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
@@ -30,32 +42,59 @@ NB_APPLET(contig, NB_OS_NT, "Show and remove the fragments of files")
 #ifdef NB_WITH_coreinfo
 NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and caches")
 #endif
+#ifdef NB_WITH_dbgview
+NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
+#endif
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
 #endif
 #ifdef NB_WITH_diskext
 NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
 #endif
+#ifdef NB_WITH_dnsquery
+NB_APPLET(dnsquery, NB_OS_ALL, "Ask DNS servers for the records of a name")
+#endif
 #ifdef NB_WITH_drivers
 NB_APPLET(drivers, NB_OS_NT, "Show the loaded device drivers")
+#endif
+#ifdef NB_WITH_drives
+NB_APPLET(drives, NB_OS_ALL, "Show the drives, their size and free space")
 #endif
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
+#ifdef NB_WITH_efsdump
+NB_APPLET(efsdump, NB_OS_NT, "Show who can decrypt EFS files")
+#endif
 #ifdef NB_WITH_exec
 NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
+#endif
+#ifdef NB_WITH_executed
+NB_APPLET(executed, NB_OS_ALL, "Show the programs that the user started")
 #endif
 #ifdef NB_WITH_exports
 NB_APPLET(exports, NB_OS_ALL, "Show the functions that a DLL exports")
 #endif
+#ifdef NB_WITH_findfiles
+NB_APPLET(findfiles, NB_OS_ALL, "Find files by name, size, date and text")
+#endif
 #ifdef NB_WITH_findlinks
 NB_APPLET(findlinks, NB_OS_ALL, "Show the file index and the hard links of a file")
+#endif
+#ifdef NB_WITH_folders
+NB_APPLET(folders, NB_OS_ALL, "Show and open the special folders")
+#endif
+#ifdef NB_WITH_fonts
+NB_APPLET(fonts, NB_OS_ALL, "Show the installed fonts")
 #endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
 #ifdef NB_WITH_handle
 NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
+#endif
+#ifdef NB_WITH_hashfiles
+NB_APPLET(hashfiles, NB_OS_ALL, "Show and check the hashes of files")
 #endif
 #ifdef NB_WITH_hex2dec
 NB_APPLET(hex2dec, NB_OS_ALL, "Convert numbers between hexadecimal and decimal")
@@ -71,6 +110,12 @@ NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
 #endif
 #ifdef NB_WITH_listdlls
 NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
+#endif
+#ifdef NB_WITH_lnkinfo
+NB_APPLET(lnkinfo, NB_OS_ALL, "Show the data of shortcut files")
+#endif
+#ifdef NB_WITH_loadorder
+NB_APPLET(loadorder, NB_OS_NT, "Show the load order of drivers and services")
 #endif
 #ifdef NB_WITH_loggedon
 NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
@@ -108,11 +153,29 @@ NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
 #ifdef NB_WITH_ports
 NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #endif
+#ifdef NB_WITH_procdump
+NB_APPLET(procdump, NB_OS_NT, "Write a dump file of a process")
+#endif
 #ifdef NB_WITH_ps
 NB_APPLET(ps, NB_OS_ALL, "Show processes, threads and memory")
 #endif
+#ifdef NB_WITH_rammap
+NB_APPLET(rammap, NB_OS_ALL, "Show how Windows uses the physical memory")
+#endif
+#ifdef NB_WITH_recent
+NB_APPLET(recent, NB_OS_ALL, "Show the recently opened files")
+#endif
+#ifdef NB_WITH_regdelnull
+NB_APPLET(regdelnull, NB_OS_NT, "Find and delete registry keys with a NUL in the name")
+#endif
+#ifdef NB_WITH_regfind
+NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
+#endif
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
+#endif
+#ifdef NB_WITH_routes
+NB_APPLET(routes, NB_OS_ALL, "Show the IPv4 routing table")
 #endif
 #ifdef NB_WITH_ru
 NB_APPLET(ru, NB_OS_ALL, "Show the space that registry keys use")
@@ -122,6 +185,9 @@ NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
 #endif
 #ifdef NB_WITH_service
 NB_APPLET(service, NB_OS_NT, "Show and control services")
+#endif
+#ifdef NB_WITH_shares
+NB_APPLET(shares, NB_OS_NT, "Show the network shares")
 #endif
 #ifdef NB_WITH_shellext
 NB_APPLET(shellext, NB_OS_ALL, "Show, disable and enable shell extensions")
@@ -145,7 +211,10 @@ NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
 NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
 #endif
 #ifdef NB_WITH_taskmgr
-NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
+NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
+#endif
+#ifdef NB_WITH_turnedon
+NB_APPLET(turnedon, NB_OS_NT, "Show when the computer was started and shut down")
 #endif
 #ifdef NB_WITH_uninstall
 NB_APPLET(uninstall, NB_OS_ALL, "Show the installed programs")
@@ -159,6 +228,21 @@ NB_APPLET(usbview, NB_OS_ALL, "Show connected and past USB devices")
 #ifdef NB_WITH_ver
 NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
 #endif
+#ifdef NB_WITH_vmmap
+NB_APPLET(vmmap, NB_OS_ALL, "Show the virtual memory map of a process")
+#endif
+#ifdef NB_WITH_watchdir
+NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")
+#endif
 #ifdef NB_WITH_whois
 NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
+#endif
+#ifdef NB_WITH_wifi
+NB_APPLET(wifi, NB_OS_NT, "Show the wireless networks")
+#endif
+#ifdef NB_WITH_windows
+NB_APPLET(windows, NB_OS_ALL, "Show the windows and their processes")
+#endif
+#ifdef NB_WITH_winobj
+NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
 #endif

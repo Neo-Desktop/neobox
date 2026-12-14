@@ -15,6 +15,10 @@
 #   NEOBOX_SPRINGBOARD_PREFIX  A prefix for the springboard file names
 #                              (default "nb": nbping.exe).
 #   NEOBOX_BUILD_TESTS         ON to build the GoogleTest programs.
+#   NEOBOX_GUI                 ON to build the window mode of the applets
+#                              (-gui). It needs clang-retro MFC.
+#   NEOBOX_MFC_ROOT            The directory of clang-retro MFC (default:
+#                              the NEOBOX_MFC_ROOT environment variable).
 #
 # Refer to docs/building.md.
 
@@ -36,8 +40,23 @@ set(NEOBOX_APPLETS "all" CACHE STRING "Applets to build: all, or a list such as 
 option(NEOBOX_SPRINGBOARDS "Build one springboard program for each applet" ON)
 set(NEOBOX_SPRINGBOARD_PREFIX "nb" CACHE STRING "Prefix for the springboard file names")
 option(NEOBOX_BUILD_TESTS "Build the GoogleTest programs" ON)
+option(NEOBOX_GUI "Build the window mode of the applets (needs clang-retro MFC)" ON)
+set(NEOBOX_MFC_ROOT "$ENV{NEOBOX_MFC_ROOT}" CACHE PATH "Directory of clang-retro MFC")
 
 include(cmake/applets.cmake)
+
+# The window mode is on only if MFC is there.
+set(NEOBOX_GUI_ENABLED OFF)
+if(NEOBOX_GUI)
+    include(cmake/mfc.cmake)
+    if(NEOBOX_MFC_FOUND)
+        set(NEOBOX_GUI_ENABLED ON)
+        message(STATUS "neobox window mode: ON (MFC: ${NEOBOX_MFC_LIBRARY})")
+    else()
+        message(WARNING "neobox window mode: OFF. Set NEOBOX_MFC_ROOT to a clang-retro MFC "
+                        "build to turn it on (refer to docs/building.md).")
+    endif()
+endif()
 
 # Flags of the neobox programs. The programs do not use C++ exceptions
 # or RTTI: this keeps them small and needs no unwind tables.
@@ -51,7 +70,8 @@ add_library(neobox_core STATIC
     src/lib/nbutil.cpp
     src/lib/nbproc.cpp
     src/lib/nbsec.cpp
-    src/lib/nbhash.cpp)
+    src/lib/nbhash.cpp
+    src/lib/nblnk.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 
@@ -65,6 +85,25 @@ endforeach()
 list(REMOVE_DUPLICATES neobox_libs)
 add_executable(neobox ${neobox_sources})
 target_compile_definitions(neobox PRIVATE ${NEOBOX_APPLET_DEFINES})
+if(NEOBOX_GUI_ENABLED)
+    # The window mode. MFC needs C++ exceptions and RTTI, thus this
+    # library does not use neobox_flags.
+    add_library(neobox_gui STATIC src/gui/nbgui.cpp)
+    target_include_directories(neobox_gui PRIVATE src ${NEOBOX_MFC_INCLUDE_DIR})
+    target_compile_definitions(neobox_gui PRIVATE
+        _AFX_NOFORCE_LIBS _AFX_NO_DLLMAIN _AFX_MSGMAP_MEMBER_POINTERS
+        NEOBOX_VERSION="${PROJECT_VERSION}")
+    target_compile_options(neobox_gui PRIVATE
+        -Wall -Wextra -fexceptions -frtti -ffunction-sections -fdata-sections)
+    target_link_libraries(neobox_gui PUBLIC neobox_core ${NEOBOX_MFC_LIBRARY}
+        ${NEOBOX_MFC_SYSTEM_LIBS})
+    # The MFC objects name their libraries in the object files (as
+    # "#pragma comment(lib)" does). The linker must find them by name.
+    get_filename_component(mfc_lib_dir ${NEOBOX_MFC_LIBRARY} DIRECTORY)
+    target_link_directories(neobox_gui PUBLIC ${mfc_lib_dir})
+    target_compile_definitions(neobox PRIVATE NB_WITH_GUI)
+    target_link_libraries(neobox PRIVATE neobox_gui)
+endif()
 target_link_libraries(neobox PRIVATE neobox_core neobox_flags ${neobox_libs})
 
 # The springboards: small programs that start neobox.exe with an applet.
@@ -75,6 +114,11 @@ if(NEOBOX_SPRINGBOARDS)
         set_target_properties(sb_${applet} PROPERTIES OUTPUT_NAME ${sb})
         target_compile_definitions(sb_${applet} PRIVATE NB_APPLET="${applet}")
         target_link_libraries(sb_${applet} PRIVATE neobox_flags)
+        if(NEOBOX_GUI_ENABLED)
+            # Started from Explorer without arguments, the springboard
+            # opens the window mode.
+            target_compile_definitions(sb_${applet} PRIVATE NB_HAVE_GUI)
+        endif()
         if(applet IN_LIST NEOBOX_GUI_APPLETS)
             # A window applet: a Windows program without a console.
             set_target_properties(sb_${applet} PROPERTIES WIN32_EXECUTABLE ON)

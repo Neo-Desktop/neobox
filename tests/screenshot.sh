@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # screenshot.sh - Runs the taskmgr applet in Wine on a virtual X screen
-# and saves a screenshot of each page.
+# and saves a screenshot of each page. If the build has the window mode
+# (-gui), it also saves screenshots of some applets in their windows.
 #
 # Usage: tests/screenshot.sh DIR OUT
 #   DIR is a build directory, for example build/x86.
@@ -42,6 +43,21 @@ for shot in processes performance performance-2 performance-3 apphistory startup
     "${WINESERVER:-wineserver}" -k 2>/dev/null
     sleep 1
 done
+
+# The window mode: a list view (autoruns, uninstall) and a text view
+# (ps). The build has the window mode if the self test does not give the
+# "no window mode" error.
+if ! "$wine" "$dir/neobox.exe" hex2dec --gui-selftest 1 2>&1 | grep -q "no window mode"; then
+    for app in autoruns uninstall ps; do
+        "$wine" "$dir/neobox.exe" "$app" --gui-run >/dev/null 2>&1 &
+        pid=$!
+        sleep 10
+        import -window root "$out/gui-$app.png" || failures=$((failures + 1))
+        kill $pid 2>/dev/null
+        "${WINESERVER:-wineserver}" -k 2>/dev/null
+        sleep 1
+    done
+fi
 
 [ -n "$xvfb" ] && kill $xvfb 2>/dev/null
 [ "$failures" -eq 0 ]
