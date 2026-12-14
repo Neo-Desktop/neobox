@@ -97,6 +97,10 @@ if(NEOBOX_GUI_ENABLED)
         -Wall -Wextra -fexceptions -frtti -ffunction-sections -fdata-sections)
     target_link_libraries(neobox_gui PUBLIC neobox_core ${NEOBOX_MFC_LIBRARY}
         ${NEOBOX_MFC_SYSTEM_LIBS})
+    # The MFC objects name their libraries in the object files (as
+    # "#pragma comment(lib)" does). The linker must find them by name.
+    get_filename_component(mfc_lib_dir ${NEOBOX_MFC_LIBRARY} DIRECTORY)
+    target_link_directories(neobox_gui PUBLIC ${mfc_lib_dir})
     target_compile_definitions(neobox PRIVATE NB_WITH_GUI)
     target_link_libraries(neobox PRIVATE neobox_gui)
 endif()
