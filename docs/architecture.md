@@ -229,6 +229,12 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | --- | --- | --- | --- |
 | `dbgview` | DebugView | yes | User-mode capture (DBWIN protocol) only |
 | `accessenum` | AccessEnum | no | `GetNamedSecurityInfo`; folders, files and keys |
+| `windows` | WinLister | yes | `EnumWindows`, with the process names |
+| `fonts` | FontView, SysExporter | yes | `EnumFontFamiliesEx` and the Fonts registry key |
+| `folders` | SpecialFoldersView | yes | `SHGetSpecialFolderLocation` |
+| `drives` | DriveLetterView, DiskView | yes | Volume data and free space |
+| `watchdir` | FolderChangesView | folder only | `ReadDirectoryChangesW` on NT |
+| `findfiles` | SearchMyFiles | yes | Name, size, date and text |
 
 The window mode (`-gui`) gives each applet a window. Refer to
 [Window mode](gui.md).

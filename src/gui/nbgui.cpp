@@ -22,6 +22,7 @@
 #include <afxwin.h>
 #include <afxcmn.h>
 #include <afxdlgs.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,12 +59,16 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"devices", NB_GUI_CSV},
     {"dnsquery", NB_GUI_MANUAL},
     {"drivers", NB_GUI_CSV},
+    {"drives", NB_GUI_CSV},
     {"du", NB_GUI_CSV | NB_GUI_MANUAL},
     {"efsdump", NB_GUI_MANUAL},
     {"exec", NB_GUI_MANUAL},
     {"executed", NB_GUI_CSV},
     {"exports", NB_GUI_CSV | NB_GUI_MANUAL},
+    {"findfiles", NB_GUI_CSV | NB_GUI_MANUAL},
     {"findlinks", NB_GUI_MANUAL},
+    {"folders", NB_GUI_CSV},
+    {"fonts", NB_GUI_CSV},
     {"hashfiles", NB_GUI_CSV | NB_GUI_MANUAL},
     {"hex2dec", NB_GUI_MANUAL},
     {"junction", NB_GUI_MANUAL},
@@ -98,8 +103,10 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"uninstall", NB_GUI_CSV},
     {"usbview", NB_GUI_CSV},
     {"vmmap", NB_GUI_CSV | NB_GUI_MANUAL},
+    {"watchdir", NB_GUI_CSV | NB_GUI_MANUAL},
     {"whois", NB_GUI_MANUAL},
     {"wifi", NB_GUI_CSV},
+    {"windows", NB_GUI_CSV},
 };
 
 /* Window messages from the reader threads to the window. */
@@ -1571,3 +1578,137 @@ int nb_gui_main(const struct nb_applet *a, int argc, char **argv, BOOL selftest)
     AfxWinTerm();
     return g_exit;
 }
+
+#if defined(__i386__)
+/*
+ * clang-retro MFC calls five Unicode functions in code that neobox does
+ * not use: CStringW, OLE documents and Unicode tooltips. Windows 9x has
+ * these functions only as stubs. The functions below replace them in
+ * the x86 program, so that neobox.exe does not import them. They give
+ * the same result with ANSI functions. The asm labels give them the
+ * names of the Windows functions and of their import pointers.
+ */
+extern "C" int WINAPI nb_w_lstrcmpi(LPCWSTR a, LPCWSTR b) __asm__("_lstrcmpiW@8");
+extern "C" LPWSTR WINAPI nb_w_lstrcpyn(LPWSTR d, LPCWSTR s, int n) __asm__("_lstrcpynW@12");
+extern "C" int WINAPI nb_w_load_string(HINSTANCE h, UINT id, LPWSTR buf, int n)
+    __asm__("_LoadStringW@16");
+extern "C" HDC WINAPI nb_w_create_dc(LPCWSTR drv, LPCWSTR dev, LPCWSTR out, const void *dm)
+    __asm__("_CreateDCW@16");
+extern "C" int __cdecl nb_w_sprintf(LPWSTR buf, LPCWSTR fmt, ...) __asm__("_wsprintfW");
+
+/*
+ * Compares two wide strings. The comparison ignores the case of ASCII
+ * letters. Replaces lstrcmpiW.
+ */
+int WINAPI nb_w_lstrcmpi(LPCWSTR a, LPCWSTR b)
+{
+    for (;; a++, b++) {
+        WCHAR x = *a, y = *b;
+        if (x >= 'A' && x <= 'Z')
+            x = (WCHAR)(x + 32);
+        if (y >= 'A' && y <= 'Z')
+            y = (WCHAR)(y + 32);
+        if (x != y)
+            return x < y ? -1 : 1;
+        if (x == 0)
+            return 0;
+    }
+}
+
+/*
+ * Copies at most n - 1 wide characters and a final NUL. Replaces
+ * lstrcpynW.
+ */
+LPWSTR WINAPI nb_w_lstrcpyn(LPWSTR d, LPCWSTR s, int n)
+{
+    int i;
+
+    if (d == NULL || s == NULL || n <= 0)
+        return d;
+    for (i = 0; i < n - 1 && s[i] != 0; i++)
+        d[i] = s[i];
+    d[i] = 0;
+    return d;
+}
+
+/*
+ * Loads a string resource as ANSI and changes it to UTF-16. Replaces
+ * LoadStringW.
+ */
+int WINAPI nb_w_load_string(HINSTANCE h, UINT id, LPWSTR buf, int n)
+{
+    char a[1024];
+    int len;
+
+    if (buf == NULL || n <= 0)
+        return 0;
+    len = LoadStringA(h, id, a, sizeof a);
+    if (len <= 0) {
+        buf[0] = 0;
+        return 0;
+    }
+    len = MultiByteToWideChar(CP_ACP, 0, a, len, buf, n - 1);
+    buf[len] = 0;
+    return len;
+}
+
+/*
+ * Changes a wide string to ANSI in out (size bytes). A NULL string
+ * gives NULL.
+ */
+static const char *nb_w_narrow(LPCWSTR s, char *out, int size)
+{
+    if (s == NULL)
+        return NULL;
+    if (WideCharToMultiByte(CP_ACP, 0, s, -1, out, size, NULL, NULL) == 0)
+        out[0] = '\0';
+    return out;
+}
+
+/*
+ * Makes a device context with CreateDCA. The device mode is not used:
+ * the device gets its default settings. Replaces CreateDCW.
+ */
+HDC WINAPI nb_w_create_dc(LPCWSTR drv, LPCWSTR dev, LPCWSTR out, const void *dm)
+{
+    char a[MAX_PATH], b[MAX_PATH], c[MAX_PATH];
+
+    (void)dm;
+    return CreateDCA(nb_w_narrow(drv, a, sizeof a), nb_w_narrow(dev, b, sizeof b),
+                     nb_w_narrow(out, c, sizeof c), NULL);
+}
+
+/*
+ * Formats a wide string with wvsprintfA and changes the result to
+ * UTF-16. The format and %s arguments must be ASCII. Replaces wsprintfW
+ * for the one format that MFC uses ("Embedding %lu").
+ */
+int __cdecl nb_w_sprintf(LPWSTR buf, LPCWSTR fmt, ...)
+{
+    char f[256], a[1024];
+    va_list ap;
+    int len;
+
+    nb_w_narrow(fmt, f, sizeof f);
+    va_start(ap, fmt);
+    len = wvsprintfA(a, f, ap);
+    va_end(ap);
+    if (len < 0)
+        len = 0;
+    len = MultiByteToWideChar(CP_ACP, 0, a, len, buf, 1024);
+    buf[len] = 0;
+    return len;
+}
+
+/* The import pointers, for callers that use __declspec(dllimport). */
+extern "C" void *nb_imp_lstrcmpi __asm__("__imp__lstrcmpiW@8");
+extern "C" void *nb_imp_lstrcpyn __asm__("__imp__lstrcpynW@12");
+extern "C" void *nb_imp_load_string __asm__("__imp__LoadStringW@16");
+extern "C" void *nb_imp_create_dc __asm__("__imp__CreateDCW@16");
+extern "C" void *nb_imp_sprintf __asm__("__imp__wsprintfW");
+void *nb_imp_lstrcmpi = (void *)nb_w_lstrcmpi;
+void *nb_imp_lstrcpyn = (void *)nb_w_lstrcpyn;
+void *nb_imp_load_string = (void *)nb_w_load_string;
+void *nb_imp_create_dc = (void *)nb_w_create_dc;
+void *nb_imp_sprintf = (void *)nb_w_sprintf;
+#endif

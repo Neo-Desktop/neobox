@@ -30,12 +30,16 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
 | `drivers` | Shows the loaded device drivers | NT 4.0 and later |
+| `drives` | Shows the drives, their type, label, size and free space | All |
 | `du` | Shows the disk usage of a directory | All |
 | `efsdump` | Shows the users who can decrypt EFS files | 2000 and later |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `executed` | Shows the programs that the user started | All |
 | `exports` | Shows the functions that a DLL or a program exports | All |
+| `findfiles` | Finds files by name, size, date and text | All |
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
+| `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
+| `fonts` | Shows the installed fonts and font files | All |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
@@ -85,8 +89,10 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `usbview` | Shows connected and past USB devices | 98, 2000 and later |
 | `ver` | Shows the Windows version | All |
 | `vmmap` | Shows the virtual memory map of a process | All (files: NT 4.0 and later) |
+| `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
+| `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
 
 ## accesschk
@@ -346,6 +352,21 @@ there, the applet shows A records from `gethostbyname` only.
 Windows 8.1 and later show the load addresses to administrators only.
 For other users, the address column shows `(hidden)`.
 
+## drives
+
+    drives [-a] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also reads the floppy drives A: and B:. |
+| `-c` | Writes CSV. |
+
+For each drive letter, the applet shows the drive type, the volume
+label, the file system, the serial number, the size, the free space and
+the device name (NT). Without `-a`, the applet does not read A: and B:,
+because this is slow and noisy. The applet does not show "There is no
+disk in the drive" messages.
+
 ## du
 
     du [-c | -t] [-l levels | -n | -v] [directory]
@@ -427,6 +448,25 @@ searched as Windows searches for DLLs. The applet reads the file and
 does not load it, so it examines 32-bit and 64-bit files on all
 versions of Windows.
 
+## findfiles
+
+    findfiles [-n] [-d] [-t text] [-m min] [-x max] [-a days] [-c] folder [pattern...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Does not search the subfolders. |
+| `-d` | Also shows the folders whose name matches. |
+| `-t` | Shows only the files that contain this text. The comparison ignores case. |
+| `-m` | Shows only the files of this size in bytes or larger. |
+| `-x` | Shows only the files of this size in bytes or smaller. |
+| `-a` | Shows only the files that changed in the last `days` days. |
+| `-c` | Writes CSV. |
+
+The patterns use the wildcards `*` and `?`, for example `*.txt`. The
+default pattern is `*`. You can give more than one pattern. The applet
+does not follow junctions and symbolic links. The exit code is 1 if
+the applet finds no file.
+
 ## findlinks
 
     findlinks file
@@ -434,6 +474,34 @@ versions of Windows.
 Shows the file index (the NTFS file ID) and the number of other hard
 links to the file. On Windows Vista and later, the applet also shows
 the path of each link, including the file itself.
+
+## folders
+
+    folders [-c] [-o name] [text]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+| `-o` | Opens the special folder with this name (or CSIDL number) in Explorer. |
+| `text` | Shows only the folders whose name or path contains this text. |
+
+The applet shows the special folders (for example Desktop, Start Menu
+and Application Data), their CSIDL numbers and their paths. It does not
+show the folders that do not exist on this computer.
+
+## fonts
+
+    fonts [-f] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-f` | Shows the font files that the registry lists, not the font families. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the fonts whose name contains this text. |
+
+Without `-f`, the applet shows each font family and each script of the
+family, with the style, the type (TrueType, raster or vector) and the
+pitch.
 
 ## getsid
 
@@ -1180,6 +1248,22 @@ type, the size, the committed size, the protection and the file of
 image and mapped areas. The summary shows the totals of each type. A
 32-bit build sees only the first 4 GB of a 64-bit process.
 
+## watchdir
+
+    watchdir [-s] [-t seconds] [-n count] [-c] [folder]
+
+| Option | Function |
+| --- | --- |
+| `-s` | Also watches the subfolders. |
+| `-t` | Stops after this number of seconds. |
+| `-n` | Stops after this number of changes. |
+| `-c` | Writes CSV. |
+
+The applet shows each file that is added, removed, changed or renamed
+in the folder, with the time. The default folder is the current folder.
+Push Ctrl+C to stop. Windows 9x does not tell which file changed. There,
+the applet shows only that the folder changed.
+
 ## whois
 
     whois [-v] name [server[:port]]
@@ -1206,6 +1290,21 @@ registrar server. The applet uses TCP port 43 (RFC 3912) and Winsock
 For each access point that the Wi-Fi adapters can see, the applet shows
 the network name, the MAC address, the signal strength, the signal
 quality, the channel, the band, the PHY type and the security.
+
+## windows
+
+    windows [-a] [-k] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the hidden windows. |
+| `-k` | Also shows the child windows (one level). |
+| `-c` | Writes CSV. |
+| `text` | Shows only the windows whose title, class or process name contains this text. |
+
+For each top-level window, the applet shows the handle, the state
+(normal, minimized, maximized or hidden), the process ID and name, the
+class and the title. The CSV output also has the position and the size.
 
 ## winobj
 

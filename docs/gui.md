@@ -68,10 +68,11 @@ These applets show a list. The window adds the option `-c`
 (CSV output) to their arguments. The first CSV row gives the column
 names.
 
-accessenum, appcrash, assoc, autoruns, bsod, devices, drivers, du,
-executed, exports, hashfiles, lnkinfo, loadorder, logonsessions,
-monitors, netif, ports, recent, regfind, routes, ru, shares, shellext,
-sigcheck, turnedon, uninstall, usbview, vmmap, wifi.
+accessenum, appcrash, assoc, autoruns, bsod, devices, drivers, drives,
+du, executed, exports, findfiles, folders, fonts, hashfiles, lnkinfo,
+loadorder, logonsessions, monitors, netif, ports, recent, regfind,
+routes, ru, shares, shellext, sigcheck, turnedon, uninstall, usbview,
+vmmap, watchdir, wifi, windows.
 
 The other applets show text.
 
@@ -79,10 +80,10 @@ Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
 accesschk, accessenum, contig, dnsquery, du, efsdump, exec, exports,
-findlinks, hashfiles, hex2dec, junction, kill, lnkinfo, movefile,
+findfiles, findlinks, hashfiles, hex2dec, junction, kill, lnkinfo, movefile,
 netfile, passwd, ping, procdump, regdelnull, regfind, regjump, ru,
 sdelete, shutdown, sigcheck, streams, strings, suspend, sync, vmmap,
-whois.
+watchdir, whois.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

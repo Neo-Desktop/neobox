@@ -155,7 +155,13 @@ the window mode, set `-DNEOBOX_GUI=OFF`.
 
 MFC needs C++ exceptions and RTTI. Thus `src/gui/` compiles with
 `-fexceptions -frtti`. The applets keep `-fno-exceptions -fno-rtti`.
-The window mode adds approximately 1 MB to `neobox.exe`. The
+The window mode adds approximately 1 MB to `neobox.exe`.
+
+clang-retro MFC calls five Unicode functions (`CreateDCW`,
+`LoadStringW`, `wsprintfW`, `lstrcmpiW` and `lstrcpynW`) that Windows
+9x has only as stubs. In the x86 program, `src/gui/nbgui.cpp` replaces
+them with functions that use the ANSI functions. Thus `neobox.exe` does
+not import them, and `check-imports.py` passes. The
 springboards do not get bigger.
 
 For the `mingw` preset, build MFC with

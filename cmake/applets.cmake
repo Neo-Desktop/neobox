@@ -24,6 +24,7 @@ list(SORT NEOBOX_ALL_APPLETS)
 set(NEOBOX_LIBS_ping wsock32)
 set(NEOBOX_LIBS_whois wsock32)
 set(NEOBOX_LIBS_dnsquery wsock32)
+set(NEOBOX_LIBS_fonts gdi32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
 
 # More source files of an applet, in a subdirectory with the applet name.

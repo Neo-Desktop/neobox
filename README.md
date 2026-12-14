@@ -13,8 +13,9 @@ or add `-gui`, the tool shows its output in a window.
 
 neobox has the functions of the PsTools suite, a Windows 11 style task
 manager, and file, disk, registry, driver, memory, network, handle,
-signature, crash, startup and hash tools. It is written in C++ and builds
-with CMake. The tests use GoogleTest. Refer to these documents:
+signature, crash, startup, hash, window, font and file search tools.
+It is written in C++ and builds with CMake. The tests use GoogleTest.
+Refer to these documents:
 
 - [Architecture](docs/architecture.md)
 - [Applets](docs/applets.md)

@@ -57,6 +57,9 @@ NB_APPLET(dnsquery, NB_OS_ALL, "Ask DNS servers for the records of a name")
 #ifdef NB_WITH_drivers
 NB_APPLET(drivers, NB_OS_NT, "Show the loaded device drivers")
 #endif
+#ifdef NB_WITH_drives
+NB_APPLET(drives, NB_OS_ALL, "Show the drives, their size and free space")
+#endif
 #ifdef NB_WITH_du
 NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
@@ -72,8 +75,17 @@ NB_APPLET(executed, NB_OS_ALL, "Show the programs that the user started")
 #ifdef NB_WITH_exports
 NB_APPLET(exports, NB_OS_ALL, "Show the functions that a DLL exports")
 #endif
+#ifdef NB_WITH_findfiles
+NB_APPLET(findfiles, NB_OS_ALL, "Find files by name, size, date and text")
+#endif
 #ifdef NB_WITH_findlinks
 NB_APPLET(findlinks, NB_OS_ALL, "Show the file index and the hard links of a file")
+#endif
+#ifdef NB_WITH_folders
+NB_APPLET(folders, NB_OS_ALL, "Show and open the special folders")
+#endif
+#ifdef NB_WITH_fonts
+NB_APPLET(fonts, NB_OS_ALL, "Show the installed fonts")
 #endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
@@ -219,11 +231,17 @@ NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
 #ifdef NB_WITH_vmmap
 NB_APPLET(vmmap, NB_OS_ALL, "Show the virtual memory map of a process")
 #endif
+#ifdef NB_WITH_watchdir
+NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")
+#endif
 #ifdef NB_WITH_whois
 NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
 #endif
 #ifdef NB_WITH_wifi
 NB_APPLET(wifi, NB_OS_NT, "Show the wireless networks")
+#endif
+#ifdef NB_WITH_windows
+NB_APPLET(windows, NB_OS_ALL, "Show the windows and their processes")
 #endif
 #ifdef NB_WITH_winobj
 NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")

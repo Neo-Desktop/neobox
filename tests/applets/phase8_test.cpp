@@ -10,6 +10,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <string>
 
@@ -184,4 +185,142 @@ TEST(Gui, SpringboardWithPipeUsesConsoleMode)
     NB_EXPECT_NO_CRASH(r);
     EXPECT_EQ(r.code, 0u) << r.output;
     EXPECT_FALSE(r.output.empty());
+}
+
+namespace {
+
+/* Data of the thread that makes a file after a short time. */
+struct DelayedFile {
+    std::string path; // The file to make.
+};
+
+/*
+ * Waits one second, then makes the file. watchdir must see it.
+ */
+DWORD WINAPI MakeFileLater(LPVOID param)
+{
+    const DelayedFile *d = static_cast<const DelayedFile *>(param);
+    Sleep(1000);
+    nbtest::WriteFileBytes(d->path, "x", 1);
+    return 0;
+}
+
+} // namespace
+
+// windows shows the header and a count.
+TEST(Windows, ListsWindows)
+{
+    NB_REQUIRE_APPLET("windows");
+    auto r = RunNeobox("windows -a");
+    NB_EXPECT_NO_CRASH(r);
+    NB_EXPECT_OUTPUT(r, " windows");
+}
+
+// windows writes CSV with all columns.
+TEST(Windows, Csv)
+{
+    NB_REQUIRE_APPLET("windows");
+    auto r = RunNeobox("windows -a -k -c");
+    NB_EXPECT_OUTPUT(r, "\"Handle\",\"Level\",\"Title\",\"Class\",\"PID\"");
+}
+
+// fonts finds at least one font family.
+TEST(Fonts, Families)
+{
+    NB_REQUIRE_APPLET("fonts");
+    auto r = RunNeobox("fonts -c");
+    NB_EXPECT_OUTPUT(r, "\"Family\",\"Full name\"");
+    EXPECT_GT(std::count(r.output.begin(), r.output.end(), '\n'), 1) << r.output;
+}
+
+// fonts -f reads the font files from the registry.
+TEST(Fonts, Files)
+{
+    NB_REQUIRE_APPLET("fonts");
+    auto r = RunNeobox("fonts -f");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_NE(r.output.find("Name"), std::string::npos) << r.output;
+}
+
+// folders shows the Windows folder.
+TEST(Folders, WindowsFolder)
+{
+    NB_REQUIRE_APPLET("folders");
+    auto r = RunNeobox("folders -c windows");
+    NB_EXPECT_OUTPUT(r, "\"Windows\",\"0x0024\"");
+}
+
+// folders -o with an unknown name fails.
+TEST(Folders, UnknownName)
+{
+    NB_REQUIRE_APPLET("folders");
+    auto r = RunNeobox("folders -o nosuchfolder");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 1u) << r.output;
+}
+
+// drives shows the system drive as a fixed drive.
+TEST(Drives, SystemDrive)
+{
+    NB_REQUIRE_APPLET("drives");
+    char dir[MAX_PATH];
+    GetWindowsDirectoryA(dir, sizeof dir);
+    std::string drive(dir, 2);
+    auto r = RunNeobox("drives -c");
+    NB_EXPECT_OUTPUT(r, "\"" + drive + "\",\"Fixed\"");
+}
+
+// findfiles finds files by pattern, size and contents.
+TEST(Findfiles, PatternSizeText)
+{
+    NB_REQUIRE_APPLET("findfiles");
+    std::string dir = nbtest::MakeTempDir();
+    CreateDirectoryA((dir + "sub").c_str(), nullptr);
+    nbtest::WriteFileBytes(dir + "a.txt", "hello world", 11);
+    nbtest::WriteFileBytes(dir + "sub\\b.txt", "nothing here", 12);
+    nbtest::WriteFileBytes(dir + "sub\\c.log", "HELLO again", 11);
+    std::string root = dir.substr(0, dir.size() - 1);
+
+    auto r = RunNeobox("findfiles -c " + Quote(root) + " *.txt");
+    NB_EXPECT_OUTPUT(r, "a.txt");
+    EXPECT_NE(r.output.find("b.txt"), std::string::npos) << r.output;
+    EXPECT_EQ(r.output.find("c.log"), std::string::npos) << r.output;
+
+    r = RunNeobox("findfiles -n " + Quote(root) + " *.txt");
+    NB_EXPECT_OUTPUT(r, "a.txt");
+    EXPECT_EQ(r.output.find("b.txt"), std::string::npos) << r.output;
+
+    r = RunNeobox("findfiles -t hello " + Quote(root));
+    NB_EXPECT_OUTPUT(r, "a.txt");
+    EXPECT_NE(r.output.find("c.log"), std::string::npos) << r.output;
+    EXPECT_EQ(r.output.find("b.txt"), std::string::npos) << r.output;
+
+    r = RunNeobox("findfiles -m 12 " + Quote(root));
+    NB_EXPECT_OUTPUT(r, "b.txt");
+    EXPECT_EQ(r.output.find("a.txt"), std::string::npos) << r.output;
+}
+
+// findfiles returns 1 if it finds nothing.
+TEST(Findfiles, NoMatch)
+{
+    NB_REQUIRE_APPLET("findfiles");
+    std::string dir = nbtest::MakeTempDir();
+    auto r = RunNeobox("findfiles " + Quote(dir.substr(0, dir.size() - 1)) + " *.none");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 1u) << r.output;
+}
+
+// watchdir sees a new file in the folder.
+TEST(Watchdir, SeesNewFile)
+{
+    NB_REQUIRE_APPLET("watchdir");
+    std::string dir = nbtest::MakeTempDir();
+    DelayedFile d{dir + "new.txt"};
+    HANDLE t = CreateThread(nullptr, 0, MakeFileLater, &d, 0, nullptr);
+    ASSERT_NE(t, nullptr);
+    auto r = RunNeobox("watchdir -c -t 5 -n 1 " + Quote(dir.substr(0, dir.size() - 1)), 30000);
+    WaitForSingleObject(t, INFINITE);
+    CloseHandle(t);
+    NB_EXPECT_OUTPUT(r, "\"Time\",\"Action\",\"File\"");
+    EXPECT_NE(r.output.find("new.txt"), std::string::npos) << r.output;
 }

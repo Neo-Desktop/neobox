@@ -186,4 +186,17 @@ BOOL nb_clsid_info(const char *clsid, char *name, size_t nsize, char *path, size
  */
 BOOL nb_command_image(const char *command, char *out, size_t size);
 
+/*
+ * Writes one CSV field to standard output: in double quotes, with each
+ * quote doubled. Then writes a comma, or a line end if last is TRUE.
+ * text can be NULL for an empty field.
+ */
+void nb_csv_field(const char *text, BOOL last);
+
+/*
+ * Returns TRUE if text contains pattern. The comparison ignores the
+ * case of ASCII letters. An empty pattern matches all text.
+ */
+BOOL nb_contains(const char *text, const char *pattern);
+
 #endif /* NEOBOX_NBUTIL_H */

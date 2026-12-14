@@ -605,3 +605,43 @@ BOOL nb_command_image(const char *command, char *out, size_t size)
     }
     return FALSE;
 }
+
+/*
+ * Writes one CSV field to standard output (refer to nbutil.h).
+ */
+void nb_csv_field(const char *text, BOOL last)
+{
+    putchar('"');
+    for (; text != NULL && *text != '\0'; text++) {
+        if (*text == '"')
+            putchar('"');
+        putchar(*text);
+    }
+    putchar('"');
+    putchar(last ? '\n' : ',');
+}
+
+/*
+ * Returns TRUE if text contains pattern, without case (refer to
+ * nbutil.h).
+ */
+BOOL nb_contains(const char *text, const char *pattern)
+{
+    const char *t, *p;
+
+    for (; ; text++) {
+        for (t = text, p = pattern; *p != '\0'; t++, p++) {
+            char a = *t, b = *p;
+            if (a >= 'A' && a <= 'Z')
+                a = (char)(a + 32);
+            if (b >= 'A' && b <= 'Z')
+                b = (char)(b + 32);
+            if (a != b)
+                break;
+        }
+        if (*p == '\0')
+            return TRUE;
+        if (*text == '\0')
+            return FALSE;
+    }
+}
