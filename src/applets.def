@@ -87,6 +87,9 @@ NB_APPLET(folders, NB_OS_ALL, "Show and open the special folders")
 #ifdef NB_WITH_fonts
 NB_APPLET(fonts, NB_OS_ALL, "Show the installed fonts")
 #endif
+#ifdef NB_WITH_gdiview
+NB_APPLET(gdiview, NB_OS_NT, "Show the GDI and USER objects of processes")
+#endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
@@ -95,6 +98,9 @@ NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
 #endif
 #ifdef NB_WITH_hashfiles
 NB_APPLET(hashfiles, NB_OS_ALL, "Show and check the hashes of files")
+#endif
+#ifdef NB_WITH_heaps
+NB_APPLET(heaps, NB_OS_ALL, "Show the heaps of a process")
 #endif
 #ifdef NB_WITH_hex2dec
 NB_APPLET(hex2dec, NB_OS_ALL, "Convert numbers between hexadecimal and decimal")
@@ -174,6 +180,12 @@ NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
 #endif
+#ifdef NB_WITH_regsnap
+NB_APPLET(regsnap, NB_OS_ALL, "Save and compare registry snapshots")
+#endif
+#ifdef NB_WITH_resources
+NB_APPLET(resources, NB_OS_ALL, "Show and save the resources of programs")
+#endif
 #ifdef NB_WITH_routes
 NB_APPLET(routes, NB_OS_ALL, "Show the IPv4 routing table")
 #endif
@@ -197,6 +209,9 @@ NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
 #endif
 #ifdef NB_WITH_sigcheck
 NB_APPLET(sigcheck, NB_OS_ALL, "Show file versions, hashes and signatures")
+#endif
+#ifdef NB_WITH_smart
+NB_APPLET(smart, NB_OS_ALL, "Show the S.M.A.R.T. data of disks")
 #endif
 #ifdef NB_WITH_streams
 NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")

@@ -40,9 +40,11 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
 | `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
 | `fonts` | Shows the installed fonts and font files | All |
+| `gdiview` | Shows the GDI and USER objects of each process | 2000 and later (peaks: 7 and later) |
 | `getsid` | Shows the SID of a computer or an account | NT |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
+| `heaps` | Shows the heaps of a process and their blocks | 95, 98, ME, 2000 and later |
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
@@ -70,6 +72,8 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `regdelnull` | Finds and deletes registry keys with a NUL in the name | NT |
 | `regfind` | Finds text in the registry | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
+| `regsnap` | Saves a registry snapshot and shows the changes since then | All |
+| `resources` | Shows and saves the resources of programs and DLLs | All |
 | `routes` | Shows the IPv4 routing table | 98, NT 4.0 SP4 and later |
 | `ru` | Shows the space that registry keys use | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
@@ -78,6 +82,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `shellext` | Shows, disables and enables shell extensions | All |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
 | `sigcheck` | Shows file versions, hashes and signatures | All (signatures: 98, NT 4.0 and later) |
+| `smart` | Shows the S.M.A.R.T. data of ATA and SATA disks | All (9x: with SMARTVSD.VXD) |
 | `streams` | Shows and deletes NTFS alternate data streams | NT 4.0 and later |
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
@@ -503,6 +508,21 @@ Without `-f`, the applet shows each font family and each script of the
 family, with the style, the type (TrueType, raster or vector) and the
 pitch.
 
+## gdiview
+
+    gdiview [-a] [-c] [name|pid]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the processes that have no GDI and no USER objects. |
+| `-c` | Writes CSV. |
+
+The applet shows the number of GDI objects and USER objects of each
+process, with the most GDI objects first. On Windows 7 and later, it
+also shows the peak values. A process whose number of objects
+increases all the time has a leak. Windows stops a process at 10,000
+objects of one kind.
+
 ## getsid
 
     getsid [\\computer] [account | SID] ...
@@ -543,6 +563,21 @@ Run the applet as administrator to see the handles of all processes.
 `path` is a file, a folder or a name with `*` and `?`. With `-v`, a
 name that is not a full path is relative to the folder of the list. The
 exit code is 0 only if all files agree.
+
+## heaps
+
+    heaps [-m max] [-c] name|pid
+
+| Option | Function |
+| --- | --- |
+| `-m` | Reads at most this number of blocks of each heap. The default is 200000. |
+| `-c` | Writes CSV. |
+
+For each heap of the process, the applet shows the heap ID, if it is
+the default heap, and the number and the size of the used and the free
+blocks. Reading blocks is slow on the NT family. If `-m` stops the
+count, the applet marks the heap as partial. Windows NT 4.0 does not
+have the Tool Help heap functions.
 
 ## hex2dec
 
@@ -921,6 +956,40 @@ Registry Editor. If Registry Editor is open, the applet closes it
 first, because Registry Editor reads this value only when it starts.
 Registry Editor of Windows 95 and 98 does not use this value.
 
+## regsnap
+
+    regsnap -s file key
+    regsnap [-c] file
+    regsnap [-c] old new
+
+| Option | Function |
+| --- | --- |
+| `-s` | Saves a snapshot of `key` and all its subkeys into `file`. |
+| `-c` | Writes CSV. |
+
+With one file, the applet compares the registry with the snapshot. With
+two files, it compares the two snapshots. It shows each key and value
+that was added or removed, and each value whose type or data changed.
+Use it before and after an installation to find what the installer
+changed. The key can start with `HKLM`, `HKCU`, `HKCR`, `HKU` or `HKCC`,
+or with the long root names. The snapshot is a text file.
+
+## resources
+
+    resources [-t type] [-x folder] [-c] file
+
+| Option | Function |
+| --- | --- |
+| `-t` | Shows only this type: a name (`icon`, `group_icon`, `bitmap`, `dialog`, `string`, `version`, `manifest`, ...) or a number. |
+| `-x` | Saves each resource into this folder. |
+| `-c` | Writes CSV. |
+
+The applet shows the type, the name, the language and the size of each
+resource. With `-x`, icon groups become `.ico` files, cursor groups
+become `.cur` files and bitmaps become `.bmp` files. Manifests and HTML
+keep their format. The other resources become `.bin` files. The applet
+loads the file as data. It does not run code from the file.
+
 ## routes
 
     routes [-c]
@@ -1059,6 +1128,25 @@ not check certificate revocation, so that it needs no network.
 
 The hashes come from neobox's own functions (`src/lib/nbhash.cpp`).
 Thus `-h` operates on all Windows versions, also on Windows 95.
+
+## smart
+
+    smart [-d disk] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-d` | Shows only this disk number. 0 is the first disk. |
+| `-c` | Writes CSV. |
+
+For each ATA or SATA disk, the applet shows the model, the serial
+number and the firmware. Then it shows each S.M.A.R.T. attribute with
+its value, its worst value, its threshold and its raw value. An
+attribute whose value is at or below its threshold shows `FAILING`.
+
+On the NT family, the applet needs an administrator. On Windows 9x, it
+needs the `SMARTVSD.VXD` driver. NVMe disks and disks behind most USB
+adapters do not give their data in this way. The exit code is 1 if no
+disk gave data.
 
 ## streams
 

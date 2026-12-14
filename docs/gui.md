@@ -69,10 +69,11 @@ These applets show a list. The window adds the option `-c`
 names.
 
 accessenum, appcrash, assoc, autoruns, bsod, devices, drivers, drives,
-du, executed, exports, findfiles, folders, fonts, hashfiles, lnkinfo,
-loadorder, logonsessions, monitors, netif, ports, recent, regfind,
-routes, ru, shares, shellext, sigcheck, turnedon, uninstall, usbview,
-vmmap, watchdir, wifi, windows.
+du, executed, exports, findfiles, folders, fonts, gdiview, hashfiles,
+heaps, lnkinfo, loadorder, logonsessions, monitors, netif, ports,
+recent, regfind, regsnap, resources, routes, ru, shares, shellext,
+sigcheck, smart, turnedon, uninstall, usbview, vmmap, watchdir, wifi,
+windows.
 
 The other applets show text.
 
@@ -80,10 +81,10 @@ Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
 accesschk, accessenum, contig, dnsquery, du, efsdump, exec, exports,
-findfiles, findlinks, hashfiles, hex2dec, junction, kill, lnkinfo, movefile,
-netfile, passwd, ping, procdump, regdelnull, regfind, regjump, ru,
-sdelete, shutdown, sigcheck, streams, strings, suspend, sync, vmmap,
-watchdir, whois.
+findfiles, findlinks, hashfiles, heaps, hex2dec, junction, kill,
+lnkinfo, movefile, netfile, passwd, ping, procdump, regdelnull, regfind,
+regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck, streams,
+strings, suspend, sync, vmmap, watchdir, whois.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 
