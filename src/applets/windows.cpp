@@ -175,7 +175,9 @@ int nb_applet_windows(int argc, char **argv)
     if (go.index < argc)
         st.text = argv[go.index];
 
-    nb_proc_snapshot(&st.pl, FALSE);
+    /* Without a snapshot, the process names show as "?". */
+    if (nb_proc_snapshot(&st.pl, FALSE) != 0)
+        memset(&st.pl, 0, sizeof st.pl);
     if (st.csv)
         printf("\"Handle\",\"Level\",\"Title\",\"Class\",\"PID\",\"Process\",\"State\","
                "\"Position\",\"Size\"\n");

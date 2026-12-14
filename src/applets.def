@@ -33,6 +33,9 @@ NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
 #ifdef NB_WITH_cacheset
 NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
 #endif
+#ifdef NB_WITH_clipboard
+NB_APPLET(clipboard, NB_OS_ALL, "Show or set the clipboard")
+#endif
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
 #endif
@@ -44,6 +47,9 @@ NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and cach
 #endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
+#endif
+#ifdef NB_WITH_desktops
+NB_APPLET(desktops, NB_OS_NT, "Show, make or switch desktops")
 #endif
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
@@ -87,6 +93,9 @@ NB_APPLET(folders, NB_OS_ALL, "Show and open the special folders")
 #ifdef NB_WITH_fonts
 NB_APPLET(fonts, NB_OS_ALL, "Show the installed fonts")
 #endif
+#ifdef NB_WITH_gdiview
+NB_APPLET(gdiview, NB_OS_NT, "Show the GDI and USER objects of processes")
+#endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
@@ -95,6 +104,9 @@ NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
 #endif
 #ifdef NB_WITH_hashfiles
 NB_APPLET(hashfiles, NB_OS_ALL, "Show and check the hashes of files")
+#endif
+#ifdef NB_WITH_heaps
+NB_APPLET(heaps, NB_OS_ALL, "Show the heaps of a process")
 #endif
 #ifdef NB_WITH_hex2dec
 NB_APPLET(hex2dec, NB_OS_ALL, "Convert numbers between hexadecimal and decimal")
@@ -174,6 +186,12 @@ NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
 #endif
+#ifdef NB_WITH_regsnap
+NB_APPLET(regsnap, NB_OS_ALL, "Save and compare registry snapshots")
+#endif
+#ifdef NB_WITH_resources
+NB_APPLET(resources, NB_OS_ALL, "Show and save the resources of programs")
+#endif
 #ifdef NB_WITH_routes
 NB_APPLET(routes, NB_OS_ALL, "Show the IPv4 routing table")
 #endif
@@ -197,6 +215,12 @@ NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
 #endif
 #ifdef NB_WITH_sigcheck
 NB_APPLET(sigcheck, NB_OS_ALL, "Show file versions, hashes and signatures")
+#endif
+#ifdef NB_WITH_smart
+NB_APPLET(smart, NB_OS_ALL, "Show the S.M.A.R.T. data of disks")
+#endif
+#ifdef NB_WITH_sound
+NB_APPLET(sound, NB_OS_ALL, "Show or set the mixer volume")
 #endif
 #ifdef NB_WITH_streams
 NB_APPLET(streams, NB_OS_NT, "Show and delete NTFS alternate streams")
@@ -230,6 +254,12 @@ NB_APPLET(ver, NB_OS_ALL, "Show the Windows version")
 #endif
 #ifdef NB_WITH_vmmap
 NB_APPLET(vmmap, NB_OS_ALL, "Show the virtual memory map of a process")
+#endif
+#ifdef NB_WITH_volumeid
+NB_APPLET(volumeid, NB_OS_ALL, "Show or change volume serial numbers")
+#endif
+#ifdef NB_WITH_wakeonlan
+NB_APPLET(wakeonlan, NB_OS_ALL, "Send a Wake-on-LAN packet")
 #endif
 #ifdef NB_WITH_watchdir
 NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")

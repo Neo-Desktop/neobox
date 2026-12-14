@@ -223,7 +223,7 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | `recent` | RecentFilesView | yes | Recent folder and RunMRU |
 | `executed` | ExecutedProgramsList | yes | UserAssist, MuiCache, Prefetch |
 
-### Phase 8: window mode and more applets (in progress)
+### Phase 8: window mode and more applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -238,6 +238,26 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 
 The window mode (`-gui`) gives each applet a window. Refer to
 [Window mode](gui.md).
+
+### Phase 9: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `gdiview` | GDIView | no | `GetGuiResources`; counts only, not the objects |
+| `heaps` | HeapMemView | yes | Tool Help heap functions; PEB heap list on NT 4.0 |
+| `smart` | DiskSmartView | with SMARTVSD.VXD | `SMART_RCV_DRIVE_DATA`; ATA and SATA only |
+| `regsnap` | RegistryChangesView | yes | Own text snapshot format |
+| `resources` | ResourcesExtract, IconsExtract | yes | Saves `.ico`, `.cur` and `.bmp` files |
+
+### Phase 10: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `wakeonlan` | WakeMeOnLan | yes | Command line part only; no network scan |
+| `clipboard` | InsideClipboard | yes | Format list, and the text as CF_TEXT |
+| `volumeid` | VolumeID | list only | Changes FAT and NTFS boot sectors |
+| `sound` | SoundVolumeView | yes | `winmm` mixer lines; no per-program volume |
+| `desktops` | Desktops | no | No hot keys and no tray icon |
 
 ### Not included
 
