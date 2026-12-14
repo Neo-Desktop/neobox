@@ -105,11 +105,12 @@ TEST(Wmi, OperatingSystem)
     EXPECT_NE(r.output.find("Windows"), std::string::npos) << r.output;
 }
 
-// wmi gives an error for a class that does not exist.
-TEST(Wmi, BadClass)
+// wmi gives an error for a query that is not WQL. (An unknown class is
+// not a good test: Windows gives an error, but Wine gives no objects.)
+TEST(Wmi, BadQuery)
 {
     NB_REQUIRE_APPLET("wmi");
-    auto r = RunNeobox("wmi \"SELECT * FROM No_Such_Class_Xyz\"");
+    auto r = RunNeobox("wmi \"SELEKT * FROM Win32_OperatingSystem\"");
     NB_EXPECT_NO_CRASH(r);
     EXPECT_EQ(r.code, 1u) << r.output;
 }
