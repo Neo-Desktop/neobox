@@ -40,82 +40,13 @@ unsigned long FileSize(const std::string &path)
 }
 
 /*
- * Appends a 16-bit or 32-bit little-endian value to buf.
- */
-void Add(std::vector<unsigned char> &buf, unsigned long v, int bytes)
-{
-    for (int i = 0; i < bytes; i++)
-        buf.push_back(static_cast<unsigned char>(v >> (8 * i)));
-}
-
-/*
- * Appends a StringData entry in UTF-16 (a 16-bit count, then the
- * characters) to buf. The text must be ASCII.
- */
-void AddString(std::vector<unsigned char> &buf, const char *text)
-{
-    size_t n = std::strlen(text);
-    Add(buf, static_cast<unsigned long>(n), 2);
-    for (size_t i = 0; i < n; i++)
-        Add(buf, static_cast<unsigned char>(text[i]), 2);
-}
-
-/*
- * Makes a shortcut file for the target "C:\nb-test\tool.exe" with a
- * comment, arguments, the hotkey Ctrl+Alt+N and the Minimized run
- * mode.
- */
-std::vector<unsigned char> MakeShortcut()
-{
-    std::vector<unsigned char> b;
-    const unsigned char clsid[16] = {0x01, 0x14, 0x02, 0, 0, 0, 0, 0,
-                                     0xC0, 0,    0,    0, 0, 0, 0, 0x46};
-    Add(b, 0x4C, 4);
-    b.insert(b.end(), clsid, clsid + 16);
-    Add(b, 0x02 | 0x04 | 0x20 | 0x80, 4); // LinkInfo, name, arguments, Unicode.
-    Add(b, 0x20, 4);                      // Target attributes.
-    for (int i = 0; i < 6; i++)
-        Add(b, 0, 4); // Creation, access and write times.
-    Add(b, 12345, 4); // Target size.
-    Add(b, 0, 4);     // Icon index.
-    Add(b, 7, 4);     // Minimized.
-    Add(b, 0x064E, 2); // Ctrl+Alt+N.
-    Add(b, 0, 2);
-    Add(b, 0, 4);
-    Add(b, 0, 4);
-    // LinkInfo: header (0x1C bytes), VolumeID (0x11 bytes), base path, suffix.
-    const char base[] = "C:\\nb-test\\tool.exe";
-    unsigned long vol_off = 0x1C, base_off = vol_off + 0x11;
-    unsigned long suffix_off = base_off + sizeof base;
-    unsigned long size = suffix_off + 1;
-    Add(b, size, 4);
-    Add(b, 0x1C, 4);
-    Add(b, 1, 4); // VolumeIDAndLocalBasePath.
-    Add(b, vol_off, 4);
-    Add(b, base_off, 4);
-    Add(b, 0, 4);
-    Add(b, suffix_off, 4);
-    Add(b, 0x11, 4); // VolumeID size.
-    Add(b, 3, 4);    // Fixed drive.
-    Add(b, 0x1234, 4);
-    Add(b, 0x10, 4); // Label offset.
-    Add(b, 0, 1);    // Empty label.
-    b.insert(b.end(), base, base + sizeof base);
-    Add(b, 0, 1); // Empty suffix.
-    AddString(b, "neobox comment");
-    AddString(b, "-x file.txt");
-    Add(b, 0, 4); // Terminal block.
-    return b;
-}
-
-/*
  * Writes text as a UTF-16 file with a byte order mark.
  */
 bool WriteUtf16(const std::string &path, const std::string &text)
 {
     std::vector<unsigned char> b = {0xFF, 0xFE};
     for (char ch : text)
-        Add(b, static_cast<unsigned char>(ch), 2);
+        nbtest::AddLe(b, static_cast<unsigned char>(ch), 2);
     return nbtest::WriteFileBytes(path, b.data(), b.size());
 }
 
@@ -298,7 +229,7 @@ TEST(Lnkinfo, ReadsShortcut)
 {
     NB_REQUIRE_APPLET("lnkinfo");
     std::string dir = nbtest::MakeTempDir();
-    auto lnk = MakeShortcut();
+    auto lnk = nbtest::MakeShortcut();
     ASSERT_TRUE(nbtest::WriteFileBytes(dir + "tool.lnk", lnk.data(), lnk.size()));
     auto r = RunNeobox("lnkinfo " + Quote(dir + "tool.lnk"));
     NB_EXPECT_OUTPUT(r, "C:\\nb-test\\tool.exe");

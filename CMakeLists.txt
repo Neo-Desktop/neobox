@@ -51,7 +51,8 @@ add_library(neobox_core STATIC
     src/lib/nbutil.cpp
     src/lib/nbproc.cpp
     src/lib/nbsec.cpp
-    src/lib/nbhash.cpp)
+    src/lib/nbhash.cpp
+    src/lib/nblnk.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 

@@ -6,7 +6,9 @@
 #include "runner.h"
 
 #include <cstdio>
+#include <cstring>
 #include <set>
+#include <vector>
 
 namespace nbtest {
 
@@ -192,6 +194,75 @@ bool WriteFileBytes(const std::string &path, const void *data, size_t size)
     BOOL ok = WriteFile(h, data, static_cast<DWORD>(size), &done, nullptr);
     CloseHandle(h);
     return ok && done == size;
+}
+
+/*
+ * Appends a 16-bit or 32-bit little-endian value to buf.
+ */
+void AddLe(std::vector<unsigned char> &buf, unsigned long v, int bytes)
+{
+    for (int i = 0; i < bytes; i++)
+        buf.push_back(static_cast<unsigned char>(v >> (8 * i)));
+}
+
+/*
+ * Appends a StringData entry in UTF-16 (a 16-bit count, then the
+ * characters) to buf. The text must be ASCII.
+ */
+void AddString(std::vector<unsigned char> &buf, const char *text)
+{
+    size_t n = std::strlen(text);
+    AddLe(buf, static_cast<unsigned long>(n), 2);
+    for (size_t i = 0; i < n; i++)
+        AddLe(buf, static_cast<unsigned char>(text[i]), 2);
+}
+
+/*
+ * Makes a shortcut file for the target "C:\nb-test\tool.exe" with a
+ * comment, arguments, the hotkey Ctrl+Alt+N and the Minimized run
+ * mode.
+ */
+std::vector<unsigned char> MakeShortcut()
+{
+    std::vector<unsigned char> b;
+    const unsigned char clsid[16] = {0x01, 0x14, 0x02, 0, 0, 0, 0, 0,
+                                     0xC0, 0,    0,    0, 0, 0, 0, 0x46};
+    AddLe(b, 0x4C, 4);
+    b.insert(b.end(), clsid, clsid + 16);
+    AddLe(b, 0x02 | 0x04 | 0x20 | 0x80, 4); // LinkInfo, name, arguments, Unicode.
+    AddLe(b, 0x20, 4);                      // Target attributes.
+    for (int i = 0; i < 6; i++)
+        AddLe(b, 0, 4); // Creation, access and write times.
+    AddLe(b, 12345, 4); // Target size.
+    AddLe(b, 0, 4);     // Icon index.
+    AddLe(b, 7, 4);     // Minimized.
+    AddLe(b, 0x064E, 2); // Ctrl+Alt+N.
+    AddLe(b, 0, 2);
+    AddLe(b, 0, 4);
+    AddLe(b, 0, 4);
+    // LinkInfo: header (0x1C bytes), VolumeID (0x11 bytes), base path, suffix.
+    const char base[] = "C:\\nb-test\\tool.exe";
+    unsigned long vol_off = 0x1C, base_off = vol_off + 0x11;
+    unsigned long suffix_off = base_off + sizeof base;
+    unsigned long size = suffix_off + 1;
+    AddLe(b, size, 4);
+    AddLe(b, 0x1C, 4);
+    AddLe(b, 1, 4); // VolumeIDAndLocalBasePath.
+    AddLe(b, vol_off, 4);
+    AddLe(b, base_off, 4);
+    AddLe(b, 0, 4);
+    AddLe(b, suffix_off, 4);
+    AddLe(b, 0x11, 4); // VolumeID size.
+    AddLe(b, 3, 4);    // Fixed drive.
+    AddLe(b, 0x1234, 4);
+    AddLe(b, 0x10, 4); // Label offset.
+    AddLe(b, 0, 1);    // Empty label.
+    b.insert(b.end(), base, base + sizeof base);
+    AddLe(b, 0, 1); // Empty suffix.
+    AddString(b, "neobox comment");
+    AddString(b, "-x file.txt");
+    AddLe(b, 0, 4); // Terminal block.
+    return b;
 }
 
 } // namespace nbtest

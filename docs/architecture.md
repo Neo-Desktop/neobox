@@ -206,6 +206,21 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | `wifi` | WifiInfoView | no | Native Wi-Fi API |
 | `lnkinfo` | ShortcutsMan | yes | Own Shell Link parser; read only |
 
+### Phase 7: more applets (done)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `hashfiles` | HashMyFiles | yes | Own CRC32; MD5, SHA-1, SHA-256 from `nbhash` |
+| `assoc` | FileTypesMan | yes | Read only |
+| `dnsquery` | DNSDataView | A records only | `DnsQuery_A`, `gethostbyname` |
+| `shares` | NetShareView, ShareEnum | no | `NetShareEnum` on one computer |
+| `routes` | NetRouteView | 98 and later | `GetIpForwardTable`; read only |
+| `battery` | BatteryInfoView | yes | Battery IOCTLs on 2000 and later |
+| `rammap` | RAMMap | yes | Summary and empty commands only |
+| `regdelnull` | RegDelNull | no | Native registry functions |
+| `recent` | RecentFilesView | yes | Recent folder and RunMRU |
+| `executed` | ExecutedProgramsList | yes | UserAssist, MuiCache, Prefetch |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
@@ -227,6 +242,8 @@ antivirus programs could block the full program.
 | `src/lib/nbutil.cpp` | Run-time function loading, options, registry, time and text functions |
 | `src/lib/nbproc.cpp` | Process and thread snapshot for NT and 9x |
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
+| `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
+| `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
 | `src/springboard.cpp` | Springboard program that starts one applet |
 | `tests/unit/` | GoogleTest unit tests of `src/lib/` |
 | `tests/applets/` | GoogleTest tests that run `neobox.exe` and the springboards |
