@@ -16,6 +16,12 @@
 #define NB_OS_ALL (NB_OS_9X | NB_OS_NT)
 
 /*
+ * Flag for an applet that opens its own window, for example taskmgr.
+ * The window mode (-gui) does not apply to such an applet.
+ */
+#define NB_APPLET_WINDOW 0x100
+
+/*
  * Applet entry function. It gets the arguments that follow the applet
  * name. argv[0] is the applet name. It returns the process exit code.
  */
@@ -25,7 +31,7 @@ typedef int (*nb_applet_fn)(int argc, char **argv);
 struct nb_applet {
     const char *name;    /* Name that the user types, in lowercase. */
     nb_applet_fn main;   /* Entry function. */
-    unsigned os;         /* NB_OS_* flags. */
+    unsigned os;         /* NB_OS_* flags, and NB_APPLET_WINDOW. */
     const char *summary; /* One line of help text. */
 };
 

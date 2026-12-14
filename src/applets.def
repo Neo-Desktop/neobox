@@ -12,6 +12,9 @@
 #ifdef NB_WITH_accesschk
 NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
 #endif
+#ifdef NB_WITH_accessenum
+NB_APPLET(accessenum, NB_OS_NT, "Show where permissions differ from the parent")
+#endif
 #ifdef NB_WITH_appcrash
 NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
 #endif
@@ -38,6 +41,9 @@ NB_APPLET(contig, NB_OS_NT, "Show and remove the fragments of files")
 #endif
 #ifdef NB_WITH_coreinfo
 NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and caches")
+#endif
+#ifdef NB_WITH_dbgview
+NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
 #endif
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
@@ -193,7 +199,7 @@ NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
 NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
 #endif
 #ifdef NB_WITH_taskmgr
-NB_APPLET(taskmgr, NB_OS_ALL, "Open the task manager window")
+NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
 #endif
 #ifdef NB_WITH_turnedon
 NB_APPLET(turnedon, NB_OS_NT, "Show when the computer was started and shut down")

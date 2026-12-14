@@ -7,11 +7,15 @@ springboard. Options start with `-` or `/`. The applets ignore
 The "Windows" column tells where the applet operates. "NT" means
 Windows NT 3.1 to Windows 11.
 
+Add `-gui` to show the output of an applet in a window. A double-click
+on a springboard does the same. Refer to [Window mode](gui.md).
+
 ## Summary
 
 | Applet | Function | Windows |
 | --- | --- | --- |
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
+| `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
 | `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
@@ -21,6 +25,7 @@ Windows NT 3.1 to Windows 11.
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
+| `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
@@ -104,6 +109,24 @@ starts with `Deny`.
 
 With an account, the applet shows only the entries of that SID. It does
 not add the access that the account gets from its groups.
+
+## accessenum
+
+    accessenum [-k] [-f] [-c] [-d depth] path
+
+| Option | Function |
+| --- | --- |
+| `-k` | `path` is a registry key, for example `HKLM\Software`. |
+| `-f` | Also examines the files (folders only). |
+| `-c` | Writes CSV. |
+| `-d` | Examines only this number of levels below `path`. The default is no limit. |
+
+For each object, the applet makes three lists from the access control
+list: the accounts with read access, the accounts with write access and
+the accounts with a deny entry. The applet shows the start object. Then
+it shows each object with lists that are not the same as the lists of
+its parent. Thus you can find the folders and keys that have their own
+permissions.
 
 ## appcrash
 
@@ -252,6 +275,24 @@ feature that it does not have. In the core and cache lists, each column
 is one logical processor. A processor without the CPUID instruction
 (a 386 or an early 486) shows only a note. The cores and the caches
 need Windows XP SP3 or later.
+
+## dbgview
+
+    dbgview [-g] [-t seconds] [-n count] [-p pid] [text]
+
+| Option | Function |
+| --- | --- |
+| `-g` | Also gets the output of services and of other sessions (`Global\` objects). This needs an administrator. |
+| `-t` | Stops after this number of seconds. |
+| `-n` | Stops after this number of messages. |
+| `-p` | Shows only the messages of this process ID. |
+| `text` | Shows only the messages that contain this text. |
+
+The applet shows the debug output that programs write with
+`OutputDebugString`. Each line has the time, the process ID and the
+text. The applet uses the DBWIN protocol. Only one program at a time
+can get the output. If another debug viewer runs, the applet stops with
+an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
 
 ## devices
 

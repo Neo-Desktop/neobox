@@ -42,6 +42,8 @@ steps:
    exit code of `neobox.exe`.
 
 Thus the user can type `nbuptime` when the build directory is in `PATH`.
+If the user double-clicks a springboard in Explorer, the springboard
+opens the window mode of its applet (refer to [Window mode](gui.md)).
 `neobox.exe` does not examine its own file name. The build gives the
 applet name to the springboard with `-DNB_APPLET="name"`.
 
@@ -221,6 +223,16 @@ finds the process icons, `apphist.cpp` keeps the App history data and
 | `recent` | RecentFilesView | yes | Recent folder and RunMRU |
 | `executed` | ExecutedProgramsList | yes | UserAssist, MuiCache, Prefetch |
 
+### Phase 8: window mode and more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `dbgview` | DebugView | yes | User-mode capture (DBWIN protocol) only |
+| `accessenum` | AccessEnum | no | `GetNamedSecurityInfo`; folders, files and keys |
+
+The window mode (`-gui`) gives each applet a window. Refer to
+[Window mode](gui.md).
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
@@ -245,6 +257,8 @@ antivirus programs could block the full program.
 | `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
 | `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
 | `src/springboard.cpp` | Springboard program that starts one applet |
+| `src/gui/nbgui.cpp` | The window mode (`-gui`): the MFC window with the list or the text |
+| `cmake/mfc.cmake` | Finds clang-retro MFC for the window mode |
 | `tests/unit/` | GoogleTest unit tests of `src/lib/` |
 | `tests/applets/` | GoogleTest tests that run `neobox.exe` and the springboards |
 | `tests/screenshot.sh` | Screenshots of `taskmgr` in Wine on Xvfb |
