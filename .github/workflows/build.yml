@@ -95,6 +95,8 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
+    # A full run takes about 5 minutes. Stop a run that hangs.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -102,12 +104,14 @@ jobs:
           name: neobox
           path: build
       - name: Install Wine
+        timeout-minutes: 15
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends wine wine64 wine32:i386 xvfb xauth imagemagick
           command -v wine
-          wineboot -i || true
+          # wineboot can wait for ever for a window; stop it after 5 minutes.
+          timeout 300 wineboot -i || true
       - name: Run the x86 tests in Wine
         env:
           NEOBOX_TEST_GUI: "1"

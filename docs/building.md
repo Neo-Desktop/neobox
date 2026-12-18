@@ -33,9 +33,8 @@ The window mode in `src/gui/` is the only exception (refer to
 The test programs use the full C++ standard library and GoogleTest.
 
 Each function must have a documentation comment immediately above it.
-For a header, put the comment above the declaration. Write the comments
-in ASD-STE100 Simplified Technical English. `tools/check-docs.py` finds
-the functions that have no comment:
+For a header, put the comment above the declaration.
+`tools/check-docs.py` finds the functions that have no comment:
 
     python3 tools/check-docs.py
 
