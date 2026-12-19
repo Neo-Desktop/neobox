@@ -21,6 +21,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
 | `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
+| `bginfo` | Shows the data of this computer, or writes it onto the wallpaper | All (JPEG wallpapers: 98, NT 4.0 and later) |
 | `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
@@ -32,6 +33,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `desktops` | Shows the desktops, makes a desktop and switches between desktops | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
+| `diskmap` | Shows the cluster map of a volume and the fragments of a file | NT 4.0 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
 | `drivers` | Shows the loaded device drivers | NT 4.0 and later |
 | `drives` | Shows the drives, their type, label, size and free space | All |
@@ -40,6 +42,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `executed` | Shows the programs that the user started | All |
 | `exports` | Shows the functions that a DLL or a program exports | All |
+| `fetch` | Shows a system summary next to a logo, as neofetch does | All |
 | `findfiles` | Finds files by name, size, date and text | All |
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
 | `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
@@ -68,6 +71,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
+| `pinginfo` | Pings many hosts at the same time and shows a table | All |
 | `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `procdump` | Writes a dump file of a process | NT (with dbghelp.dll 5.1 or later) |
@@ -82,6 +86,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `routes` | Shows the IPv4 routing table | 98, NT 4.0 SP4 and later |
 | `ru` | Shows the space that registry keys use | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
+| `sensors` | Shows the CPU, memory and disk load, and the temperatures | All (details: XP and later) |
 | `service` | Shows and controls services | NT |
 | `shares` | Shows the network shares | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
@@ -93,6 +98,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
+| `systray` | Shows the icons of the notification area | XP and later |
 | `taskmgr` | Opens the task manager window | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
 | `uninstall` | Shows the installed programs | All |
@@ -109,6 +115,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
 | `wmi` | Runs a WMI query and shows the objects | 2000 and later (98, NT 4.0 with the WMI core) |
+| `zoomit` | Zooms the screen, draws on it, and shows a break timer | All |
 
 ## accesschk
 
@@ -238,6 +245,27 @@ Shows the power source, the charge and the remaining time. On Windows
 manufacturer, the serial number, the chemistry, the designed and full
 capacities, the wear level, the charge cycles, the voltage and the
 charge rate.
+
+## bginfo
+
+    bginfo [-c]
+    bginfo -w [-o file] [-p corner] [-n]
+    bginfo -r
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the host name, the user, the version of Windows, the boot time, the IP addresses, the processor, the memory and the free space of each fixed drive. |
+| `-c` | Writes CSV. |
+| `-w` | Writes the data onto the current wallpaper and sets the result as the wallpaper. |
+| `-o` | Saves the wallpaper to this `.bmp` file. The default is `neobox-bginfo.bmp` in the user profile, or in the Windows folder on Windows 9x. |
+| `-p` | The corner for the text: `tl`, `tr` (the default), `bl` or `br`. |
+| `-n` | Saves the file, but does not set it as the wallpaper. |
+| `-r` | Sets the wallpaper that was there before the first `-w`. |
+
+The applet keeps the name of the old wallpaper in
+`HKCU\Software\neobox\bginfo`. Run `bginfo -w` again after a change,
+for example from a logon script. The applet stretches the old wallpaper
+to the primary screen.
 
 ## bluetooth
 
@@ -408,6 +436,24 @@ bytes) that the volume uses. A spanned or striped volume has more than
 one area. Without a drive, the applet shows all fixed and removable
 drives.
 
+## diskmap
+
+    diskmap [-w width] [-h height] [-c] drive:
+    diskmap [-w width] [-h height] [-c] -f file
+
+| Option | Function |
+| --- | --- |
+| `drive:` | Shows the map of this volume. |
+| `-f` | Marks the file on the map of its volume, and lists the fragments of the file. |
+| `-w` | The width of the map in characters, 16 to 200. The default is 64. |
+| `-h` | The height of the map in lines, 4 to 100. The default is 16. |
+| `-c` | Writes CSV: the free areas of the volume, or the fragments of the file. |
+
+The map shows `.` for free space, `:` for less than half used, `+` for
+more than half used, `#` for all used, and `F` for the clusters of the
+file. The volume map needs an administrator. The fragment list does
+not.
+
 ## dnsquery
 
     dnsquery [-t type] [-s server] [-w] name
@@ -530,6 +576,20 @@ function. A name without a directory, for example `kernel32.dll`, is
 searched as Windows searches for DLLs. The applet reads the file and
 does not load it, so it examines 32-bit and 64-bit files on all
 versions of Windows.
+
+## fetch
+
+    fetch [-n] [-l]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Does not use colours. |
+| `-l` | Does not show the logo. |
+
+The applet shows the user and host, the version of Windows, the kernel
+version, the uptime, the shell (the parent process), the screen, the
+processor, the graphics adapter, the memory and the system disk. Then
+it shows two rows of the console colours. The logo is a program window.
 
 ## findfiles
 
@@ -918,6 +978,24 @@ after use.
 Without a port, the applet sends ICMP echo requests. With a port, it
 measures a TCP connect. Only IPv4 is supported.
 
+## pinginfo
+
+    pinginfo [-n count] [-i seconds] [-w ms] [-f file] [-l] [-c] [host ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Sends this number of pings to each host. The default is 4. `0` means until CTRL+C. |
+| `-i` | Waits this number of seconds between the pings. The default is 1. |
+| `-w` | Waits this number of milliseconds for each reply. The default is 2000. |
+| `-f` | Reads more hosts from this file, one host on each line. The applet ignores empty lines and lines that start with `#`. |
+| `-l` | Also writes one line for each ping. |
+| `-c` | Writes the table as CSV. |
+
+Each host has its own thread. The table shows the replies, the
+failures, the last, minimum, maximum and average time, the number of
+failures in sequence, and the state (`up` or `down`). The applet
+accepts 256 hosts. The exit code is 0 if one or more hosts are up.
+
 ## pipelist
 
     pipelist [text]
@@ -1137,6 +1215,33 @@ The applet shows a warning for these files. Use `-c` or `-z` after you
 delete them. On SSDs, the drive controller can also keep old data in
 other cells.
 
+## sensors
+
+    sensors [-i ms] [-n count] [-f] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-i` | Measures the load over this number of milliseconds, 100 to 60000. The default is 1000. |
+| `-n` | Shows the data this number of times. The default is 1. `0` means until CTRL+C. |
+| `-f` | Shows the temperatures in degrees Fahrenheit. |
+| `-c` | Writes CSV: sensor, type, value and unit. |
+
+The applet shows these sensors:
+
+| Sensor | Source |
+| --- | --- |
+| CPU load, total and each core | `NtQuerySystemInformation`; on Windows 9x, the `KERNEL\CPUUsage` counter |
+| CPU clock | `CallNtPowerInformation` (XP and later) |
+| Memory and commit load | `GlobalMemoryStatusEx` |
+| Disk busy time and speed | `IOCTL_DISK_PERFORMANCE` (2000 and later) |
+| Disk temperature | The storage temperature property (Windows 10 and later), else S.M.A.R.T. attribute 194 or 190 (needs an administrator) |
+| Thermal zones | WMI: the thermal zone performance counters (Windows 7 and later), else `MSAcpi_ThermalZoneTemperature` (needs an administrator) |
+
+Windows has no standard function for the temperature of the processor
+cores or for the fan speeds. These need a kernel driver for the sensor
+chip, and neobox has no drivers. Many computers give the processor
+temperature through an ACPI thermal zone.
+
 ## service
 
     service [\\computer] [command] [options]
@@ -1316,6 +1421,21 @@ applet operates only on Windows ME and the NT family.
 Without a drive, the applet flushes all fixed drives. This needs
 administrator rights. Windows 9x writes its disk cache by itself, so
 there the applet writes only a note.
+
+## systray
+
+    systray [-c]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+
+The applet shows the area (`tray` or `overflow`), the state, the
+program, the process ID and the tooltip of each icon. On Windows XP to
+Windows 11 21H2, it reads the icon toolbars in the Explorer process. On
+64-bit Windows, use the 64-bit neobox. Windows 11 22H2 and later have
+no such toolbars. There, the applet shows the icons that Windows keeps
+in `HKCU\Control Panel\NotifyIconSettings`, with the area `settings`.
 
 ## taskmgr
 
@@ -1587,3 +1707,28 @@ For example, type
 `-c`, the applet writes `name = value` for each property and an empty
 line after each object. The applet shows an array as `{a, b, c}`. It
 stops if WMI does not answer in 30 seconds.
+
+## zoomit
+
+    zoomit
+    zoomit -z
+    zoomit -d
+    zoomit -b [minutes]
+    zoomit -t
+
+| Option | Function |
+| --- | --- |
+| (none) | Stays in the notification area. CTRL+1 zooms, CTRL+2 draws and CTRL+3 shows the break timer. The icon menu has the same commands and **Exit**. |
+| `-z` | Zooms now, then stops. |
+| `-d` | Draws now, then stops. |
+| `-b` | Shows the break timer now, then stops. The default is 10 minutes. |
+| `-t` | Makes one zoom picture and one break picture in memory, then stops. The tests use it. |
+
+| Mode | Controls |
+| --- | --- |
+| Zoom | Move the mouse to move the view. The mouse wheel, UP and DOWN change the zoom (1x to 8x). A left click starts to draw. |
+| Draw | Hold the left button to draw. R, G, B, Y, O and P set the colour. W and K make a white or black board. E erases all lines. CTRL+Z undoes the last line. + and - change the pen width. |
+| Break | The time shows in red after the end. |
+
+ESC or the right button stops each mode. The applet uses the primary
+screen only. It has no LiveZoom, typing or recording.

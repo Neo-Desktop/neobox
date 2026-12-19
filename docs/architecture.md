@@ -259,7 +259,7 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `sound` | SoundVolumeView | yes | `winmm` mixer lines; no per-program volume |
 | `desktops` | Desktops | no | No hot keys and no tray icon |
 
-### Phase 11: more applets (in progress)
+### Phase 11: more applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -268,6 +268,18 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `updates` | WinUpdatesList | yes | Registry only; no Windows Update history database |
 | `bluetooth` | BluetoothView | no | Microsoft stack only; no background monitor |
 | `wmi` | SimpleWMIView | with the WMI core | WQL queries; no class browser |
+
+### Phase 12: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `bginfo` | BgInfo | yes | Fixed layout; no configuration file |
+| `diskmap` | DiskView | no | Text map; no graphic view |
+| `pinginfo` | PingInfoView | yes | ICMP only |
+| `systray` | SysTrayView | no | Registry list on Windows 11 22H2 and later |
+| `sensors` | Linux `sensors` and `top` | CPU load only | No driver: no core temperatures or fan speeds |
+| `zoomit` | ZoomIt | yes | Zoom, draw and break; primary screen only |
+| `fetch` | neofetch | yes | Own logo |
 
 ### Not included
 

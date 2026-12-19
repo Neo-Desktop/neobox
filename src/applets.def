@@ -30,6 +30,9 @@ NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
 #ifdef NB_WITH_battery
 NB_APPLET(battery, NB_OS_ALL, "Show the power state and the batteries")
 #endif
+#ifdef NB_WITH_bginfo
+NB_APPLET(bginfo, NB_OS_ALL, "Show computer data or write it on the wallpaper")
+#endif
 #ifdef NB_WITH_bluetooth
 NB_APPLET(bluetooth, NB_OS_ALL, "Show the Bluetooth devices")
 #endif
@@ -63,6 +66,9 @@ NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
 #ifdef NB_WITH_diskext
 NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
 #endif
+#ifdef NB_WITH_diskmap
+NB_APPLET(diskmap, NB_OS_NT, "Show the cluster map of a volume or a file")
+#endif
 #ifdef NB_WITH_dnsquery
 NB_APPLET(dnsquery, NB_OS_ALL, "Ask DNS servers for the records of a name")
 #endif
@@ -86,6 +92,9 @@ NB_APPLET(executed, NB_OS_ALL, "Show the programs that the user started")
 #endif
 #ifdef NB_WITH_exports
 NB_APPLET(exports, NB_OS_ALL, "Show the functions that a DLL exports")
+#endif
+#ifdef NB_WITH_fetch
+NB_APPLET(fetch, NB_OS_ALL, "Show a system summary with a logo")
 #endif
 #ifdef NB_WITH_findfiles
 NB_APPLET(findfiles, NB_OS_ALL, "Find files by name, size, date and text")
@@ -168,6 +177,9 @@ NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
 #endif
+#ifdef NB_WITH_pinginfo
+NB_APPLET(pinginfo, NB_OS_ALL, "Ping many hosts and show a table")
+#endif
 #ifdef NB_WITH_pipelist
 NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
 #endif
@@ -210,6 +222,9 @@ NB_APPLET(ru, NB_OS_ALL, "Show the space that registry keys use")
 #ifdef NB_WITH_sdelete
 NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
 #endif
+#ifdef NB_WITH_sensors
+NB_APPLET(sensors, NB_OS_ALL, "Show CPU, memory and disk load, and temperatures")
+#endif
 #ifdef NB_WITH_service
 NB_APPLET(service, NB_OS_NT, "Show and control services")
 #endif
@@ -242,6 +257,9 @@ NB_APPLET(suspend, NB_OS_ALL, "Suspend or resume processes")
 #endif
 #ifdef NB_WITH_sync
 NB_APPLET(sync, NB_OS_ALL, "Write the cached data of drives to the disk")
+#endif
+#ifdef NB_WITH_systray
+NB_APPLET(systray, NB_OS_NT, "Show the notification area icons")
 #endif
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
@@ -290,4 +308,7 @@ NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
 #endif
 #ifdef NB_WITH_wmi
 NB_APPLET(wmi, NB_OS_ALL, "Run a WMI query")
+#endif
+#ifdef NB_WITH_zoomit
+NB_APPLET(zoomit, NB_OS_ALL | NB_APPLET_WINDOW, "Zoom, draw on the screen, or show a break timer")
 #endif
