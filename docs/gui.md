@@ -71,7 +71,8 @@ names.
 accessenum, activity, adexplorer, appcrash, arp, assoc, autoruns,
 bginfo, bluetooth, bsod, clipboard, desktops, devices, dnscache,
 drivers, drives, du, events, executed, exports, findfiles, folders,
-fonts, gdiview, hashfiles, heaps, lnkinfo, loadorder, logonsessions,
+fonts, gdiview, hashfiles, heaps, kmon, lnkinfo, loadorder,
+logonsessions,
 lsblk, lspci, lsusb, monitors, netif, netlog, netres, opensave,
 pinginfo, ports, recent, regfind, regsnap, resources, routes, ru,
 sensors, shares, shellext, sigcheck, smart, sound, systray, turnedon,
@@ -85,8 +86,8 @@ run these applets when it opens. Type the options, then push **Run**:
 
 accesschk, accessenum, bwtest, cat, contig, cpustres, dd, disk2vhd,
 diskmap, dnsquery, du, efsdump, exec, exports, findfiles, findlinks,
-hashfiles, heaps, hex2dec, junction, kill, lnkinfo, movefile, nc,
-netfile, netlog, passwd, ping, pinginfo, procdump, regdelnull,
+hashfiles, heaps, hex2dec, junction, kill, kmon, lnkinfo, movefile,
+nc, netfile, netlog, notmyfault, passwd, ping, pinginfo, procdump, regdelnull,
 regfind, regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck,
 streams, strings, suspend, sync, testlimit, top, vmmap, wakeonlan,
 watch, watchdir, which, whois, wincmd, wmi.

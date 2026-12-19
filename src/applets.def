@@ -159,8 +159,14 @@ NB_APPLET(info, NB_OS_ALL, "Show system information")
 #ifdef NB_WITH_junction
 NB_APPLET(junction, NB_OS_NT, "Make, show and delete NTFS junctions")
 #endif
+#ifdef NB_WITH_kdriver
+NB_APPLET(kdriver, NB_OS_NT, "Show, load or unload the neobox kernel driver")
+#endif
 #ifdef NB_WITH_kill
 NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
+#endif
+#ifdef NB_WITH_kmon
+NB_APPLET(kmon, NB_OS_NT, "Record process, image and registry events of the whole system")
 #endif
 #ifdef NB_WITH_listdlls
 NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
@@ -209,6 +215,9 @@ NB_APPLET(netlog, NB_OS_ALL, "Log the TCP connections that open and close")
 #endif
 #ifdef NB_WITH_netres
 NB_APPLET(netres, NB_OS_ALL, "Show the network resources")
+#endif
+#ifdef NB_WITH_notmyfault
+NB_APPLET(notmyfault, NB_OS_NT, "Stop or hang the system on purpose, or leak kernel pool")
 #endif
 #ifdef NB_WITH_ntfsinfo
 NB_APPLET(ntfsinfo, NB_OS_NT, "Show the layout data of an NTFS volume")

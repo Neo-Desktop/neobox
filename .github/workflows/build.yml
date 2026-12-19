@@ -8,7 +8,7 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check that each function has a documentation comment
         run: python3 tools/check-docs.py
 
@@ -19,29 +19,54 @@ jobs:
       # The clang-retro MFC commit for the window mode (-gui).
       MFC_COMMIT: c36626e139af8ec8c1e5210066d10b696c726be0
     steps:
-      - uses: actions/checkout@v4
-      - name: Install CMake, Ninja and make
+      - uses: actions/checkout@v7
+      - name: Install CMake, Ninja, make, OpenSSL and osslsigncode
         run: |
           if command -v cmake >/dev/null && command -v ninja >/dev/null &&
-             command -v make >/dev/null; then exit 0; fi
+             command -v make >/dev/null && command -v openssl >/dev/null &&
+             command -v osslsigncode >/dev/null; then exit 0; fi
           if command -v apt-get >/dev/null; then
             apt-get update -q
-            apt-get install -y -q --no-install-recommends cmake ninja-build make
+            apt-get install -y -q --no-install-recommends cmake ninja-build make openssl osslsigncode
           elif command -v apk >/dev/null; then
-            apk add --no-cache cmake ninja make
+            apk add --no-cache cmake ninja make openssl osslsigncode
           else
             python3 -m pip install cmake ninja
           fi
           cmake --version
+      - name: Make the driver signing certificate
+        env:
+          # A repository secret with a base64 .pfx keeps the same test
+          # certificate in each build. Without it, each build has a new one.
+          NEOBOX_SIGN_PFX_BASE64: ${{ secrets.NEOBOX_SIGN_PFX_BASE64 }}
+          NEOBOX_SIGN_PASS: ${{ secrets.NEOBOX_SIGN_PASS }}
+        run: |
+          mkdir -p sign
+          if [ -n "$NEOBOX_SIGN_PFX_BASE64" ]; then
+            echo "$NEOBOX_SIGN_PFX_BASE64" | base64 -d > sign/neobox.pfx
+            openssl pkcs12 -in sign/neobox.pfx -passin env:NEOBOX_SIGN_PASS -nokeys -clcerts \
+              | openssl x509 -outform der -out sign/nbkrnl-test.cer
+            echo "NEOBOX_SIGN_PASS=$NEOBOX_SIGN_PASS" >> "$GITHUB_ENV"
+          else
+            openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
+              -subj "/CN=neobox test driver signing" \
+              -addext "extendedKeyUsage=codeSigning" -addext "keyUsage=digitalSignature" \
+              -keyout sign/key.pem -out sign/cert.pem
+            openssl pkcs12 -export -inkey sign/key.pem -in sign/cert.pem \
+              -out sign/neobox.pfx -passout pass:
+            openssl x509 -in sign/cert.pem -outform der -out sign/nbkrnl-test.cer
+            rm sign/key.pem
+            echo "NEOBOX_SIGN_PASS=" >> "$GITHUB_ENV"
+          fi
       - name: Get clang-retro MFC
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/mfc
           ref: ${{ env.MFC_COMMIT }}
           path: ext/mfc
       - name: Restore the MFC libraries
         id: mfc-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ext/mfc/build/win32-picolibc/libmfc.a
@@ -65,15 +90,31 @@ jobs:
       - name: Build all applets and the tests for x86
         run: |
           export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
-          cmake --preset x86 2>&1 | tee build-x86.log
+          cmake --preset x86 -DNEOBOX_SIGN_PFX="$PWD/sign/neobox.pfx" \
+            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" 2>&1 | tee build-x86.log
           grep -q "window mode: ON" build-x86.log
+          grep -q "neobox kernel driver: ON" build-x86.log
           cmake --build --preset x86
       - name: Build all applets and the tests for x64
         run: |
           export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
-          cmake --preset x64 2>&1 | tee build-x64.log
+          cmake --preset x64 -DNEOBOX_SIGN_PFX="$PWD/sign/neobox.pfx" \
+            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" 2>&1 | tee build-x64.log
           grep -q "window mode: ON" build-x64.log
           cmake --build --preset x64
+      - name: Check the drivers
+        run: |
+          cp sign/nbkrnl-test.cer build/x86/
+          cp sign/nbkrnl-test.cer build/x64/
+          for f in build/x86/nbkrnl.sys build/x86/nbkrnl64.sys build/x64/nbkrnl.sys build/x64/nbkrnl64.sys; do
+            test -s "$f"
+            osslsigncode verify -in "$f" -CAfile sign/cert.pem >/dev/null 2>&1 ||
+              osslsigncode extract-signature -in "$f" -out /dev/null
+          done
+          checker=$(find /opt/clang-retro -name check-imports.py | head -n 1)
+          if [ -n "$checker" ] && command -v python3 >/dev/null; then
+            python3 "$checker" --nt 5.0 build/x86/nbkrnl.sys
+          fi
       - name: Check the x86 imports against Windows 9x
         run: |
           checker=$(find /opt/clang-retro -name check-imports.py | head -n 1)
@@ -85,12 +126,16 @@ jobs:
           # modern Windows). Check only the programs that users get.
           python3 "$checker" $(ls build/x86/*.exe | grep -v '_tests\.exe$')
       - name: Upload the programs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: neobox
           path: |
             build/x86/*.exe
+            build/x86/*.sys
+            build/x86/*.cer
             build/x64/*.exe
+            build/x64/*.sys
+            build/x64/*.cer
 
   test:
     needs: build
@@ -98,8 +143,8 @@ jobs:
     # A full run takes about 5 minutes. Stop a run that hangs.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: neobox
           path: build
@@ -130,7 +175,7 @@ jobs:
           sh tests/screenshot.sh build/x86 screenshots/x86
       - name: Upload the screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: screenshots/

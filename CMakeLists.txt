@@ -44,6 +44,7 @@ option(NEOBOX_GUI "Build the window mode of the applets (needs clang-retro MFC)"
 set(NEOBOX_MFC_ROOT "$ENV{NEOBOX_MFC_ROOT}" CACHE PATH "Directory of clang-retro MFC")
 
 include(cmake/applets.cmake)
+include(cmake/drivers.cmake)
 
 # The window mode is on only if MFC is there.
 set(NEOBOX_GUI_ENABLED OFF)
@@ -76,7 +77,8 @@ add_library(neobox_core STATIC
     src/lib/nbdev.cpp
     src/lib/nbsetup.cpp
     src/lib/nbevt.cpp
-    src/lib/nbnet.cpp)
+    src/lib/nbnet.cpp
+    src/lib/nbkdrv.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 

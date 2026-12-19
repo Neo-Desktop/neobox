@@ -5,8 +5,8 @@
 # documentation comment immediately above it.
 #
 # Usage: tools/check-docs.py [path ...]
-#   path  A source file or a directory. The default is src, tests and
-#         tools.
+#   path  A source file or a directory. The default is src, tests,
+#         tools and drivers.
 #
 # The script finds each function definition (a body after a parameter
 # list, outside of other functions) and each function declaration in a
@@ -195,7 +195,7 @@ def main(argv):
     """Checks the files and directories in argv. Returns 1 if a
     function has no documentation comment, else 0."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    paths = argv or [os.path.join(root, d) for d in ("src", "tests", "tools")]
+    paths = argv or [os.path.join(root, d) for d in ("src", "tests", "tools", "drivers")]
     problems = []
     for p in paths:
         if os.path.isfile(p):

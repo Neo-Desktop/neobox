@@ -6,12 +6,15 @@
  * memory and commit load, the busy time and the speed of each disk,
  * the disk temperatures and the ACPI thermal zones.
  *
- * Usage: sensors [-i ms] [-n count] [-f] [-c]
+ * Usage: sensors [-i ms] [-n count] [-f] [-k] [-c]
  *   -i  Measure the load over this number of milliseconds, 100 to
  *       60000. The default is 1000.
  *   -n  Show the data this number of times. The default is 1. 0 means
  *       until CTRL+C.
  *   -f  Show temperatures in degrees Fahrenheit.
+ *   -k  Also show the temperature of each processor core and of the
+ *       package, from the digital thermal sensor of Intel processors.
+ *       This uses the neobox kernel driver (refer to "kdriver").
  *   -c  Write CSV: Sensor, Type, Value, Unit.
  *
  * The sources:
@@ -29,9 +32,10 @@
  *                   administrator).
  *
  * Windows has no standard function for the temperature of the
- * processor cores or for the fan speeds: these need a kernel driver for
- * the sensor chip. Many computers give the processor temperature
- * through an ACPI thermal zone.
+ * processor cores or for the fan speeds. With -k, the neobox driver
+ * reads the core temperatures of Intel processors. Fan speeds need a
+ * driver for the sensor chip of the main board. Many computers give the
+ * processor temperature through an ACPI thermal zone.
  */
 #include <stdio.h>
 #include <string.h>
@@ -39,6 +43,7 @@
 #include <winioctl.h>
 
 #include "../applet.h"
+#include "../lib/nbkdrv.h"
 #include "../lib/nbutil.h"
 #include "../lib/nbwmi.h"
 
@@ -69,6 +74,8 @@ static struct {
     BOOL disk_ok[SN_MAX_DISKS];
     sn_query_fn query;
     int zones;
+    struct nb_kdrv kdrv; /* The neobox driver for -k, or a closed device. */
+    BOOL kernel;
 } sn;
 
 static volatile LONG sn_stop;
@@ -337,6 +344,59 @@ static void sn_thermal_zones(void)
 }
 
 /*
+ * Reads an MSR on one processor through the neobox driver. Returns
+ * FALSE if the processor or the driver does not give it.
+ */
+static BOOL sn_msr(DWORD msr, DWORD cpu, ULONGLONG *value)
+{
+    struct nbk_msr_in in;
+    struct nbk_msr_out out;
+    DWORD got = 0;
+
+    in.msr = msr;
+    in.cpu = cpu;
+    if (nb_kdrv_ioctl(&sn.kdrv, IOCTL_NBK_READ_MSR, &in, sizeof in, &out, sizeof out, &got) !=
+            NO_ERROR ||
+        got < sizeof out || out.status != 0)
+        return FALSE;
+    *value = ((ULONGLONG)out.hi << 32) | out.lo;
+    return TRUE;
+}
+
+/*
+ * Shows the package temperature and the temperature of each logical
+ * processor, from the digital thermal sensor (IA32_THERM_STATUS and
+ * IA32_PACKAGE_THERM_STATUS). The value is TjMax minus the distance
+ * that the sensor gives.
+ */
+static void sn_core_temps(int ncpu)
+{
+    ULONGLONG v;
+    long tjmax = 100;
+    char label[32];
+    int i, shown = 0;
+
+    if (!sn.csv)
+        printf("Processor temperatures (driver)\n");
+    /* MSR_TEMPERATURE_TARGET bits 16-23; older processors use 100 C. */
+    if (sn_msr(0x1A2, 0, &v) && ((v >> 16) & 0xFF) >= 50)
+        tjmax = (long)((v >> 16) & 0xFF);
+    if (sn_msr(0x1B1, 0, &v) && (v & 0x80000000ULL)) {
+        sn_temp("Package", (tjmax - (long)((v >> 16) & 0x7F)) * 10);
+        shown++;
+    }
+    for (i = 0; i < ncpu && i < 64; i++) {
+        if (!sn_msr(0x19C, (DWORD)i, &v) || !(v & 0x80000000ULL))
+            continue;
+        sprintf(label, "CPU %d", i);
+        sn_temp(label, (tjmax - (long)((v >> 16) & 0x7F)) * 10);
+        shown++;
+    }
+    if (shown == 0 && !sn.csv)
+        printf("  (none: the processor has no digital thermal sensor that the driver reads)\n");
+}
+
+/*
  * Reads the CPU usage counter of Windows 9x over ms milliseconds.
  * Returns the load in percent, or -1.
  */
@@ -539,6 +599,8 @@ static BOOL sn_show(DWORD ms)
     }
 
     sn_thermal_zones();
+    if (sn.kernel)
+        sn_core_temps(n1 > 0 ? n1 : 1);
     return TRUE;
 }
 
@@ -554,27 +616,37 @@ int nb_applet_sensors(int argc, char **argv)
 
     memset(&go, 0, sizeof go);
     memset(&sn, 0, sizeof sn);
-    while ((c = nb_getopt(argc, argv, "i:n:fc", &go)) != -1) {
+    while ((c = nb_getopt(argc, argv, "i:n:fkc", &go)) != -1) {
         if (c == 'i' && nb_parse_ulong(go.arg, &n) && n >= 100 && n <= 60000)
             interval = n;
         else if (c == 'n' && nb_parse_ulong(go.arg, &n))
             count = n;
         else if (c == 'f')
             sn.fahrenheit = TRUE;
+        else if (c == 'k')
+            sn.kernel = TRUE;
         else if (c == 'c')
             sn.csv = TRUE;
         else
             bad = TRUE;
     }
     if (bad || go.index < argc) {
-        fprintf(stderr, "Usage: sensors [-i ms] [-n count] [-f] [-c]\n"
+        fprintf(stderr, "Usage: sensors [-i ms] [-n count] [-f] [-k] [-c]\n"
                         "  -i  Measure over this number of milliseconds (default 1000).\n"
                         "  -n  Show the data this number of times (0 = until CTRL+C).\n"
                         "  -f  Show degrees Fahrenheit.\n"
+                        "  -k  Also show the core temperatures (neobox driver).\n"
                         "  -c  Write CSV.\n");
         return 2;
     }
     sn.query = (sn_query_fn)(void *)nb_proc("ntdll.dll", "NtQuerySystemInformation");
+    if (sn.kernel) {
+        DWORD err = nb_kdrv_open(&sn.kdrv);
+        if (err != NO_ERROR) {
+            nb_kdrv_error("sensors", err);
+            return 1;
+        }
+    }
     sn_stop = 0;
     SetConsoleCtrlHandler(sn_ctrl, TRUE);
     if (sn.csv)
@@ -587,5 +659,7 @@ int nb_applet_sensors(int argc, char **argv)
         fflush(stdout);
     }
     SetConsoleCtrlHandler(sn_ctrl, FALSE);
+    if (sn.kernel)
+        nb_kdrv_close(&sn.kdrv);
     return 0;
 }

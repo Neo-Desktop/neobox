@@ -323,6 +323,16 @@ applet. Both were already in neobox.
 | `disk2vhd` | Disk2vhd | no | VHD only (no VHDX); no own shadow copy |
 | `desktops -h` | Desktops | no | ALT+1 to ALT+4; no tray icon |
 
+### Phase 16: the neobox kernel driver (in progress)
+
+| Item | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `nbkrnl.sys`, `nbkrnl64.sys` | Own driver | no | Test-signed; refer to [The neobox kernel driver](drivers.md) |
+| `kdriver` | Own | no | Status, load, unload and test certificate |
+| `notmyfault` | NotMyFault | no | Bug checks, hang and pool leak |
+| `kmon` | Process Monitor and Sysmon | no | Process, image, thread and registry events; no file events |
+| `sensors -k` | Core Temp | no | Intel processors only |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
@@ -346,6 +356,10 @@ antivirus programs could block the full program.
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
 | `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
 | `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
+| `src/lib/nbkdrv.cpp` | Loads, opens and unloads the neobox kernel driver |
+| `drivers/nbkrnl.c` | The neobox kernel driver |
+| `drivers/nbkioctl.h` | The control codes and structures that the driver and the applets share |
+| `cmake/drivers.cmake` | Builds and signs the driver with clang-retro |
 | `src/springboard.cpp` | Springboard program that starts one applet |
 | `src/gui/nbgui.cpp` | The window mode (`-gui`): the MFC window with the list or the text |
 | `cmake/mfc.cmake` | Finds clang-retro MFC for the window mode |

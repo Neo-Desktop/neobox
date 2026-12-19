@@ -64,7 +64,9 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
+| `kdriver` | Shows, loads and unloads the neobox kernel driver, and trusts its test certificate | 2000 and later |
 | `kill` | Stops processes | All |
+| `kmon` | Shows process, thread, image and registry events from the kernel as they occur | 2000 and later (needs the driver) |
 | `list` | Shows the applets in the program | All |
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `lnkinfo` | Shows the data of shortcut files | All |
@@ -82,6 +84,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
 | `netlog` | Writes a line each time a TCP connection opens or closes | 98, NT 4.0 SP4 and later |
 | `netres` | Shows the domains, computers and shares of the network | All |
+| `notmyfault` | Stops, hangs or leaks memory in the kernel on purpose, to test crash dumps and tools | 2000 and later (needs the driver) |
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
 | `opensave` | Shows the files that the user selected in the Open and Save As boxes | 98 and later |
 | `passwd` | Changes account passwords | NT |
@@ -988,6 +991,21 @@ exist, the applet makes an empty directory first.
 
 Junctions need NTFS 5 and Windows 2000 or later.
 
+## kdriver
+
+    kdriver [-l | -u | -t certificate.cer]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the driver file, the service and, if the driver runs, its version and events. |
+| `-l` | Loads the driver and keeps it loaded. |
+| `-u` | Stops the driver and removes its service. |
+| `-t` | Adds a certificate to the Trusted Root and Trusted Publishers stores of the computer. Use the `nbkrnl-test.cer` file of a test-signed build. |
+
+`-l`, `-u` and `-t` need an administrator. The other applets that use
+the driver load it when they start. Refer to
+[The neobox kernel driver](drivers.md).
+
 ## kill
 
     kill [-t] name | pid ...
@@ -998,6 +1016,23 @@ Junctions need NTFS 5 and Windows 2000 or later.
 
 A name stops all processes with that name. The applet ignores case and
 `.exe`.
+
+## kmon
+
+    kmon [-e pitr] [-d seconds] [-c] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-e` | The events: `p` process start and stop, `i` image loads, `t` thread start and stop, `r` registry changes. The default is `pir`. |
+| `-d` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-c` | Writes CSV: time, event, process ID, process name and detail. |
+| `name`, `pid` | Shows only the events of processes with this name or this process ID. |
+
+The driver keeps up to 2048 events. If the applet does not read them
+in time, a `lost` line gives the number of events that the driver
+discarded. Registry events are key creation, value writes, value
+deletion, key deletion and key renames. The applet does not show file
+events. These need a file system minifilter.
 
 ## listdlls
 
@@ -1251,6 +1286,28 @@ does not show. The process names need Windows XP SP2 or later.
 The list of computers comes from the Computer Browser service. Windows
 10 and later do not start this service by default, so the full list can
 be empty. A computer name still operates.
+
+## notmyfault
+
+    notmyfault -c | -i | -s | -h [-y]
+    notmyfault -l paged|nonpaged MB [-y]
+    notmyfault -f
+
+| Option | Function |
+| --- | --- |
+| `-c` | Calls `KeBugCheckEx` with the code 0xE2 (manually initiated crash). |
+| `-i` | Writes to a bad address at DISPATCH_LEVEL (bug check 0xD1). |
+| `-s` | Fills the kernel stack (bug check 0x7F). |
+| `-h` | Keeps one processor busy at DISPATCH_LEVEL until you restart the computer. |
+| `-l` | Allocates MB megabytes of paged or nonpaged pool and does not release it. |
+| `-f` | Releases all of the pool from `-l`. |
+| `-y` | Does not ask first. |
+
+**Caution:** `-c`, `-i` and `-s` stop Windows at once. You lose all
+data that you did not save. Without `-y`, the applet asks you to type
+`yes`. The driver also refuses a fault request without a special
+value from the applet. The pool from `-l` stays allocated until
+`notmyfault -f` or until the driver unloads.
 
 ## ntfsinfo
 
@@ -1541,13 +1598,14 @@ other cells.
 
 ## sensors
 
-    sensors [-i ms] [-n count] [-f] [-c]
+    sensors [-i ms] [-n count] [-f] [-k] [-c]
 
 | Option | Function |
 | --- | --- |
 | `-i` | Measures the load over this number of milliseconds, 100 to 60000. The default is 1000. |
 | `-n` | Shows the data this number of times. The default is 1. `0` means until CTRL+C. |
 | `-f` | Shows the temperatures in degrees Fahrenheit. |
+| `-k` | Also reads the core and package temperatures of Intel processors through the neobox driver. Needs an administrator. |
 | `-c` | Writes CSV: sensor, type, value and unit. |
 
 The applet shows these sensors:
@@ -1560,11 +1618,14 @@ The applet shows these sensors:
 | Disk busy time and speed | `IOCTL_DISK_PERFORMANCE` (2000 and later) |
 | Disk temperature | The storage temperature property (Windows 10 and later), else S.M.A.R.T. attribute 194 or 190 (needs an administrator) |
 | Thermal zones | WMI: the thermal zone performance counters (Windows 7 and later), else `MSAcpi_ThermalZoneTemperature` (needs an administrator) |
+| Core and package temperatures (`-k`) | The neobox driver reads the Intel thermal registers 0x19C, 0x1B1 and 0x1A2 |
 
 Windows has no standard function for the temperature of the processor
-cores or for the fan speeds. These need a kernel driver for the sensor
-chip, and neobox has no drivers. Many computers give the processor
-temperature through an ACPI thermal zone.
+cores or for the fan speeds. With `-k`, the neobox driver reads the
+core temperatures of Intel processors. The driver reads only these
+thermal registers. It does not read AMD processors or fan chips. Many
+computers also give the processor temperature through an ACPI thermal
+zone.
 
 ## service
 
