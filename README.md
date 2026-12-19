@@ -18,8 +18,11 @@ resource, clipboard, sound, desktop, Wake-on-LAN, ARP, Bluetooth,
 update, WMI, sensor, screen zoom, system summary, activity, event log,
 command line automation, stress test, bandwidth test, Active Directory,
 disk image, kernel crash and kernel event tools. A small kernel driver
-gives the kernel functions. It also has Linux style tools such as cat, dd,
-top, tree, uname, nc, dig, lsblk and lspci.
+gives the kernel functions. neobox also has the PowerToys utilities that
+work on Windows 95: rename, awake, hosts, environment variables, color
+picker, screen ruler, theme switch, image resizer and mouse finder. It
+also has Linux style tools such as cat, dd, top, tree, uname, nc, dig,
+wget, aria2c, lsblk and lspci.
 It is written in C++ and builds with CMake. The tests use GoogleTest.
 Refer to these documents:
 

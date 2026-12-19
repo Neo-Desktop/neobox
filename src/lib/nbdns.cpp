@@ -743,7 +743,7 @@ static DWORD dns_add_key(const char *key, DWORD *addr, DWORD count, DWORD max)
     int i;
 
     for (i = 0; i < 2; i++)
-        if (nb_reg_string(HKEY_LOCAL_MACHINE, key, values[i], text, sizeof text, KEY_READ))
+        if (nb_reg_string(HKEY_LOCAL_MACHINE, key, values[i], text, sizeof text, 0))
             count = dns_add_list(text, addr, count, max);
     return count;
 }

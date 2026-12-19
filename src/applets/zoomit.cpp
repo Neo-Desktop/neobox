@@ -33,6 +33,7 @@
 #include <shellapi.h>
 
 #include "../applet.h"
+#include "../lib/nbscreen.h"
 #include "../lib/nbutil.h"
 
 #define ZI_CLASS "neobox.zoomit"
@@ -57,12 +58,9 @@ static struct {
     enum zi_mode mode;
     BOOL one_shot;     /* Stop after the overlay closes. */
     int w, h;          /* The size of the screen. */
-    HDC cap_dc;        /* The screen picture, with the drawing on it. */
-    HBITMAP cap_bmp, cap_old;
-    HDC orig_dc;       /* The screen picture without the drawing. */
-    HBITMAP orig_bmp, orig_old;
-    HDC undo_dc;       /* The picture before the last line. */
-    HBITMAP undo_bmp, undo_old;
+    struct nb_memdc cap;  /* The screen picture, with the drawing on it. */
+    struct nb_memdc orig; /* The screen picture without the drawing. */
+    struct nb_memdc undo; /* The picture before the last line. */
     double zoom;       /* 1.0 to 8.0. */
     POINT center;      /* The center of the view, in screen pixels. */
     POINT view;        /* The top-left of the view when drawing. */
@@ -75,62 +73,19 @@ static struct {
 } zi;
 
 /*
- * Makes a memory DC with a bitmap of the screen size. Returns FALSE if
- * there is not sufficient memory.
- */
-static BOOL zi_make_dc(HDC *dc, HBITMAP *bmp, HBITMAP *old)
-{
-    HDC screen = GetDC(NULL);
-
-    *dc = CreateCompatibleDC(screen);
-    *bmp = CreateCompatibleBitmap(screen, zi.w, zi.h);
-    ReleaseDC(NULL, screen);
-    if (*dc == NULL || *bmp == NULL) {
-        if (*dc != NULL)
-            DeleteDC(*dc);
-        if (*bmp != NULL)
-            DeleteObject(*bmp);
-        *dc = NULL;
-        *bmp = NULL;
-        return FALSE;
-    }
-    *old = (HBITMAP)SelectObject(*dc, *bmp);
-    return TRUE;
-}
-
-/*
- * Releases a memory DC from zi_make_dc.
- */
-static void zi_free_dc(HDC *dc, HBITMAP *bmp, HBITMAP old)
-{
-    if (*dc != NULL) {
-        SelectObject(*dc, old);
-        DeleteDC(*dc);
-        DeleteObject(*bmp);
-    }
-    *dc = NULL;
-    *bmp = NULL;
-}
-
-/*
  * Copies the screen into the capture pictures. Returns FALSE on
  * failure.
  */
 static BOOL zi_capture(void)
 {
-    HDC screen;
-
-    zi.w = GetSystemMetrics(SM_CXSCREEN);
-    zi.h = GetSystemMetrics(SM_CYSCREEN);
-    if (!zi_make_dc(&zi.cap_dc, &zi.cap_bmp, &zi.cap_old) ||
-        !zi_make_dc(&zi.orig_dc, &zi.orig_bmp, &zi.orig_old) ||
-        !zi_make_dc(&zi.undo_dc, &zi.undo_bmp, &zi.undo_old))
+    if (!nb_memdc_capture(&zi.orig))
         return FALSE;
-    screen = GetDC(NULL);
-    BitBlt(zi.orig_dc, 0, 0, zi.w, zi.h, screen, 0, 0, SRCCOPY);
-    ReleaseDC(NULL, screen);
-    BitBlt(zi.cap_dc, 0, 0, zi.w, zi.h, zi.orig_dc, 0, 0, SRCCOPY);
-    BitBlt(zi.undo_dc, 0, 0, zi.w, zi.h, zi.orig_dc, 0, 0, SRCCOPY);
+    zi.w = zi.orig.w;
+    zi.h = zi.orig.h;
+    if (!nb_memdc_make(&zi.cap, zi.w, zi.h) || !nb_memdc_make(&zi.undo, zi.w, zi.h))
+        return FALSE;
+    BitBlt(zi.cap.dc, 0, 0, zi.w, zi.h, zi.orig.dc, 0, 0, SRCCOPY);
+    BitBlt(zi.undo.dc, 0, 0, zi.w, zi.h, zi.orig.dc, 0, 0, SRCCOPY);
     return TRUE;
 }
 
@@ -139,9 +94,9 @@ static BOOL zi_capture(void)
  */
 static void zi_release(void)
 {
-    zi_free_dc(&zi.cap_dc, &zi.cap_bmp, zi.cap_old);
-    zi_free_dc(&zi.orig_dc, &zi.orig_bmp, zi.orig_old);
-    zi_free_dc(&zi.undo_dc, &zi.undo_bmp, zi.undo_old);
+    nb_memdc_free(&zi.cap);
+    nb_memdc_free(&zi.orig);
+    nb_memdc_free(&zi.undo);
 }
 
 /*
@@ -184,7 +139,7 @@ static void zi_paint_zoom(HDC dc)
     int vw = (int)(zi.w / zi.zoom), vh = (int)(zi.h / zi.zoom);
 
     SetStretchBltMode(dc, COLORONCOLOR);
-    StretchBlt(dc, 0, 0, zi.w, zi.h, zi.cap_dc, zi.view.x, zi.view.y, vw, vh, SRCCOPY);
+    StretchBlt(dc, 0, 0, zi.w, zi.h, zi.cap.dc, zi.view.x, zi.view.y, vw, vh, SRCCOPY);
 }
 
 /*
@@ -242,11 +197,11 @@ static void zi_paint(HWND wnd)
 static void zi_line_to(POINT p)
 {
     HPEN pen = CreatePen(PS_SOLID, zi.pen, zi.color);
-    HPEN old = (HPEN)SelectObject(zi.cap_dc, pen);
+    HPEN old = (HPEN)SelectObject(zi.cap.dc, pen);
 
-    MoveToEx(zi.cap_dc, zi.last.x, zi.last.y, NULL);
-    LineTo(zi.cap_dc, p.x, p.y);
-    SelectObject(zi.cap_dc, old);
+    MoveToEx(zi.cap.dc, zi.last.x, zi.last.y, NULL);
+    LineTo(zi.cap.dc, p.x, p.y);
+    SelectObject(zi.cap.dc, old);
     DeleteObject(pen);
     zi.last = p;
 }
@@ -259,9 +214,9 @@ static void zi_board(COLORREF c)
     RECT rc;
     HBRUSH b = CreateSolidBrush(c);
 
-    BitBlt(zi.undo_dc, 0, 0, zi.w, zi.h, zi.cap_dc, 0, 0, SRCCOPY);
+    BitBlt(zi.undo.dc, 0, 0, zi.w, zi.h, zi.cap.dc, 0, 0, SRCCOPY);
     SetRect(&rc, 0, 0, zi.w, zi.h);
-    FillRect(zi.cap_dc, &rc, b);
+    FillRect(zi.cap.dc, &rc, b);
     DeleteObject(b);
 }
 
@@ -310,12 +265,12 @@ static void zi_key(HWND wnd, WPARAM key)
         case 'W': zi_board(RGB(255, 255, 255)); break;
         case 'K': zi_board(RGB(0, 0, 0)); break;
         case 'E':
-            BitBlt(zi.undo_dc, 0, 0, zi.w, zi.h, zi.cap_dc, 0, 0, SRCCOPY);
-            BitBlt(zi.cap_dc, 0, 0, zi.w, zi.h, zi.orig_dc, 0, 0, SRCCOPY);
+            BitBlt(zi.undo.dc, 0, 0, zi.w, zi.h, zi.cap.dc, 0, 0, SRCCOPY);
+            BitBlt(zi.cap.dc, 0, 0, zi.w, zi.h, zi.orig.dc, 0, 0, SRCCOPY);
             break;
         case 'Z':
             if (ctrl)
-                BitBlt(zi.cap_dc, 0, 0, zi.w, zi.h, zi.undo_dc, 0, 0, SRCCOPY);
+                BitBlt(zi.cap.dc, 0, 0, zi.w, zi.h, zi.undo.dc, 0, 0, SRCCOPY);
             break;
         case VK_ADD:
         case VK_OEM_PLUS:
@@ -369,7 +324,7 @@ static LRESULT CALLBACK zi_overlay_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp
         if (zi.mode == ZI_ZOOM)
             zi.mode = ZI_DRAW;
         if (zi.mode == ZI_DRAW) {
-            BitBlt(zi.undo_dc, 0, 0, zi.w, zi.h, zi.cap_dc, 0, 0, SRCCOPY);
+            BitBlt(zi.undo.dc, 0, 0, zi.w, zi.h, zi.cap.dc, 0, 0, SRCCOPY);
             zi.drawing = TRUE;
             zi.last = zi_to_picture(x, y);
             SetCapture(wnd);
@@ -420,40 +375,21 @@ static BOOL zi_open(enum zi_mode mode)
     GetCursorPos(&cursor);
     zi.center = cursor;
     zi_update_view();
-    zi.overlay = CreateWindowExA(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, ZI_CLASS, "neobox zoomit",
-                                 WS_POPUP, 0, 0, zi.w, zi.h, NULL, NULL, zi.inst, NULL);
+    zi.overlay = nb_overlay_window(ZI_CLASS, zi_overlay_proc);
     if (zi.overlay == NULL) {
         zi_release();
         zi.mode = ZI_NONE;
         return FALSE;
     }
-    ShowWindow(zi.overlay, SW_SHOW);
-    SetForegroundWindow(zi.overlay);
-    SetFocus(zi.overlay);
     if (mode == ZI_BREAK)
         SetTimer(zi.overlay, ZI_TIMER, 250, NULL);
     return TRUE;
 }
 
-/*
- * Shows the menu of the tray icon at the mouse position.
- */
-static void zi_tray_menu(HWND wnd)
-{
-    HMENU m = CreatePopupMenu();
-    POINT p;
-
-    AppendMenuA(m, MF_STRING, ZI_MENU_ZOOM, "&Zoom\tCtrl+1");
-    AppendMenuA(m, MF_STRING, ZI_MENU_DRAW, "&Draw\tCtrl+2");
-    AppendMenuA(m, MF_STRING, ZI_MENU_BREAK, "&Break timer\tCtrl+3");
-    AppendMenuA(m, MF_SEPARATOR, 0, NULL);
-    AppendMenuA(m, MF_STRING, ZI_MENU_EXIT, "E&xit");
-    GetCursorPos(&p);
-    SetForegroundWindow(wnd);
-    TrackPopupMenu(m, TPM_RIGHTBUTTON, p.x, p.y, 0, wnd, NULL);
-    PostMessageA(wnd, WM_NULL, 0, 0);
-    DestroyMenu(m);
-}
+/* The menu of the tray icon. */
+static const struct nb_menu_item zi_menu[] = {
+    {ZI_MENU_ZOOM, "&Zoom\tCtrl+1"}, {ZI_MENU_DRAW, "&Draw\tCtrl+2"},
+    {ZI_MENU_BREAK, "&Break timer\tCtrl+3"}, {0, NULL}, {ZI_MENU_EXIT, "E&xit"}};
 
 /*
  * Window procedure of the hidden window that owns the tray icon and
@@ -472,7 +408,7 @@ static LRESULT CALLBACK zi_tray_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case ZI_TRAY_MSG:
         if (lp == WM_RBUTTONUP || lp == WM_LBUTTONUP)
-            zi_tray_menu(wnd);
+            nb_tray_menu(wnd, zi_menu, sizeof zi_menu / sizeof zi_menu[0]);
         return 0;
     case WM_COMMAND:
         switch (LOWORD(wp)) {
@@ -538,10 +474,7 @@ static int zi_test(void)
 int nb_applet_zoomit(int argc, char **argv)
 {
     struct nb_getopt go;
-    WNDCLASSA wc;
-    MSG msg;
-    NOTIFYICONDATAA nid;
-    HANDLE mutex;
+    struct nb_tray tray;
     enum zi_mode now = ZI_NONE;
     BOOL test = FALSE, bad = FALSE;
     unsigned long n;
@@ -585,13 +518,6 @@ int nb_applet_zoomit(int argc, char **argv)
         return zi_test();
 
     zi.inst = GetModuleHandleA(NULL);
-    memset(&wc, 0, sizeof wc);
-    wc.lpfnWndProc = zi_overlay_proc;
-    wc.hInstance = zi.inst;
-    wc.hCursor = LoadCursorA(NULL, IDC_CROSS);
-    wc.lpszClassName = ZI_CLASS;
-    RegisterClassA(&wc);
-
     if (now != ZI_NONE) {
         zi.one_shot = TRUE;
         if (!zi_open(now)) {
@@ -599,18 +525,11 @@ int nb_applet_zoomit(int argc, char **argv)
             return 1;
         }
     } else {
-        mutex = CreateMutexA(NULL, FALSE, "neobox.zoomit.instance");
-        if (mutex != NULL && GetLastError() == ERROR_ALREADY_EXISTS) {
+        if (!nb_single_instance("neobox.zoomit.instance")) {
             fprintf(stderr, "zoomit: it is already running\n");
-            CloseHandle(mutex);
             return 1;
         }
-        wc.lpfnWndProc = zi_tray_proc;
-        wc.hCursor = LoadCursorA(NULL, IDC_ARROW);
-        wc.lpszClassName = ZI_CLASS ".tray";
-        RegisterClassA(&wc);
-        zi.tray_wnd = CreateWindowExA(0, ZI_CLASS ".tray", "neobox zoomit", WS_POPUP, 0, 0, 0,
-                                      0, NULL, NULL, zi.inst, NULL);
+        zi.tray_wnd = nb_hidden_window(ZI_CLASS ".tray", zi_tray_proc);
         if (zi.tray_wnd == NULL) {
             fprintf(stderr, "zoomit: cannot open the window\n");
             return 1;
@@ -619,25 +538,14 @@ int nb_applet_zoomit(int argc, char **argv)
             !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_DRAW, MOD_CONTROL, '2') ||
             !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_BREAK, MOD_CONTROL, '3'))
             fprintf(stderr, "zoomit: another program uses a hot key; use the tray menu\n");
-        memset(&nid, 0, sizeof nid);
-        nid.cbSize = NOTIFYICONDATAA_V1_SIZE;
-        nid.hWnd = zi.tray_wnd;
-        nid.uID = 1;
-        nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        nid.uCallbackMessage = ZI_TRAY_MSG;
-        nid.hIcon = LoadIconA(NULL, IDI_APPLICATION);
-        lstrcpynA(nid.szTip, "neobox zoomit (Ctrl+1, Ctrl+2, Ctrl+3)", 64);
-        Shell_NotifyIconA(NIM_ADD, &nid);
+        nb_tray_add(&tray, zi.tray_wnd, ZI_TRAY_MSG, "neobox zoomit (Ctrl+1, Ctrl+2, Ctrl+3)");
     }
 
-    while (GetMessageA(&msg, NULL, 0, 0) > 0) {
-        TranslateMessage(&msg);
-        DispatchMessageA(&msg);
-    }
+    nb_message_loop();
 
     /* The hot keys end with the window; the icon needs a delete. */
     if (!zi.one_shot)
-        Shell_NotifyIconA(NIM_DELETE, &nid);
+        nb_tray_remove(&tray);
     zi_release();
     return 0;
 }

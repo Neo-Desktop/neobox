@@ -169,18 +169,14 @@ static void dd_print_transfer(BOOL progress)
  */
 static BOOL dd_confirm(const char *target, ULONGLONG size)
 {
-    char answer[16];
-
     fprintf(stderr, "dd: this writes to the device %s", target);
     if (size > 0) {
         fprintf(stderr, " (");
         dd_print_bytes(size);
         fprintf(stderr, ")");
     }
-    fprintf(stderr, ".\nThe data on it will be lost. Type yes to continue: ");
-    if (fgets(answer, sizeof answer, stdin) == NULL)
-        return FALSE;
-    return strncmp(answer, "yes", 3) == 0;
+    fprintf(stderr, ".\nThe data on it will be lost.\n");
+    return nb_confirm_yes();
 }
 
 /*

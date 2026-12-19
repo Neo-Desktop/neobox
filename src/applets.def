@@ -24,6 +24,9 @@ NB_APPLET(adexplorer, NB_OS_ALL, "Browse and search Active Directory")
 #ifdef NB_WITH_appcrash
 NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
 #endif
+#ifdef NB_WITH_aria2c
+NB_APPLET(aria2c, NB_OS_ALL, "Get files with several connections and several files at a time, as aria2c does")
+#endif
 #ifdef NB_WITH_arp
 NB_APPLET(arp, NB_OS_ALL, "Show the ARP table or scan a subnet")
 #endif
@@ -32,6 +35,9 @@ NB_APPLET(assoc, NB_OS_ALL, "Show the file types and their programs")
 #endif
 #ifdef NB_WITH_autoruns
 NB_APPLET(autoruns, NB_OS_ALL, "Show programs that start with Windows")
+#endif
+#ifdef NB_WITH_awake
+NB_APPLET(awake, NB_OS_ALL, "Keep the computer awake for a time or until a process stops")
 #endif
 #ifdef NB_WITH_battery
 NB_APPLET(battery, NB_OS_ALL, "Show the power state and the batteries")
@@ -59,6 +65,9 @@ NB_APPLET(clipboard, NB_OS_ALL, "Show, set or record the clipboard")
 #endif
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
+#endif
+#ifdef NB_WITH_colorpick
+NB_APPLET(colorpick, NB_OS_ALL, "Show the color of a screen pixel and copy it")
 #endif
 #ifdef NB_WITH_contig
 NB_APPLET(contig, NB_OS_NT, "Show and remove the fragments of files")
@@ -111,6 +120,9 @@ NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #ifdef NB_WITH_efsdump
 NB_APPLET(efsdump, NB_OS_NT, "Show who can decrypt EFS files")
 #endif
+#ifdef NB_WITH_envvars
+NB_APPLET(envvars, NB_OS_ALL, "Show and change the stored environment variables")
+#endif
 #ifdef NB_WITH_events
 NB_APPLET(events, NB_OS_NT, "Show the records of all event logs together")
 #endif
@@ -131,6 +143,9 @@ NB_APPLET(findfiles, NB_OS_ALL, "Find files by name, size, date and text")
 #endif
 #ifdef NB_WITH_findlinks
 NB_APPLET(findlinks, NB_OS_ALL, "Show the file index and the hard links of a file")
+#endif
+#ifdef NB_WITH_findmouse
+NB_APPLET(findmouse, NB_OS_ALL, "Show where the mouse is: rings, crosshairs or click rings")
 #endif
 #ifdef NB_WITH_folders
 NB_APPLET(folders, NB_OS_ALL, "Show and open the special folders")
@@ -156,6 +171,12 @@ NB_APPLET(heaps, NB_OS_ALL, "Show the heaps of a process")
 #ifdef NB_WITH_hex2dec
 NB_APPLET(hex2dec, NB_OS_ALL, "Convert numbers between hexadecimal and decimal")
 #endif
+#ifdef NB_WITH_hosts
+NB_APPLET(hosts, NB_OS_ALL, "Show and edit the entries of the hosts file")
+#endif
+#ifdef NB_WITH_imgresize
+NB_APPLET(imgresize, NB_OS_ALL, "Resize pictures to a set size")
+#endif
 #ifdef NB_WITH_info
 NB_APPLET(info, NB_OS_ALL, "Show system information")
 #endif
@@ -170,6 +191,9 @@ NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
 #endif
 #ifdef NB_WITH_kmon
 NB_APPLET(kmon, NB_OS_NT, "Record process, image and registry events of the whole system")
+#endif
+#ifdef NB_WITH_lightswitch
+NB_APPLET(lightswitch, NB_OS_ALL, "Change between the dark and the light theme, now or on a schedule")
 #endif
 #ifdef NB_WITH_listdlls
 NB_APPLET(listdlls, NB_OS_ALL, "Show the DLLs that processes loaded")
@@ -267,6 +291,9 @@ NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
 #ifdef NB_WITH_regsnap
 NB_APPLET(regsnap, NB_OS_ALL, "Save and compare registry snapshots")
 #endif
+#ifdef NB_WITH_rename
+NB_APPLET(rename, NB_OS_ALL, "Rename many files and folders with a search text or a regular expression")
+#endif
 #ifdef NB_WITH_resources
 NB_APPLET(resources, NB_OS_ALL, "Show and save the resources of programs")
 #endif
@@ -275,6 +302,9 @@ NB_APPLET(routes, NB_OS_ALL, "Show the IPv4 routing table")
 #endif
 #ifdef NB_WITH_ru
 NB_APPLET(ru, NB_OS_ALL, "Show the space that registry keys use")
+#endif
+#ifdef NB_WITH_ruler
+NB_APPLET(ruler, NB_OS_ALL | NB_APPLET_WINDOW, "Measure distances on the screen in pixels")
 #endif
 #ifdef NB_WITH_sdelete
 NB_APPLET(sdelete, NB_OS_ALL, "Overwrite and delete files, or free space")
@@ -365,6 +395,9 @@ NB_APPLET(watch, NB_OS_ALL, "Run a command again and again and show its output")
 #endif
 #ifdef NB_WITH_watchdir
 NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")
+#endif
+#ifdef NB_WITH_wget
+NB_APPLET(wget, NB_OS_ALL, "Get files over HTTP, HTTPS and FTP, as wget does")
 #endif
 #ifdef NB_WITH_which
 NB_APPLET(which, NB_OS_ALL, "Find the file that a command runs")

@@ -648,3 +648,19 @@ BOOL nb_contains(const char *text, const char *pattern)
             return FALSE;
     }
 }
+
+/*
+ * Writes "Type yes to continue: " to standard error and reads a line.
+ * Returns TRUE if the line is "yes" (any case).
+ */
+BOOL nb_confirm_yes(void)
+{
+    char line[16];
+
+    fprintf(stderr, "Type yes to continue: ");
+    fflush(stderr);
+    if (fgets(line, sizeof line, stdin) == NULL)
+        return FALSE;
+    line[strcspn(line, "\r\n")] = '\0';
+    return lstrcmpiA(line, "yes") == 0;
+}

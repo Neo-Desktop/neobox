@@ -195,6 +195,12 @@ BOOL nb_command_image(const char *command, char *out, size_t size);
 void nb_csv_field(const char *text, BOOL last);
 
 /*
+ * Writes "Type yes to continue: " to standard error and reads a line.
+ * Returns TRUE if the line is "yes" (any case).
+ */
+BOOL nb_confirm_yes(void);
+
+/*
  * Returns TRUE if text contains pattern. The comparison ignores the
  * case of ASCII letters. An empty pattern matches all text.
  */

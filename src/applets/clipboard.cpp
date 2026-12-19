@@ -27,6 +27,7 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbscreen.h"
 #include "../lib/nbutil.h"
 
 /* The names of the standard clipboard formats. */
@@ -113,13 +114,8 @@ static HWND cb_owner(void)
  */
 static BOOL cb_open(void)
 {
-    int i;
-
-    for (i = 0; i < 20; i++) {
-        if (OpenClipboard(cb_owner()))
-            return TRUE;
-        Sleep(50);
-    }
+    if (nb_clip_open(cb_owner()))
+        return TRUE;
     fprintf(stderr, "clipboard: cannot open the clipboard (error %lu)\n", GetLastError());
     return FALSE;
 }
@@ -338,51 +334,20 @@ static int cb_monitor(const char *folder, unsigned long count, unsigned long int
 }
 
 /*
- * Puts text on the clipboard as CF_TEXT. Windows makes the other text
- * formats from it. If text is NULL, the function only empties the
- * clipboard. Returns the exit code.
+ * Puts text on the clipboard as CF_TEXT, or empties the clipboard if
+ * text is NULL. Returns the exit code.
  */
 static int cb_set_text(const char *text)
 {
-    HGLOBAL mem = NULL;
-    int rc = 0;
+    DWORD err = nb_clip_set_text(text);
 
-    if (text != NULL) {
-        size_t len = strlen(text) + 1;
-        char *p;
-
-        mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, len);
-        if (mem == NULL || (p = (char *)GlobalLock(mem)) == NULL) {
-            fprintf(stderr, "clipboard: not sufficient memory\n");
-            if (mem != NULL)
-                GlobalFree(mem);
-            return 1;
-        }
-        memcpy(p, text, len);
-        GlobalUnlock(mem);
-    }
-    if (!cb_open()) {
-        if (mem != NULL)
-            GlobalFree(mem);
+    if (err != NO_ERROR) {
+        nb_win_error("clipboard", text != NULL ? "cannot put the text on the clipboard"
+                                               : "cannot empty the clipboard",
+                     err);
         return 1;
     }
-    if (!EmptyClipboard()) {
-        nb_win_error("clipboard", "cannot empty the clipboard", GetLastError());
-        rc = 1;
-    } else if (mem != NULL) {
-        if (SetClipboardData(CF_TEXT, mem) == NULL) {
-            nb_win_error("clipboard", "cannot put the text on the clipboard", GetLastError());
-            GlobalFree(mem);
-            rc = 1;
-        }
-        mem = NULL; /* The clipboard owns the memory now. */
-    }
-    CloseClipboard();
-    if (mem != NULL)
-        GlobalFree(mem);
-    /* The data stays on the clipboard after the owner window closes. */
-    DestroyWindow(cb_owner());
-    return rc;
+    return 0;
 }
 
 /*

@@ -35,16 +35,8 @@
  */
 static BOOL nf_confirm(const char *what)
 {
-    char line[16];
-
-    fprintf(stderr, "notmyfault: this will %s. Unsaved data in all programs is lost.\n"
-                    "Type yes to continue: ",
-            what);
-    fflush(stderr);
-    if (fgets(line, sizeof line, stdin) == NULL)
-        return FALSE;
-    line[strcspn(line, "\r\n")] = '\0';
-    return lstrcmpiA(line, "yes") == 0;
+    fprintf(stderr, "notmyfault: this will %s. Unsaved data in all programs is lost.\n", what);
+    return nb_confirm_yes();
 }
 
 /*

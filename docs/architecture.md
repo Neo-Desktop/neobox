@@ -334,6 +334,22 @@ applet. Both were already in neobox.
 | `sensors -k` | Core Temp | no | Intel processors only |
 | `dig` | BIND dig | yes | Own DNS messages over UDP and TCP; IPv4 servers only |
 
+### Phase 17: PowerToys utilities and downloaders (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `rename` | PowerRename | yes | Command line; own regular expression engine |
+| `awake` | Awake | yes | No tray icon |
+| `hosts` | Hosts File Editor | yes | Backup before each change |
+| `envvars` | Environment Variables | yes | 9x: `AUTOEXEC.BAT`; no profiles |
+| `colorpick` | Color Picker | yes | Console; no color editor |
+| `ruler` | Screen Ruler | yes | Frozen screen picture |
+| `lightswitch` | Light Switch | yes | High Contrast before Windows 10 |
+| `imgresize` | Image Resizer | yes | No Explorer menu; JPEG and PNG need GDI+ |
+| `findmouse` | Mouse utilities | yes | Find, crosshairs, click rings; no Mouse Jump |
+| `wget` | GNU Wget | yes | WinInet; no recursive mirror |
+| `aria2c` | aria2 | yes | HTTP, HTTPS and FTP only; no BitTorrent or Metalink |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
@@ -357,6 +373,10 @@ antivirus programs could block the full program.
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
 | `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
 | `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
+| `src/lib/nbregex.cpp` | Regular expressions. Refer to [regex.md](regex.md) |
+| `src/lib/nbdl.cpp` | The download engine. Refer to [downloads.md](downloads.md) |
+| `src/lib/nbscreen.cpp` | Screen pictures, the tray icon, the clipboard text and the overlay window |
+| `src/lib/nbtext.cpp` | Text files as lines, with a backup before a save |
 | `src/lib/nbdns.cpp` | Makes and reads DNS messages, and sends them over UDP and TCP |
 | `src/lib/nbkdrv.cpp` | Loads, opens and unloads the neobox kernel driver |
 | `drivers/nbkrnl.c` | The neobox kernel driver |

@@ -19,9 +19,11 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `activity` | Shows what occurred on the computer, from the event logs and other traces, in the order of time | All (event logs: NT) |
 | `adexplorer` | Browses and searches Active Directory or another LDAP directory | 2000 and later (9x and NT 4.0 with the AD client) |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
+| `aria2c` | Gets files through several connections and several files at a time, with the options of aria2c | All (needs WinInet) |
 | `arp` | Shows the ARP table, or scans a subnet for computers that answer | 98, NT 4.0 SP4 and later (scan: 2000 and later) |
 | `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
+| `awake` | Keeps the computer awake for a time, until a clock time, or while a process runs | All (display options: all; sleep block: 98 and 2000 and later) |
 | `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
 | `bginfo` | Shows the data of this computer, or writes it onto the wallpaper | All (JPEG wallpapers: 98, NT 4.0 and later) |
 | `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
@@ -31,6 +33,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
 | `clipboard` | Shows the clipboard formats, reads, sets or empties the clipboard text, or saves each new item | All |
 | `clockres` | Shows the resolution of the system timer | All |
+| `colorpick` | Shows the color of a screen pixel in six formats and copies one of them | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
 | `cpustres` | Puts a load on the processors with busy threads | All |
@@ -48,6 +51,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `drives` | Shows the drives, their type, label, size and free space | All |
 | `du` | Shows the disk usage of a directory | All |
 | `efsdump` | Shows the users who can decrypt EFS files | 2000 and later |
+| `envvars` | Shows and changes the stored environment variables of the user and the system | All (9x: AUTOEXEC.BAT) |
 | `events` | Shows the records of all event logs together, in the order of their time | NT 3.1 and later |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `executed` | Shows the programs that the user started | All |
@@ -55,6 +59,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `fetch` | Shows a system summary next to a logo, as neofetch does | All |
 | `findfiles` | Finds files by name, size, date and text | All |
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
+| `findmouse` | Shows where the mouse pointer is: rings, crosshairs or a ring at each click | All |
 | `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
 | `fonts` | Shows the installed fonts and font files | All |
 | `gdiview` | Shows the GDI and USER objects of each process | 2000 and later (peaks: 7 and later) |
@@ -63,11 +68,14 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
 | `heaps` | Shows the heaps of a process and their blocks | All (NT 4.0: no block counts) |
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
+| `hosts` | Shows the hosts file and adds, removes, turns on and turns off its entries | All |
+| `imgresize` | Resizes pictures to a set size, a custom size or a percentage | All (JPEG, PNG, GIF, TIFF: with GDI+) |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kdriver` | Shows, loads and unloads the neobox kernel driver, and trusts its test certificate | 2000 and later |
 | `kill` | Stops processes | All |
 | `kmon` | Shows process, thread, image and registry events from the kernel as they occur | 2000 and later (needs the driver) |
+| `lightswitch` | Changes between the dark and the light theme, now, at set times, or at sunrise and sunset | All (dark theme: 10 and later; else High Contrast) |
 | `list` | Shows the applets in the program | All |
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `lnkinfo` | Shows the data of shortcut files | All |
@@ -101,9 +109,11 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `regfind` | Finds text in the registry | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
 | `regsnap` | Saves a registry snapshot and shows the changes since then | All |
+| `rename` | Renames many files and folders with a search text or a regular expression | All |
 | `resources` | Shows and saves the resources of programs and DLLs | All |
 | `routes` | Shows the IPv4 routing table | 98, NT 4.0 SP4 and later |
 | `ru` | Shows the space that registry keys use | All |
+| `ruler` | Measures distances on the screen in pixels: spacing to the edges, or a rectangle | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
 | `sensors` | Shows the CPU, memory and disk load, and the temperatures | All (details: XP and later) |
 | `service` | Shows and controls services | NT |
@@ -134,6 +144,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `wakeonlan` | Sends Wake-on-LAN packets to start computers | All |
 | `watch` | Runs a command again and again and shows its output | All |
 | `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
+| `wget` | Gets files over HTTP, HTTPS and FTP, with the options of wget | All (needs WinInet: Internet Explorer 3 or later) |
 | `which` | Shows the file that a command runs | All |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
@@ -242,6 +253,29 @@ the current user. For each report, it shows the event type, the time,
 the application, its version, the fault module, the exception code, the
 exception offset and the application path.
 
+## aria2c
+
+    aria2c [-x N] [-s N] [-j N] [-d dir] [-o name] [-c] [-i file] [-q]
+           [-m tries] [-T seconds] [-U agent] [--header=H]
+           [--checksum=TYPE=DIGEST] [--check-certificate=false] url...
+
+| Option | Function |
+| --- | --- |
+| `-x`, `--max-connection-per-server` | Connections for one file, 1 to 16. The default is 1. |
+| `-s`, `--split` | The same; the smaller of `-x` and `-s` applies. |
+| `-j`, `--max-concurrent-downloads` | Files at the same time, 1 to 16. The default is 5. |
+| `-d`, `--dir` | The output folder. |
+| `-o`, `--out` | The output name (one URL only). |
+| `-m`, `--max-tries` | The number of tries. The default is 5. |
+| `--check-certificate=false` | Accepts certificate errors. |
+
+The other options are the same as those of `wget`. The applet uses the
+`Content-Disposition` name, and writes a result table at the end.
+
+Exit codes of `wget` and `aria2c`: 0 success, 1 checksum or other
+error, 2 incorrect options, 3 file error, 4 network error, 8 error
+answer from the server.
+
 ## arp
 
     arp [-c]
@@ -305,6 +339,22 @@ The applet examines these locations:
 
 For each entry, the applet shows the command, the file description and
 the company. It shows "File not found" if the file does not exist.
+
+## awake
+
+    awake [-d] [-t minutes | -u HH:MM | -p pid]
+
+| Option | Function |
+| --- | --- |
+| `-d` | Also keeps the display on. |
+| `-t` | Stops after this number of minutes. |
+| `-u` | Stops at this local time. |
+| `-p` | Stops when the process with this ID stops. |
+
+Without `-t`, `-u` or `-p`, the applet runs until CTRL+C. On Windows 98,
+2000 and later, it uses `SetThreadExecutionState`. On all versions, it
+refuses the suspend requests of Windows. With `-d`, it turns off the
+screen saver and the monitor power saving until it stops.
 
 ## battery
 
@@ -450,6 +500,20 @@ Use `-t` and `-s` to move text between scripts and other programs.
 Shows the maximum, minimum and current interval of the system timer. On
 Windows 9x, the applet shows the finest and coarsest period of the
 multimedia timer.
+
+## colorpick
+
+    colorpick [-f format] [-n]
+    colorpick -x X -y Y [-f format] [-n]
+    colorpick -r RRGGBB [-f format] [-n]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the color under the mouse. The left button or ENTER picks. ESC stops. |
+| `-x`, `-y` | Reads the pixel at this point. |
+| `-r` | Converts this color. |
+| `-f` | The format to copy: `hex` (the default), `rgb`, `hsl`, `hsv`, `cmyk` or `dec`. |
+| `-n` | Does not copy to the clipboard. |
 
 ## contig
 
@@ -773,6 +837,28 @@ volume. On Windows 9x, the size on disk includes only the cluster size.
 A file name can contain `*` and `?`. For each encrypted file, the
 applet shows the accounts that can decrypt it and the recovery agents.
 
+## envvars
+
+    envvars [-u | -s | -p] [-c]
+    envvars -u|-s set NAME VALUE [-x]
+    envvars -u|-s del NAME
+    envvars -u|-s add NAME ITEM [-f]
+    envvars -u|-s remove NAME ITEM
+
+| Option | Function |
+| --- | --- |
+| `-u` | The variables of the user (`HKCU\Environment`). |
+| `-s` | The variables of the system. On Windows NT, a change needs an administrator. On Windows 9x, these are the `SET` lines of `AUTOEXEC.BAT`. |
+| `-p` | The variables of this process (show only). |
+| `-c` | Writes CSV: scope, name, type and value. |
+| `-x` | Stores the value as `REG_EXPAND_SZ`. A value with `%` gets this type automatically. |
+| `-f` | `add` puts the item at the start of the list. |
+
+`add` and `remove` change one item of a list such as `PATH`. The
+compare ignores case and a final backslash. After a change on Windows
+NT, the applet sends `WM_SETTINGCHANGE`. On Windows 9x, a change starts
+after a restart.
+
 ## events
 
     events [-a | -d days | -h hours] [-n count] [-f types] [-l log,...] [-s source] [-t text] [-c]
@@ -884,6 +970,21 @@ the applet finds no file.
 Shows the file index (the NTFS file ID) and the number of other hard
 links to the file. On Windows Vista and later, the applet also shows
 the path of each link, including the file itself.
+
+## findmouse
+
+    findmouse [-x | -l]
+    findmouse -r [-x] [-l]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows rings that close in on the mouse pointer once. |
+| `-x` | Shows crosshairs until ESC or a click. |
+| `-l` | Shows a ring at each click until ESC. |
+| `-r` | Stays in the notification area. Push the left CTRL key two times to find the mouse. The icon menu turns the crosshairs and the click rings on and off. |
+
+The applet draws with XOR on the screen, thus it operates on Windows 95
+without layered windows.
 
 ## folders
 
@@ -997,6 +1098,51 @@ it in decimal. Other numbers are decimal. The applet shows them in
 hexadecimal. A negative decimal number shows as a 64-bit two's
 complement value, for example `-1 = 0xFFFFFFFFFFFFFFFF`.
 
+## hosts
+
+    hosts [-c] [-f file]
+    hosts [-f file] add address name... [-m comment]
+    hosts [-f file] del|on|off name
+    hosts [-f file] path
+
+| Command | Function |
+| --- | --- |
+| (none) | Shows the entries: state, address, names and comment. |
+| `add` | Adds an entry. `-m` gives a comment. |
+| `del` | Removes a name from all entries. An entry without names goes. |
+| `on`, `off` | Turns the entries with the name on, or off (with `#` before them). |
+| `path` | Shows the path of the hosts file. |
+
+`-c` writes CSV. `-f` uses another file. Before each change, the applet
+copies the file to `hosts.neobox-backup`. After a change, it clears the
+DNS cache (2000 and later). On Windows NT, a change needs an
+administrator.
+
+## imgresize
+
+    imgresize [-s small|medium|large|phone] [-w W] [-h H] [-p percent]
+              [-f fit|fill|stretch] [-k] [-r] [-o folder] [-n pattern]
+              [-t same|jpg|png|bmp|gif|tif] [-q quality] file...
+
+| Option | Function |
+| --- | --- |
+| `-s` | A size: small 854x480, medium 1366x768 (the default), large 1920x1080, phone 320x568. |
+| `-w`, `-h` | A custom size. With one of them, the other follows the aspect ratio. |
+| `-p` | A size in percent of the original. |
+| `-f` | `fit` keeps the aspect ratio inside the size (the default). `fill` fills the size and cuts the edges. `stretch` ignores the aspect ratio. |
+| `-k` | Makes pictures smaller only. |
+| `-r` | Replaces the original files. |
+| `-o` | Writes the new files into this folder. |
+| `-n` | The new name: `%1` original name, `%2` size name, `%3` and `%4` selected width and height, `%5` and `%6` actual width and height. The default is `%1 (%2)`. |
+| `-t` | The file type of the new files. The default is the original type. |
+| `-q` | The JPEG quality, 1 to 100. The default is 90. |
+
+The applet reads and writes BMP on all versions. With GDI+ (XP and
+later, or its redistributable), it also reads and writes JPEG, PNG,
+GIF and TIFF. Without GDI+, it reads JPEG and GIF with
+`OleLoadPicture` and writes BMP. A smaller picture gets an area
+average; a larger picture gets a linear interpolation.
+
 ## info
 
     info [-d] [-s]
@@ -1071,6 +1217,24 @@ in time, a `lost` line gives the number of events that the driver
 discarded. Registry events are key creation, value writes, value
 deletion, key deletion and key renames. The applet does not show file
 events. These need a file system minifilter.
+
+## lightswitch
+
+    lightswitch [status | dark | light | toggle] [-m apps|system|both]
+    lightswitch -s HH:MM -e HH:MM [-m ...]
+    lightswitch -l LAT,LON [-q] [-m ...]
+
+| Option | Function |
+| --- | --- |
+| `-m` | Windows 10 and later: change the apps, Windows (taskbar and Start), or both (the default). |
+| `-s`, `-e` | The light theme starts at `-s`, the dark theme at `-e`. The applet runs until CTRL+C. |
+| `-l` | The light theme is from sunrise to sunset at this latitude and longitude. |
+| `-q` | With `-l`: shows the sunrise and the sunset of today, then stops. |
+
+On Windows 10 and later, the applet sets `AppsUseLightTheme` and
+`SystemUsesLightTheme`. Older versions have no dark theme. There the
+applet turns High Contrast on for `dark` and off for `light`. The sun
+times come from the NOAA approximation and the time zone of Windows.
 
 ## listdlls
 
@@ -1569,6 +1733,32 @@ Use it before and after an installation to find what the installer
 changed. The key can start with `HKLM`, `HKCU`, `HKCR`, `HKU` or `HKCC`,
 or with the long root names. The snapshot is a text file.
 
+## rename
+
+    rename [-r] [-i] [-a] [-p name|ext|all] [-c upper|lower|title]
+           [-t files|dirs|all] [-s] [-n | -y] search replace path...
+
+| Option | Function |
+| --- | --- |
+| `-r` | `search` is a regular expression. In `replace`, `$0` to `$9` give the groups. |
+| `-i` | Ignores the case of letters. |
+| `-a` | Replaces all matches. The default is the first match only. |
+| `-p` | The part of the name to change: `name` (without the extension), `ext`, or `all` (the default). |
+| `-c` | Changes the case of the new part: `upper`, `lower` or `title`. |
+| `-t` | Renames only `files`, only `dirs`, or `all` (the default). |
+| `-s` | With a wildcard path, also looks in the subfolders. |
+| `-n` | Shows the new names only. |
+| `-y` | Does not ask first. |
+
+In `replace`, `${}` gives a counter. `${start=N,increment=N,padding=N}`
+sets its start (default 0), its step (default 1) and its minimum number
+of digits. The applet shows the old and the new names, then asks you to
+type `yes`. A file keeps its name if the new name exists.
+
+The regular expressions have the common syntax: `.` `[]` `[^]` `\d`
+`\w` `\s` `\b` `^` `$` `( )` `(?: )` `|` `*` `+` `?` `{m,n}` and lazy
+quantifiers. Refer to [The regular expression engine](regex.md).
+
 ## resources
 
     resources [-t type] [-x folder] [-c] file
@@ -1608,6 +1798,25 @@ The key starts with a root name, for example `HKLM\Software` or
 size (the total length of the key names, value names and value data),
 the number of subkeys and the number of values. The totals include all
 subkeys.
+
+## ruler
+
+    ruler [-m spacing|horizontal|vertical|bounds] [-e tolerance]
+    ruler -t [-x X -y Y] [-e tolerance]
+
+The applet freezes a picture of the screen and shows it in a window.
+
+| Key | Mode |
+| --- | --- |
+| `1` | Spacing: the distance to the edges around the mouse, in both directions (the default). |
+| `2` | Horizontal spacing. |
+| `3` | Vertical spacing. |
+| `4` | Bounds: drag a rectangle. |
+
+An edge is the first pixel whose color differs from the color at the
+mouse by more than the tolerance (`-e`, default 30) in a channel. A
+click copies the measurement to the clipboard. ESC or the right button
+stops. `-t` measures at one point and writes the result, for tests.
 
 ## sdelete
 
@@ -2148,6 +2357,31 @@ The applet shows each file that is added, removed, changed or renamed
 in the folder, with the time. The default folder is the current folder.
 Push Ctrl+C to stop. Windows 9x does not tell which file changed. There,
 the applet shows only that the folder changed.
+
+## wget
+
+    wget [-O file] [-P dir] [-c] [-i file] [-q] [-t tries] [-T seconds]
+         [-U agent] [--header=H] [--content-disposition]
+         [--checksum=TYPE=DIGEST] [--no-check-certificate] url...
+
+| Option | Function |
+| --- | --- |
+| `-O`, `--output-document` | The output file. |
+| `-P`, `--directory-prefix` | The output folder. |
+| `-c`, `--continue` | Continues a partial file. |
+| `-i`, `--input-file` | Reads the URLs from a file (`-` is standard input). |
+| `-q`, `--quiet` | Shows no progress. |
+| `-t`, `--tries` | The number of tries (0 is 100). The default is 5. |
+| `-T`, `--timeout` | The connect and receive timeout in seconds. |
+| `-U`, `--user-agent` | The User-Agent header. |
+| `--header` | Adds a request header. |
+| `--content-disposition` | Uses the file name that the server gives. |
+| `--checksum` | Checks the file: `md5=`, `sha-1=` or `sha-256=` and the digest. |
+| `--no-check-certificate` | Accepts certificate errors. |
+
+Without `-O`, the name comes from the URL. If the file exists, the
+applet adds `.1`, `.2` and so on. Refer to
+[The download engine](downloads.md).
 
 ## which
 
