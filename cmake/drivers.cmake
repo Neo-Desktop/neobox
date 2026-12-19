@@ -25,8 +25,14 @@ if(NEOBOX_DRIVERS AND CLANG_RETRO_ROOT AND EXISTS ${CLANG_RETRO_ROOT}/bin/clang)
     set(nbk_src ${CMAKE_SOURCE_DIR}/drivers/nbkrnl.c)
     set(nbk_deps ${nbk_src} ${CMAKE_SOURCE_DIR}/drivers/nbkioctl.h)
     set(nbk_outputs)
+    set(nbk_pass)
     if(NEOBOX_SIGN_PFX)
         find_program(OSSLSIGNCODE osslsigncode REQUIRED)
+        # The password goes in a file, so that it is not in the build log.
+        if(NOT NEOBOX_SIGN_PASS STREQUAL "")
+            file(WRITE ${CMAKE_BINARY_DIR}/sign.pass "${NEOBOX_SIGN_PASS}")
+            set(nbk_pass -readpass ${CMAKE_BINARY_DIR}/sign.pass)
+        endif()
     endif()
     foreach(arch x86 x64)
         if(arch STREQUAL "x86")
@@ -40,7 +46,7 @@ if(NEOBOX_DRIVERS AND CLANG_RETRO_ROOT AND EXISTS ${CLANG_RETRO_ROOT}/bin/clang)
             -I${CMAKE_SOURCE_DIR}/drivers ${nbk_src} -o ${out})
         if(NEOBOX_SIGN_PFX)
             list(APPEND cmds
-                COMMAND ${OSSLSIGNCODE} sign -pkcs12 ${NEOBOX_SIGN_PFX} -pass "${NEOBOX_SIGN_PASS}"
+                COMMAND ${OSSLSIGNCODE} sign -pkcs12 ${NEOBOX_SIGN_PFX} ${nbk_pass}
                     -h sha256 -n "neobox kernel driver" -in ${out} -out ${out}.signed
                 COMMAND ${CMAKE_COMMAND} -E rename ${out}.signed ${out})
         endif()
