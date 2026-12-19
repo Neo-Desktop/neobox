@@ -30,8 +30,8 @@ applet runs in the console, as before.
 The option `-gui` (or `/gui`) can be at any position after the applet
 name. neobox removes it before the applet gets its arguments.
 
-The `taskmgr` applet has its own window. The `-gui` option has no effect
-on it.
+The `taskmgr` and `zoomit` applets have their own windows. The `-gui`
+option has no effect on them.
 
 ## 2. The window
 
@@ -68,25 +68,29 @@ These applets show a list. The window adds the option `-c`
 (CSV output) to their arguments. The first CSV row gives the column
 names.
 
-accessenum, appcrash, arp, assoc, autoruns, bluetooth, bsod, clipboard,
-desktops, devices, drivers, drives, du, executed, exports, findfiles,
-folders, fonts, gdiview, hashfiles, heaps, lnkinfo, loadorder,
-logonsessions, monitors, netif, netres, ports, recent, regfind,
-regsnap, resources, routes, ru, shares, shellext, sigcheck, smart,
-sound, turnedon, uninstall, updates, usbview, vmmap, volumeid,
-watchdir, wifi, windows, wmi.
+accessenum, activity, adexplorer, appcrash, arp, assoc, autoruns,
+bginfo, bluetooth, bsod, clipboard, desktops, devices, dnscache,
+drivers, drives, du, envvars, events, executed, exports, findfiles,
+folders, fonts, gdiview, hashfiles, heaps, hosts, kmon, lnkinfo,
+loadorder, logonsessions, lsblk, lspci, lsusb, monitors, netif,
+netlog, netres, opensave, pinginfo, ports, recent, regfind, regsnap,
+resources, routes, ru, sensors, shares, shellext, sigcheck, smart,
+sound, systray, turnedon, uninstall, updates, usbview, vmmap,
+volumeid, watchdir, wifi, windows, wmi.
 
 The other applets show text.
 
 Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
-accesschk, accessenum, contig, dnsquery, du, efsdump, exec, exports,
-findfiles, findlinks, hashfiles, heaps, hex2dec, junction, kill,
-lnkinfo, movefile, netfile, passwd, ping, procdump, regdelnull,
-regfind, regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck,
-streams, strings, suspend, sync, vmmap, wakeonlan, watchdir, whois,
-wmi.
+accesschk, accessenum, aria2c, awake, bwtest, cat, colorpick, contig,
+cpustres, dd, dig, disk2vhd, diskmap, dnsquery, du, efsdump, exec,
+exports, findfiles, findlinks, hashfiles, heaps, hex2dec, imgresize,
+junction, kill, kmon, lnkinfo, movefile, nc, netfile, netlog,
+notmyfault, passwd, ping, pinginfo, procdump, regdelnull, regfind,
+regjump, regsnap, rename, resources, ru, sdelete, shutdown, sigcheck,
+streams, strings, suspend, sync, testlimit, top, vmmap, wakeonlan,
+watch, watchdir, wget, which, whois, wincmd, wmi.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

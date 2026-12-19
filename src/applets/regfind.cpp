@@ -163,21 +163,6 @@ static BOOL rf_data_match(const struct rf_opts *o, DWORD type, const char *text,
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void rf_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes one result. what is "Key", "Name" or "Data". For a key, name,
  * type and data are "".
  */
@@ -185,11 +170,11 @@ static void rf_result(struct rf_opts *o, const char *what, const char *path, con
                       const char *type, const char *data)
 {
     if (o->csv) {
-        rf_csv(what, FALSE);
-        rf_csv(path, FALSE);
-        rf_csv(name, FALSE);
-        rf_csv(type, FALSE);
-        rf_csv(data, TRUE);
+        nb_csv_field(what, FALSE);
+        nb_csv_field(path, FALSE);
+        nb_csv_field(name, FALSE);
+        nb_csv_field(type, FALSE);
+        nb_csv_field(data, TRUE);
     } else if (type[0] == '\0') {
         printf("%s\n", path);
     } else {

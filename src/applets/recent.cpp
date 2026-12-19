@@ -132,21 +132,6 @@ static struct rc_item *rc_read(const char *dir, DWORD *count)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void rc_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the commands of the Run box, in the order of the MRUList value
  * (newest first).
  */
@@ -182,10 +167,10 @@ static void rc_runmru(BOOL csv)
         if (n >= 2 && cmd[n - 2] == '\\' && cmd[n - 1] == '1')
             cmd[n - 2] = '\0';
         if (csv) {
-            rc_csv("", FALSE);
-            rc_csv("Run box", FALSE);
-            rc_csv(cmd, FALSE);
-            rc_csv("", TRUE);
+            nb_csv_field("", FALSE);
+            nb_csv_field("Run box", FALSE);
+            nb_csv_field(cmd, FALSE);
+            nb_csv_field("", TRUE);
         } else {
             printf("    %s\n", cmd);
         }
@@ -251,10 +236,10 @@ int nb_applet_recent(int argc, char **argv)
         ft.dwHighDateTime = (DWORD)(items[i].time >> 32);
         nb_format_filetime(&ft, when);
         if (csv) {
-            rc_csv(when, FALSE);
-            rc_csv("Recent folder", FALSE);
-            rc_csv(items[i].target, FALSE);
-            rc_csv(items[i].link, TRUE);
+            nb_csv_field(when, FALSE);
+            nb_csv_field("Recent folder", FALSE);
+            nb_csv_field(items[i].target, FALSE);
+            nb_csv_field(items[i].link, TRUE);
         } else {
             printf("    %s  %s\n", when, items[i].target);
         }

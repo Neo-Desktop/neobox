@@ -23,9 +23,17 @@ list(SORT NEOBOX_ALL_APPLETS)
 # advapi32. Other DLLs are loaded at run time.
 set(NEOBOX_LIBS_ping wsock32)
 set(NEOBOX_LIBS_whois wsock32)
+set(NEOBOX_LIBS_dig wsock32)
 set(NEOBOX_LIBS_dnsquery wsock32)
 set(NEOBOX_LIBS_wakeonlan wsock32)
 set(NEOBOX_LIBS_arp wsock32)
+set(NEOBOX_LIBS_pinginfo wsock32)
+set(NEOBOX_LIBS_nc wsock32)
+set(NEOBOX_LIBS_bwtest wsock32)
+set(NEOBOX_LIBS_testlimit gdi32)
+set(NEOBOX_LIBS_bginfo wsock32 gdi32)
+set(NEOBOX_LIBS_zoomit gdi32 shell32)
+set(NEOBOX_LIBS_fetch gdi32)
 set(NEOBOX_LIBS_sound winmm)
 set(NEOBOX_LIBS_fonts gdi32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
@@ -38,7 +46,7 @@ set(NEOBOX_SOURCES_taskmgr
     src/applets/taskmgr/procicon.cpp)
 
 # Applets that open a window. Their springboards have no console.
-set(NEOBOX_GUI_APPLETS taskmgr)
+set(NEOBOX_GUI_APPLETS taskmgr zoomit ruler)
 
 # Accept "ps kill" and "ps,kill" as well as the CMake list "ps;kill".
 string(REPLACE "," ";" sel "${NEOBOX_APPLETS}")

@@ -70,21 +70,6 @@ static const char *sh_text(const WCHAR *w, char *buf, int size)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void sh_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Entry function of the "shares" applet.
  */
 int nb_applet_shares(int argc, char **argv)
@@ -154,12 +139,12 @@ int nb_applet_shares(int argc, char **argv)
             sh_type(s->type, type);
         }
         if (csv) {
-            sh_csv(name, FALSE);
-            sh_csv(type, FALSE);
-            sh_csv(path, FALSE);
-            sh_csv(remark, FALSE);
-            sh_csv(uses, FALSE);
-            sh_csv(maxu, TRUE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(type, FALSE);
+            nb_csv_field(path, FALSE);
+            nb_csv_field(remark, FALSE);
+            nb_csv_field(uses, FALSE);
+            nb_csv_field(maxu, TRUE);
         } else {
             printf("%-20s %-22s %-36s %s\n", name, type, path, remark);
         }

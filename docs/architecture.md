@@ -259,7 +259,7 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `sound` | SoundVolumeView | yes | `winmm` mixer lines; no per-program volume |
 | `desktops` | Desktops | no | No hot keys and no tray icon |
 
-### Phase 11: more applets (in progress)
+### Phase 11: more applets (done)
 
 | Applet | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -268,6 +268,87 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `updates` | WinUpdatesList | yes | Registry only; no Windows Update history database |
 | `bluetooth` | BluetoothView | no | Microsoft stack only; no background monitor |
 | `wmi` | SimpleWMIView | with the WMI core | WQL queries; no class browser |
+
+### Phase 12: more applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `bginfo` | BgInfo | yes | Fixed layout; no configuration file |
+| `diskmap` | DiskView | no | Text map; no graphic view |
+| `pinginfo` | PingInfoView | yes | ICMP only |
+| `systray` | SysTrayView | no | Registry list on Windows 11 22H2 and later |
+| `sensors` | Linux `sensors` and `top` | CPU load only | No driver: no core temperatures or fan speeds |
+| `zoomit` | ZoomIt | yes | Zoom, draw and break; primary screen only |
+| `fetch` | neofetch | yes | Own logo |
+
+### Phase 13: Linux style applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `cat` | Linux `cat` | yes | Accepts the Linux device names of `dd` |
+| `dd` | Linux `dd` | yes | Linux and Windows device names; asks before it writes to a disk |
+| `top` | Linux `top` | yes | Text view; no fields menu |
+| `watch` | Linux `watch` | yes | No difference marks |
+| `tree` | Linux `tree` | yes | ASCII lines |
+| `which` | Linux `which` | yes | Uses `PATHEXT` |
+| `uname` | Linux `uname` | yes | |
+| `nc` | netcat | yes | No option that runs a program |
+| `lsblk` | Linux `lsblk` | no | No driver needed |
+| `lsusb` | Linux `lsusb` | 98 | No vendor name list |
+| `lspci` | Linux `lspci` | 98 | No vendor name list |
+
+### Phase 14: NirSoft applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `wincmd` | NirCmd | most commands | 22 commands and scripts; no speech or tray balloons |
+| `clipboard -m` | Clipboardic | yes | Text and pictures; no other formats |
+| `activity` | LastActivityView | Recent folder only | Fewer sources |
+| `events` | FullEventLogView | no | Classic logs only |
+| `dnscache` | DNS cache list | no | No DNS requests |
+| `netlog` | NetworkConnectLog | yes | TCP only; polls the table |
+| `opensave` | OpenSaveFilesView | yes | |
+
+DriverView is the `drivers` applet, and DNSDataView is the `dnsquery`
+applet. Both were already in neobox.
+
+### Phase 15: more Sysinternals applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `cpustres` | CPU Stress | yes | Console only |
+| `testlimit` | Testlimit | yes | No paged and nonpaged pool tests (they need a driver) |
+| `bwtest` | PsPing bandwidth test | yes | Own protocol; both sides run neobox |
+| `adexplorer` | AD Explorer | with AD client | Read only; no snapshots |
+| `disk2vhd` | Disk2vhd | no | VHD only (no VHDX); no own shadow copy |
+| `desktops -h` | Desktops | no | ALT+1 to ALT+4; no tray icon |
+
+### Phase 16: the neobox kernel driver and dig (in progress)
+
+| Item | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `nbkrnl.sys`, `nbkrnl64.sys` | Own driver | no | Test-signed; refer to [The neobox kernel driver](drivers.md) |
+| `kdriver` | Own | no | Status, load, unload and test certificate |
+| `notmyfault` | NotMyFault | no | Bug checks, hang and pool leak |
+| `kmon` | Process Monitor and Sysmon | no | Process, image, thread and registry events; no file events |
+| `sensors -k` | Core Temp | no | Intel processors only |
+| `dig` | BIND dig | yes | Own DNS messages over UDP and TCP; IPv4 servers only |
+
+### Phase 17: PowerToys utilities and downloaders (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `rename` | PowerRename | yes | Command line; own regular expression engine |
+| `awake` | Awake | yes | No tray icon |
+| `hosts` | Hosts File Editor | yes | Backup before each change |
+| `envvars` | Environment Variables | yes | 9x: `AUTOEXEC.BAT`; no profiles |
+| `colorpick` | Color Picker | yes | Console; no color editor |
+| `ruler` | Screen Ruler | yes | Frozen screen picture |
+| `lightswitch` | Light Switch | yes | High Contrast before Windows 10 |
+| `imgresize` | Image Resizer | yes | No Explorer menu; JPEG and PNG need GDI+ |
+| `findmouse` | Mouse utilities | yes | Find, crosshairs, click rings; no Mouse Jump |
+| `wget` | GNU Wget | yes | WinInet; no recursive mirror |
+| `aria2c` | aria2 | yes | HTTP, HTTPS and FTP only; no BitTorrent or Metalink |
 
 ### Not included
 
@@ -292,6 +373,15 @@ antivirus programs could block the full program.
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
 | `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
 | `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
+| `src/lib/nbregex.cpp` | Regular expressions. Refer to [regex.md](regex.md) |
+| `src/lib/nbdl.cpp` | The download engine. Refer to [downloads.md](downloads.md) |
+| `src/lib/nbscreen.cpp` | Screen pictures, the tray icon, the clipboard text and the overlay window |
+| `src/lib/nbtext.cpp` | Text files as lines, with a backup before a save |
+| `src/lib/nbdns.cpp` | Makes and reads DNS messages, and sends them over UDP and TCP |
+| `src/lib/nbkdrv.cpp` | Loads, opens and unloads the neobox kernel driver |
+| `drivers/nbkrnl.c` | The neobox kernel driver |
+| `drivers/nbkioctl.h` | The control codes and structures that the driver and the applets share |
+| `cmake/drivers.cmake` | Builds and signs the driver with clang-retro |
 | `src/springboard.cpp` | Springboard program that starts one applet |
 | `src/gui/nbgui.cpp` | The window mode (`-gui`): the MFC window with the list or the text |
 | `cmake/mfc.cmake` | Finds clang-retro MFC for the window mode |

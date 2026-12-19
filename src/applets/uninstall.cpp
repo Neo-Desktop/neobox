@@ -49,21 +49,6 @@ static BOOL un_has(const char *text, const char *needle)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void un_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Reads a string value of the key hk into buf (size bytes). Sets buf to
  * "" if the value is not present or is not a string.
  */
@@ -142,13 +127,13 @@ static void un_list(struct un_opts *o, HKEY root, REGSAM sam, const char *where)
         if (o->filter != NULL && !un_has(name, o->filter) && !un_has(pub, o->filter))
             continue;
         if (o->csv) {
-            un_csv(name, FALSE);
-            un_csv(ver, FALSE);
-            un_csv(pub, FALSE);
-            un_csv(date, FALSE);
-            un_csv(where, FALSE);
-            un_csv(sub, FALSE);
-            un_csv(cmd, TRUE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(ver, FALSE);
+            nb_csv_field(pub, FALSE);
+            nb_csv_field(date, FALSE);
+            nb_csv_field(where, FALSE);
+            nb_csv_field(sub, FALSE);
+            nb_csv_field(cmd, TRUE);
         } else {
             printf("%s\n", name);
             if (ver[0] != '\0')

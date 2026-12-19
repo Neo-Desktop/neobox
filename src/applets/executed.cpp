@@ -102,21 +102,6 @@ static BOOL ex_has(const char *text, const char *needle)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ex_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes one result. count and when can be "".
  */
 static void ex_show(struct ex_opts *o, const char *path, const char *source, const char *count,
@@ -125,10 +110,10 @@ static void ex_show(struct ex_opts *o, const char *path, const char *source, con
     if (o->filter != NULL && !ex_has(path, o->filter))
         return;
     if (o->csv) {
-        ex_csv(path, FALSE);
-        ex_csv(source, FALSE);
-        ex_csv(count, FALSE);
-        ex_csv(when, TRUE);
+        nb_csv_field(path, FALSE);
+        nb_csv_field(source, FALSE);
+        nb_csv_field(count, FALSE);
+        nb_csv_field(when, TRUE);
     } else {
         printf("%-20s %-11s %5s  %s\n", when, source, count, path);
     }

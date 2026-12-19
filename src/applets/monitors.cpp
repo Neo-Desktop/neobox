@@ -129,21 +129,6 @@ static BOOL mn_parse(const unsigned char *e, struct mn_info *m)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void mn_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the data of one monitor. key is the registry key or file
  * name. active is "Yes", "No" or "".
  */
@@ -173,16 +158,16 @@ static void mn_show(struct mn_opts *o, const struct mn_info *m, const char *key,
     else
         wsprintfA(serial, "%lu", m->serial);
     if (o->csv) {
-        mn_csv(m->name, FALSE);
-        mn_csv(id, FALSE);
-        mn_csv(serial, FALSE);
-        mn_csv(made, FALSE);
-        mn_csv(ver, FALSE);
-        mn_csv(size, FALSE);
-        mn_csv(res, FALSE);
-        mn_csv(m->digital ? "Digital" : "Analog", FALSE);
-        mn_csv(active, FALSE);
-        mn_csv(key, TRUE);
+        nb_csv_field(m->name, FALSE);
+        nb_csv_field(id, FALSE);
+        nb_csv_field(serial, FALSE);
+        nb_csv_field(made, FALSE);
+        nb_csv_field(ver, FALSE);
+        nb_csv_field(size, FALSE);
+        nb_csv_field(res, FALSE);
+        nb_csv_field(m->digital ? "Digital" : "Analog", FALSE);
+        nb_csv_field(active, FALSE);
+        nb_csv_field(key, TRUE);
     } else {
         printf("%s\n", m->name[0] != '\0' ? m->name : "(no name)");
         printf("    Monitor ID:      %s\n", id);

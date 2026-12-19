@@ -106,21 +106,6 @@ static BOOL ex_string(const struct ex_file *f, DWORD rva, char *out, size_t size
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ex_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Returns TRUE if text contains filter, ignoring case. A NULL filter
  * matches all text.
  */
@@ -225,11 +210,11 @@ static long ex_show(const struct ex_opts *o, const char *path, const BYTE *data,
         if (o->csv) {
             char ord[16];
             sprintf(ord, "%lu", (unsigned long)(index + base));
-            ex_csv(path, FALSE);
-            ex_csv(name, FALSE);
-            ex_csv(ord, FALSE);
-            ex_csv(fwd[0] ? "" : line, FALSE);
-            ex_csv(fwd, TRUE);
+            nb_csv_field(path, FALSE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(ord, FALSE);
+            nb_csv_field(fwd[0] ? "" : line, FALSE);
+            nb_csv_field(fwd, TRUE);
         } else if (fwd[0] != '\0') {
             printf("  %5lu  %-40s -> %s\n", (unsigned long)(index + base), name, fwd);
         } else {

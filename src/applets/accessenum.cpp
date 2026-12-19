@@ -139,30 +139,15 @@ static BOOL ae_read(struct ae_state *st, const char *name, struct ae_perm *p)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ae_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the lists of one object.
  */
 static void ae_show(struct ae_state *st, const char *shown, const struct ae_perm *p)
 {
     if (st->csv) {
-        ae_csv(shown, FALSE);
-        ae_csv(p->read, FALSE);
-        ae_csv(p->write, FALSE);
-        ae_csv(p->deny, TRUE);
+        nb_csv_field(shown, FALSE);
+        nb_csv_field(p->read, FALSE);
+        nb_csv_field(p->write, FALSE);
+        nb_csv_field(p->deny, TRUE);
     } else {
         printf("%s\n    Read:  %s\n    Write: %s\n", shown, p->read, p->write);
         if (p->deny[0] != '\0')

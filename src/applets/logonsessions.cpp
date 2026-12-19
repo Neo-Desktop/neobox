@@ -75,21 +75,6 @@ static void ls_text(const struct ls_ustr *s, char *buf, int size)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ls_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Returns TRUE if the token of the process pid is in the logon session
  * luid. Reads TokenStatistics.AuthenticationId.
  */
@@ -209,16 +194,16 @@ int nb_applet_logonsessions(int argc, char **argv)
         if (csv) {
             char sess[16];
             wsprintfA(sess, "%lu", d->session);
-            ls_csv(luid, FALSE);
-            ls_csv(name, FALSE);
-            ls_csv(pkg, FALSE);
-            ls_csv(ls_type_name(d->logon_type), FALSE);
-            ls_csv(sess, FALSE);
-            ls_csv(sid, FALSE);
-            ls_csv(when, FALSE);
-            ls_csv(server, FALSE);
-            ls_csv(dns, FALSE);
-            ls_csv(upn, TRUE);
+            nb_csv_field(luid, FALSE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(pkg, FALSE);
+            nb_csv_field(ls_type_name(d->logon_type), FALSE);
+            nb_csv_field(sess, FALSE);
+            nb_csv_field(sid, FALSE);
+            nb_csv_field(when, FALSE);
+            nb_csv_field(server, FALSE);
+            nb_csv_field(dns, FALSE);
+            nb_csv_field(upn, TRUE);
         } else {
             printf("[%lu] Logon session %s:\n", shown, luid);
             printf("    User name:    %s\n", name);

@@ -364,6 +364,9 @@ int nb_getopt(int argc, char **argv, const char *spec, struct nb_getopt *st)
         if (st->pos == 0) {
             if ((a[0] != '-' && a[0] != '/') || a[1] == '\0')
                 return -1;
+            /* "/dev/sda" and "/tmp/x" are Linux-style paths, not options. */
+            if (a[0] == '/' && strchr(a + 1, '/') != NULL)
+                return -1;
             if (strcmp(a, "--") == 0) {
                 st->index++;
                 return -1;
@@ -644,4 +647,20 @@ BOOL nb_contains(const char *text, const char *pattern)
         if (*text == '\0')
             return FALSE;
     }
+}
+
+/*
+ * Writes "Type yes to continue: " to standard error and reads a line.
+ * Returns TRUE if the line is "yes" (any case).
+ */
+BOOL nb_confirm_yes(void)
+{
+    char line[16];
+
+    fprintf(stderr, "Type yes to continue: ");
+    fflush(stderr);
+    if (fgets(line, sizeof line, stdin) == NULL)
+        return FALSE;
+    line[strcspn(line, "\r\n")] = '\0';
+    return lstrcmpiA(line, "yes") == 0;
 }

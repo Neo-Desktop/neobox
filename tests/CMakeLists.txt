@@ -49,8 +49,10 @@ add_executable(neobox_unit_tests
     unit/nbutil_test.cpp
     unit/nbproc_test.cpp
     unit/nbsec_test.cpp
-    unit/nbhash_test.cpp)
-target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main)
+    unit/nbhash_test.cpp
+    unit/nbdns_test.cpp
+    unit/nbregex_test.cpp)
+target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main wsock32)
 add_test(NAME unit COMMAND neobox_unit_tests)
 
 add_executable(neobox_applet_tests
@@ -68,9 +70,15 @@ add_executable(neobox_applet_tests
     applets/phase8_test.cpp
     applets/phase9_test.cpp
     applets/phase10_test.cpp
-    applets/phase11_test.cpp)
+    applets/phase11_test.cpp
+    applets/phase12_test.cpp
+    applets/phase13_test.cpp
+    applets/phase14_test.cpp
+    applets/phase15_test.cpp
+    applets/phase16_test.cpp
+    applets/phase17_test.cpp)
 target_include_directories(neobox_applet_tests PRIVATE applets)
-target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
+target_link_libraries(neobox_applet_tests PRIVATE neobox_core gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)
 target_compile_definitions(neobox_applet_tests PRIVATE
     NB_TEST_SPRINGBOARD_PREFIX="${NEOBOX_SPRINGBOARD_PREFIX}"

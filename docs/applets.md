@@ -16,32 +16,50 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | --- | --- | --- |
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
+| `activity` | Shows what occurred on the computer, from the event logs and other traces, in the order of time | All (event logs: NT) |
+| `adexplorer` | Browses and searches Active Directory or another LDAP directory | 2000 and later (9x and NT 4.0 with the AD client) |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
+| `aria2c` | Gets files through several connections and several files at a time, with the options of aria2c | All (needs WinInet) |
 | `arp` | Shows the ARP table, or scans a subnet for computers that answer | 98, NT 4.0 SP4 and later (scan: 2000 and later) |
 | `assoc` | Shows the file types and their programs | All |
 | `autoruns` | Shows the programs that start with Windows | All |
+| `awake` | Keeps the computer awake for a time, until a clock time, or while a process runs | All (display options: all; sleep block: 98 and 2000 and later) |
 | `battery` | Shows the power state and the batteries | All (battery details: 2000 and later) |
+| `bginfo` | Shows the data of this computer, or writes it onto the wallpaper | All (JPEG wallpapers: 98, NT 4.0 and later) |
 | `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
+| `bwtest` | Measures the TCP bandwidth between two computers that run neobox | All |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
-| `clipboard` | Shows the clipboard formats, and reads, sets or empties the clipboard text | All |
+| `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
+| `clipboard` | Shows the clipboard formats, reads, sets or empties the clipboard text, or saves each new item | All |
 | `clockres` | Shows the resolution of the system timer | All |
+| `colorpick` | Shows the color of a screen pixel in six formats and copies one of them | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
+| `cpustres` | Puts a load on the processors with busy threads | All |
 | `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
-| `desktops` | Shows the desktops, makes a desktop and switches between desktops | NT |
+| `dd` | Copies data between files and devices in blocks, with Linux and Windows device names | All (raw disks: NT 4.0 and later) |
+| `desktops` | Shows the desktops, makes a desktop and switches between desktops, also with hot keys | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
+| `dig` | Asks a DNS server for records and shows the full answer, as dig does on Linux | All |
+| `disk2vhd` | Copies a disk, a volume or a disk image into a dynamic or fixed VHD file | NT 4.0 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
+| `diskmap` | Shows the cluster map of a volume and the fragments of a file | NT 4.0 and later |
+| `dnscache` | Shows the names in the DNS cache and their records, or empties the cache | 2000 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
 | `drivers` | Shows the loaded device drivers | NT 4.0 and later |
 | `drives` | Shows the drives, their type, label, size and free space | All |
 | `du` | Shows the disk usage of a directory | All |
 | `efsdump` | Shows the users who can decrypt EFS files | 2000 and later |
+| `envvars` | Shows and changes the stored environment variables of the user and the system | All (9x: AUTOEXEC.BAT) |
+| `events` | Shows the records of all event logs together, in the order of their time | NT 3.1 and later |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `executed` | Shows the programs that the user started | All |
 | `exports` | Shows the functions that a DLL or a program exports | All |
+| `fetch` | Shows a system summary next to a logo, as neofetch does | All |
 | `findfiles` | Finds files by name, size, date and text | All |
 | `findlinks` | Shows the file index and the hard links of a file | All (link names: Vista and later) |
+| `findmouse` | Shows where the mouse pointer is: rings, crosshairs or a ring at each click | All |
 | `folders` | Shows and opens the special folders | 95 and NT 4.0 and later |
 | `fonts` | Shows the installed fonts and font files | All |
 | `gdiview` | Shows the GDI and USER objects of each process | 2000 and later (peaks: 7 and later) |
@@ -50,9 +68,14 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
 | `heaps` | Shows the heaps of a process and their blocks | All (NT 4.0: no block counts) |
 | `hex2dec` | Converts numbers between hexadecimal and decimal | All |
+| `hosts` | Shows the hosts file and adds, removes, turns on and turns off its entries | All |
+| `imgresize` | Resizes pictures to a set size, a custom size or a percentage | All (JPEG, PNG, GIF, TIFF: with GDI+) |
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
+| `kdriver` | Shows, loads and unloads the neobox kernel driver, and trusts its test certificate | 2000 and later |
 | `kill` | Stops processes | All |
+| `kmon` | Shows process, thread, image and registry events from the kernel as they occur | 2000 and later (needs the driver) |
+| `lightswitch` | Changes between the dark and the light theme, now, at set times, or at sunrise and sunset | All (dark theme: 10 and later; else High Contrast) |
 | `list` | Shows the applets in the program | All |
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `lnkinfo` | Shows the data of shortcut files | All |
@@ -60,14 +83,22 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
 | `logonsessions` | Shows the logon sessions | XP and later |
+| `lsblk` | Shows the disks, their partitions and the volumes on them as a tree | XP and later |
+| `lspci` | Shows the PCI devices | 98, 2000 and later |
+| `lsusb` | Shows the USB devices | 98, 2000 and later |
 | `monitors` | Shows the monitor data from the EDID | 98 and later |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
+| `nc` | Reads and writes data over TCP or UDP connections, or tests which ports are open (netcat) | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
+| `netlog` | Writes a line each time a TCP connection opens or closes | 98, NT 4.0 SP4 and later |
 | `netres` | Shows the domains, computers and shares of the network | All |
+| `notmyfault` | Stops, hangs or leaks memory in the kernel on purpose, to test crash dumps and tools | 2000 and later (needs the driver) |
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
+| `opensave` | Shows the files that the user selected in the Open and Save As boxes | 98 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
+| `pinginfo` | Pings many hosts at the same time and shows a table | All |
 | `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
 | `procdump` | Writes a dump file of a process | NT (with dbghelp.dll 5.1 or later) |
@@ -78,10 +109,13 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `regfind` | Finds text in the registry | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
 | `regsnap` | Saves a registry snapshot and shows the changes since then | All |
+| `rename` | Renames many files and folders with a search text or a regular expression | All |
 | `resources` | Shows and saves the resources of programs and DLLs | All |
 | `routes` | Shows the IPv4 routing table | 98, NT 4.0 SP4 and later |
 | `ru` | Shows the space that registry keys use | All |
+| `ruler` | Measures distances on the screen in pixels: spacing to the edges, or a rectangle | All |
 | `sdelete` | Overwrites and deletes files, or the free space of a drive | All |
+| `sensors` | Shows the CPU, memory and disk load, and the temperatures | All (details: XP and later) |
 | `service` | Shows and controls services | NT |
 | `shares` | Shows the network shares | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
@@ -93,8 +127,13 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `strings` | Finds text in binary files | All |
 | `suspend` | Suspends or resumes processes | NT, ME |
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
+| `systray` | Shows the icons of the notification area | XP and later |
 | `taskmgr` | Opens the task manager window | All |
+| `testlimit` | Makes memory, threads, handles, GDI, USER or process objects until Windows refuses one | All |
+| `top` | Shows the busiest processes and updates the list | All |
+| `tree` | Shows the folders and files of a folder as a tree | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
+| `uname` | Shows the kernel name, release, version and machine | All |
 | `uninstall` | Shows the installed programs | All |
 | `updates` | Shows the installed Windows updates and hotfixes | All |
 | `uptime` | Shows the time since Windows started | All |
@@ -103,12 +142,17 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `vmmap` | Shows the virtual memory map of a process | All (files: NT 4.0 and later) |
 | `volumeid` | Shows the serial numbers of the volumes and changes them | All (change: NT) |
 | `wakeonlan` | Sends Wake-on-LAN packets to start computers | All |
+| `watch` | Runs a command again and again and shows its output | All |
 | `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
+| `wget` | Gets files over HTTP, HTTPS and FTP, with the options of wget | All (needs WinInet: Internet Explorer 3 or later) |
+| `which` | Shows the file that a command runs | All |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
+| `wincmd` | Does small Windows tasks from the command line or a script: monitor, volume, windows, keys, CD tray, display mode, power and registry | All (some commands: 2000 and later) |
 | `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
 | `wmi` | Runs a WMI query and shows the objects | 2000 and later (98, NT 4.0 with the WMI core) |
+| `zoomit` | Zooms the screen, draws on it, and shows a break timer | All |
 
 ## accesschk
 
@@ -149,6 +193,50 @@ it shows each object with lists that are not the same as the lists of
 its parent. Thus you can find the folders and keys that have their own
 permissions.
 
+## activity
+
+    activity [-a | -d days] [-n count] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all events. The default is the last 7 days. |
+| `-d` | Shows the events of the last "days" days. |
+| `-n` | Shows only the newest "count" events. |
+| `-c` | Writes CSV. |
+
+The applet reads these sources:
+
+| Source | Events |
+| --- | --- |
+| System log | Start, shut down, unexpected shut down, restart request, sleep, resume, new service |
+| Application log | Software installed or removed (Windows Installer), program crash |
+| Security log | Workstation locked and unlocked (administrator only) |
+| Recent folder | Files that the user opened |
+| Prefetch folder | Programs that ran (administrator only, XP and later) |
+
+The `executed` applet shows more data about the programs that ran.
+
+## adexplorer
+
+    adexplorer [-s server] [-b base] [-f filter] [-a attr,...] [-o | -t] [-n count] [-c]
+    adexplorer -r [-s server]
+
+| Option | Function |
+| --- | --- |
+| `-s` | The domain controller or LDAP server. The default is a domain controller of this domain. |
+| `-b` | The object to start at, as a distinguished name. The default is the domain. |
+| `-f` | An LDAP filter. The default is `(objectClass=*)`. |
+| `-a` | The attributes to show. The default is `name,objectClass`. `*` shows all attributes. |
+| `-o` | Shows only the base object. |
+| `-t` | Searches the full tree under the base. The default is the children of the base. |
+| `-n` | Shows at most this number of objects. The default is 1000. |
+| `-c` | Writes CSV, with one row for each value. |
+| `-r` | Shows the root object (RootDSE) of the server. |
+
+The applet signs in as the current user. It reads the directory and
+does not change it. Values that are not text show as hexadecimal
+bytes. `objectGUID` shows as a GUID.
+
 ## appcrash
 
     appcrash [-c] [-f folder] [text]
@@ -164,6 +252,29 @@ The applet reads each `Report.wer` file in the `ReportArchive` and
 the current user. For each report, it shows the event type, the time,
 the application, its version, the fault module, the exception code, the
 exception offset and the application path.
+
+## aria2c
+
+    aria2c [-x N] [-s N] [-j N] [-d dir] [-o name] [-c] [-i file] [-q]
+           [-m tries] [-T seconds] [-U agent] [--header=H]
+           [--checksum=TYPE=DIGEST] [--check-certificate=false] url...
+
+| Option | Function |
+| --- | --- |
+| `-x`, `--max-connection-per-server` | Connections for one file, 1 to 16. The default is 1. |
+| `-s`, `--split` | The same; the smaller of `-x` and `-s` applies. |
+| `-j`, `--max-concurrent-downloads` | Files at the same time, 1 to 16. The default is 5. |
+| `-d`, `--dir` | The output folder. |
+| `-o`, `--out` | The output name (one URL only). |
+| `-m`, `--max-tries` | The number of tries. The default is 5. |
+| `--check-certificate=false` | Accepts certificate errors. |
+
+The other options are the same as those of `wget`. The applet uses the
+`Content-Disposition` name, and writes a result table at the end.
+
+Exit codes of `wget` and `aria2c`: 0 success, 1 checksum or other
+error, 2 incorrect options, 3 file error, 4 network error, 8 error
+answer from the server.
 
 ## arp
 
@@ -229,6 +340,22 @@ The applet examines these locations:
 For each entry, the applet shows the command, the file description and
 the company. It shows "File not found" if the file does not exist.
 
+## awake
+
+    awake [-d] [-t minutes | -u HH:MM | -p pid]
+
+| Option | Function |
+| --- | --- |
+| `-d` | Also keeps the display on. |
+| `-t` | Stops after this number of minutes. |
+| `-u` | Stops at this local time. |
+| `-p` | Stops when the process with this ID stops. |
+
+Without `-t`, `-u` or `-p`, the applet runs until CTRL+C. On Windows 98,
+2000 and later, it uses `SetThreadExecutionState`. On all versions, it
+refuses the suspend requests of Windows. With `-d`, it turns off the
+screen saver and the monitor power saving until it stops.
+
 ## battery
 
     battery
@@ -238,6 +365,27 @@ Shows the power source, the charge and the remaining time. On Windows
 manufacturer, the serial number, the chemistry, the designed and full
 capacities, the wear level, the charge cycles, the voltage and the
 charge rate.
+
+## bginfo
+
+    bginfo [-c]
+    bginfo -w [-o file] [-p corner] [-n]
+    bginfo -r
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the host name, the user, the version of Windows, the boot time, the IP addresses, the processor, the memory and the free space of each fixed drive. |
+| `-c` | Writes CSV. |
+| `-w` | Writes the data onto the current wallpaper and sets the result as the wallpaper. |
+| `-o` | Saves the wallpaper to this `.bmp` file. The default is `neobox-bginfo.bmp` in the user profile, or in the Windows folder on Windows 9x. |
+| `-p` | The corner for the text: `tl`, `tr` (the default), `bl` or `br`. |
+| `-n` | Saves the file, but does not set it as the wallpaper. |
+| `-r` | Sets the wallpaper that was there before the first `-w`. |
+
+The applet keeps the name of the old wallpaper in
+`HKCU\Software\neobox\bginfo`. Run `bginfo -w` again after a change,
+for example from a logon script. The applet stretches the old wallpaper
+to the primary screen.
 
 ## bluetooth
 
@@ -272,6 +420,24 @@ stack, so it does not show the driver that caused the crash. You can
 copy dump files from another computer and examine them on any version
 of Windows.
 
+## bwtest
+
+    bwtest -s [-p port] [-1]
+    bwtest [-n size] [-l buffer] [-r] [-p port] host
+
+| Option | Function |
+| --- | --- |
+| `-s` | Server: waits for tests. The default port is 7777. |
+| `-1` | With `-s`: stops after one test. |
+| `-n` | The number of bytes, with the suffix `K`, `M` or `G`. The default is 100M. |
+| `-l` | The size of each send. The default is 64K. The maximum is 4M. |
+| `-r` | Receives from the server. The default is to send to the server. |
+| `-p` | The TCP port. |
+
+Start `bwtest -s` on one computer, then `bwtest host` on the other
+computer. Both sides write the bytes, the time and the speed. Open the
+port in the firewall of the server.
+
 ## cacheset
 
     cacheset [-c | min-kb max-kb]
@@ -288,12 +454,31 @@ system cache.
 To change the values, the applet must run as an administrator on
 Windows Vista or later (Windows Server 2003 SP1 or later).
 
+## cat
+
+    cat [-n | -b] [-s] [-E] [-T] [-v] [-A] [file ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Writes a number before each line. |
+| `-b` | Writes a number before each line that is not empty. |
+| `-s` | Writes only one empty line in place of more empty lines. |
+| `-E` | Writes `$` at the end of each line. |
+| `-T` | Writes tabs as `^I`. |
+| `-v` | Writes control characters as `^X` and high characters as `M-X`. |
+| `-A` | The same as `-vET`. |
+
+Without a file, or with the file `-`, the applet reads standard input.
+The applet accepts the device names that `dd` accepts. Refer to
+[dd](#dd).
+
 ## clipboard
 
     clipboard [-c]
     clipboard -t
     clipboard -s text
     clipboard -e
+    clipboard -m folder [-n count] [-i ms]
 
 | Option | Function |
 | --- | --- |
@@ -302,6 +487,9 @@ Windows Vista or later (Windows Server 2003 SP1 or later).
 | `-t` | Writes the text on the clipboard. |
 | `-s` | Puts the text on the clipboard. |
 | `-e` | Empties the clipboard. |
+| `-m` | Watches the clipboard and saves each new text (as `.txt`) or picture (as `.bmp`) in the folder. |
+| `-n` | With `-m`: stops after this number of items. |
+| `-i` | With `-m`: the interval between checks. The default is 250 ms. |
 
 Use `-t` and `-s` to move text between scripts and other programs.
 
@@ -312,6 +500,20 @@ Use `-t` and `-s` to move text between scripts and other programs.
 Shows the maximum, minimum and current interval of the system timer. On
 Windows 9x, the applet shows the finest and coarsest period of the
 multimedia timer.
+
+## colorpick
+
+    colorpick [-f format] [-n]
+    colorpick -x X -y Y [-f format] [-n]
+    colorpick -r RRGGBB [-f format] [-n]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the color under the mouse. The left button or ENTER picks. ESC stops. |
+| `-x`, `-y` | Reads the pixel at this point. |
+| `-r` | Converts this color. |
+| `-f` | The format to copy: `hex` (the default), `rgb`, `hsl`, `hsv`, `cmyk` or `dec`. |
+| `-n` | Does not copy to the clipboard. |
 
 ## contig
 
@@ -346,6 +548,20 @@ is one logical processor. A processor without the CPUID instruction
 (a 386 or an early 486) shows only a note. The cores and the caches
 need Windows XP SP3 or later.
 
+## cpustres
+
+    cpustres [-t threads] [-l percent] [-d seconds] [-p priority]
+
+| Option | Function |
+| --- | --- |
+| `-t` | The number of busy threads. The default is the number of logical processors. |
+| `-l` | The load of each thread, 1 to 100 percent. The default is 100. CPU Stress uses 25 (low), 50 (medium) and 75 (busy). |
+| `-d` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-p` | The thread priority: `idle`, `low`, `normal`, `high` or `max`. |
+
+Each thread is busy for the given part of each 100 ms period, and
+sleeps for the remainder.
+
 ## dbgview
 
     dbgview [-g] [-t seconds] [-n count] [-p pid] [text]
@@ -364,11 +580,56 @@ text. The applet uses the DBWIN protocol. Only one program at a time
 can get the output. If another debug viewer runs, the applet stops with
 an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
 
+## dd
+
+    dd [if=FILE] [of=FILE] [bs=N] [count=N] [skip=N] [seek=N]
+       [conv=notrunc,noerror,sync] [status=progress|none|noxfer] [-y]
+
+| Operand | Function |
+| --- | --- |
+| `if=` | The input. The default is standard input. |
+| `of=` | The output. The default is standard output. |
+| `bs=` | The block size for input and output. The default is 512 bytes. The maximum is 64M. |
+| `count=` | Copies only this number of input blocks. |
+| `skip=` | Ignores this number of blocks at the start of the input. |
+| `seek=` | Ignores this number of blocks at the start of the output. |
+| `conv=notrunc` | Does not empty the output file. |
+| `conv=noerror` | Continues after a read error. |
+| `conv=sync` | Fills each short input block with zeros. |
+| `status=` | `progress` shows the progress, `none` shows nothing, `noxfer` does not show the speed. |
+| `-y` | Does not ask before the applet writes to a disk or a volume. |
+
+Numbers can have a suffix: `c` (1), `w` (2), `b` (512), `k` or `K`
+(1024), `M` and `G`.
+
+The names of files and devices can be Windows names or Linux names:
+
+| Linux name | Windows device |
+| --- | --- |
+| `-`, `/dev/stdin`, `/dev/stdout` | Standard input or output |
+| `/dev/null` | `NUL` |
+| `/dev/zero` | Zero bytes (input only) |
+| `/dev/random`, `/dev/urandom` | Random bytes from CryptGenRandom (input only) |
+| `/dev/sda`, `/dev/sdb`, ... | `\\.\PhysicalDrive0`, `\\.\PhysicalDrive1`, ... |
+| `/dev/cdrom`, `/dev/sr0`, ... | `\\.\CdRom0`, ... |
+| `/dev/fd0`, `/dev/fd1` | `\\.\A:`, `\\.\B:` |
+
+Windows device names such as `\\.\PhysicalDrive1` and `\\.\E:` also
+operate. For a disk or a volume, the applet uses blocks of the sector
+size. Before it writes to a disk or a volume, the applet asks you to
+type `yes`. It locks and dismounts a volume before it writes to it.
+The applet must run as an administrator to open disks and volumes.
+
+At the end, the applet writes the record counts and the speed to
+standard error, as dd on Linux does.
+
 ## desktops
 
     desktops [-c]
     desktops -n name [-k] [command]
     desktops -s name
+    desktops -h [-x]
+    desktops -q
 
 | Option | Function |
 | --- | --- |
@@ -377,6 +638,9 @@ an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
 | `-n` | Makes the desktop `name`, starts the command on it and switches to it. The default command is `cmd.exe`. |
 | `-k` | With `-n`: does not switch to the new desktop. |
 | `-s` | Switches to the desktop `name`. |
+| `-h` | Hot key mode. Makes four desktops (`Default`, `Desktop2`, `Desktop3` and `Desktop4`) and starts Explorer on each new desktop. ALT+1 to ALT+4 then switch between them. |
+| `-x` | With `-h`: does not start Explorer on the new desktops. |
+| `-q` | Stops the hot key mode on all four desktops. |
 
 The list marks the desktop of the applet with "current". It marks the
 desktop that gets the keyboard and the mouse with "input". The usual
@@ -399,6 +663,66 @@ manufacturer, the driver service, the state and the device instance ID.
 The state is `OK`, `Disabled`, `Problem N` (the Device Manager problem
 code) or `Not connected`.
 
+## dig
+
+    dig [@server] [-t type] [-c class] [-x address] [-p port] [+option ...] [name] [type] [class]
+
+| Option | Function |
+| --- | --- |
+| `@server` | The DNS server: an IPv4 address or a host name. The default is the DNS servers of Windows. |
+| `-t` | The record type, for example `A`, `MX`, `TXT` or `TYPE65`. The default is `A`. Without a name, dig asks for the `NS` records of the root. |
+| `-c` | The class: `IN`, `CH`, `HS` or `ANY`. The default is `IN`. |
+| `-x` | Reverse lookup of an IPv4 or IPv6 address (type `PTR`). |
+| `-p` | The server port. The default is 53. |
+| `+short` | Shows only the record data of the answer. |
+| `+[no]tcp`, `+[no]vc` | Uses TCP. |
+| `+[no]recurse` | Sets the recursion desired flag. The default is on. |
+| `+[no]edns` | Adds an EDNS OPT record. The default is on. |
+| `+[no]dnssec` | Sets the DNSSEC OK flag. |
+| `+bufsize=N` | The EDNS UDP size, 512 to 4096. The default is 1232. |
+| `+time=N` | Waits N seconds for each try. The default is 5. |
+| `+tries=N`, `+retry=N` | The number of tries for each server. The default is 3. |
+| `+[no]all`, `+[no]cmd`, `+[no]comments`, `+[no]question`, `+[no]answer`, `+[no]authority`, `+[no]additional`, `+[no]stats` | Shows or hides parts of the output. |
+
+The applet makes the DNS messages itself. It uses only Windows Sockets
+1.1, thus it operates on Windows 95. It does not use the hosts file or
+the DNS cache of Windows. If a UDP answer has the TC flag, the applet
+sends the query again over TCP.
+
+The applet shows A, AAAA, NS, CNAME, PTR, DNAME, MX, SOA, TXT, SPF,
+HINFO, SRV, CAA, DS, DNSKEY, RRSIG and NSEC records in zone file
+format. It shows other types in the generic format of RFC 3597.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | An answer arrived, also with NXDOMAIN or SERVFAIL. |
+| 1 | An error, for example a message that is not valid. |
+| 2 | Incorrect options. |
+| 9 | No server answered. |
+
+## disk2vhd
+
+    disk2vhd [-f] [-o] [-q] source file.vhd
+
+| Option | Function |
+| --- | --- |
+| `-f` | Makes a fixed VHD. The default is a dynamic VHD, which does not store empty 2 MB blocks. |
+| `-o` | Replaces the file if it exists. |
+| `-q` | Does not show the progress. |
+
+The source can be a disk (`/dev/sda` or `\\.\PhysicalDrive0`), a
+volume (`C:` or `\\.\C:`), a shadow copy
+(`\\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy1`) or a disk image
+file. For a volume, the VHD gets a partition table with one partition
+that starts at 2 MB.
+
+To read disks and volumes, the applet must run as an administrator.
+The applet does not make a shadow copy. If programs change a volume
+during the copy, the copy is not consistent. Make a shadow copy first
+(`vssadmin create shadow /for=C:` on Windows Server, or
+`wmic shadowcopy call create Volume=C:\`), then copy the shadow copy.
+The maximum size of a VHD is 2040 GB.
+
 ## diskext
 
     diskext [drive ...]
@@ -407,6 +731,39 @@ For each volume, shows the disks and the areas (offset and length in
 bytes) that the volume uses. A spanned or striped volume has more than
 one area. Without a drive, the applet shows all fixed and removable
 drives.
+
+## diskmap
+
+    diskmap [-w width] [-h height] [-c] drive:
+    diskmap [-w width] [-h height] [-c] -f file
+
+| Option | Function |
+| --- | --- |
+| `drive:` | Shows the map of this volume. |
+| `-f` | Marks the file on the map of its volume, and lists the fragments of the file. |
+| `-w` | The width of the map in characters, 16 to 200. The default is 64. |
+| `-h` | The height of the map in lines, 4 to 100. The default is 16. |
+| `-c` | Writes CSV: the free areas of the volume, or the fragments of the file. |
+
+The map shows `.` for free space, `:` for less than half used, `+` for
+more than half used, `#` for all used, and `F` for the clusters of the
+file. The volume map needs an administrator. The fragment list does
+not.
+
+## dnscache
+
+    dnscache [-n] [-c] [text]
+    dnscache -x
+
+| Option | Function |
+| --- | --- |
+| `-n` | Shows only the names and the types. |
+| `-c` | Writes CSV. |
+| `-x` | Empties the DNS cache. |
+| `text` | Shows only the names that contain this text. |
+
+The applet reads the records from the cache only. It does not send DNS
+requests. The DNS Client service must run.
 
 ## dnsquery
 
@@ -480,6 +837,48 @@ volume. On Windows 9x, the size on disk includes only the cluster size.
 A file name can contain `*` and `?`. For each encrypted file, the
 applet shows the accounts that can decrypt it and the recovery agents.
 
+## envvars
+
+    envvars [-u | -s | -p] [-c]
+    envvars -u|-s set NAME VALUE [-x]
+    envvars -u|-s del NAME
+    envvars -u|-s add NAME ITEM [-f]
+    envvars -u|-s remove NAME ITEM
+
+| Option | Function |
+| --- | --- |
+| `-u` | The variables of the user (`HKCU\Environment`). |
+| `-s` | The variables of the system. On Windows NT, a change needs an administrator. On Windows 9x, these are the `SET` lines of `AUTOEXEC.BAT`. |
+| `-p` | The variables of this process (show only). |
+| `-c` | Writes CSV: scope, name, type and value. |
+| `-x` | Stores the value as `REG_EXPAND_SZ`. A value with `%` gets this type automatically. |
+| `-f` | `add` puts the item at the start of the list. |
+
+`add` and `remove` change one item of a list such as `PATH`. The
+compare ignores case and a final backslash. After a change on Windows
+NT, the applet sends `WM_SETTINGCHANGE`. On Windows 9x, a change starts
+after a restart.
+
+## events
+
+    events [-a | -d days | -h hours] [-n count] [-f types] [-l log,...] [-s source] [-t text] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all records. The default is the last 24 hours. |
+| `-d` | Shows the records of the last "days" days. |
+| `-h` | Shows the records of the last "hours" hours. |
+| `-n` | Shows only the newest "count" records. |
+| `-f` | Shows only these types: `e` (error), `w` (warning), `i` (information), `s` (audit success), `f` (audit failure). |
+| `-l` | Reads only these logs. The default is all classic logs. |
+| `-s` | Shows only the records whose source contains this text. |
+| `-t` | Shows only the records whose message contains this text. |
+| `-c` | Writes CSV. |
+
+The applet reads each classic event log, then shows the records in the
+order of their time, the oldest first. The `loglist` applet shows one
+log with more data for each record.
+
 ## exec
 
     exec [-u user [-p password] | -s | -h | -l] [-d] [-w dir] [priority] program [arguments]
@@ -531,6 +930,20 @@ searched as Windows searches for DLLs. The applet reads the file and
 does not load it, so it examines 32-bit and 64-bit files on all
 versions of Windows.
 
+## fetch
+
+    fetch [-n] [-l]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Does not use colours. |
+| `-l` | Does not show the logo. |
+
+The applet shows the user and host, the version of Windows, the kernel
+version, the uptime, the shell (the parent process), the screen, the
+processor, the graphics adapter, the memory and the system disk. Then
+it shows two rows of the console colours. The logo is a program window.
+
 ## findfiles
 
     findfiles [-n] [-d] [-t text] [-m min] [-x max] [-a days] [-c] folder [pattern...]
@@ -557,6 +970,21 @@ the applet finds no file.
 Shows the file index (the NTFS file ID) and the number of other hard
 links to the file. On Windows Vista and later, the applet also shows
 the path of each link, including the file itself.
+
+## findmouse
+
+    findmouse [-x | -l]
+    findmouse -r [-x] [-l]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows rings that close in on the mouse pointer once. |
+| `-x` | Shows crosshairs until ESC or a click. |
+| `-l` | Shows a ring at each click until ESC. |
+| `-r` | Stays in the notification area. Push the left CTRL key two times to find the mouse. The icon menu turns the crosshairs and the click rings on and off. |
+
+The applet draws with XOR on the screen, thus it operates on Windows 95
+without layered windows.
 
 ## folders
 
@@ -670,6 +1098,51 @@ it in decimal. Other numbers are decimal. The applet shows them in
 hexadecimal. A negative decimal number shows as a 64-bit two's
 complement value, for example `-1 = 0xFFFFFFFFFFFFFFFF`.
 
+## hosts
+
+    hosts [-c] [-f file]
+    hosts [-f file] add address name... [-m comment]
+    hosts [-f file] del|on|off name
+    hosts [-f file] path
+
+| Command | Function |
+| --- | --- |
+| (none) | Shows the entries: state, address, names and comment. |
+| `add` | Adds an entry. `-m` gives a comment. |
+| `del` | Removes a name from all entries. An entry without names goes. |
+| `on`, `off` | Turns the entries with the name on, or off (with `#` before them). |
+| `path` | Shows the path of the hosts file. |
+
+`-c` writes CSV. `-f` uses another file. Before each change, the applet
+copies the file to `hosts.neobox-backup`. After a change, it clears the
+DNS cache (2000 and later). On Windows NT, a change needs an
+administrator.
+
+## imgresize
+
+    imgresize [-s small|medium|large|phone] [-w W] [-h H] [-p percent]
+              [-f fit|fill|stretch] [-k] [-r] [-o folder] [-n pattern]
+              [-t same|jpg|png|bmp|gif|tif] [-q quality] file...
+
+| Option | Function |
+| --- | --- |
+| `-s` | A size: small 854x480, medium 1366x768 (the default), large 1920x1080, phone 320x568. |
+| `-w`, `-h` | A custom size. With one of them, the other follows the aspect ratio. |
+| `-p` | A size in percent of the original. |
+| `-f` | `fit` keeps the aspect ratio inside the size (the default). `fill` fills the size and cuts the edges. `stretch` ignores the aspect ratio. |
+| `-k` | Makes pictures smaller only. |
+| `-r` | Replaces the original files. |
+| `-o` | Writes the new files into this folder. |
+| `-n` | The new name: `%1` original name, `%2` size name, `%3` and `%4` selected width and height, `%5` and `%6` actual width and height. The default is `%1 (%2)`. |
+| `-t` | The file type of the new files. The default is the original type. |
+| `-q` | The JPEG quality, 1 to 100. The default is 90. |
+
+The applet reads and writes BMP on all versions. With GDI+ (XP and
+later, or its redistributable), it also reads and writes JPEG, PNG,
+GIF and TIFF. Without GDI+, it reads JPEG and GIF with
+`OleLoadPicture` and writes BMP. A smaller picture gets an area
+average; a larger picture gets a linear interpolation.
+
 ## info
 
     info [-d] [-s]
@@ -702,6 +1175,21 @@ exist, the applet makes an empty directory first.
 
 Junctions need NTFS 5 and Windows 2000 or later.
 
+## kdriver
+
+    kdriver [-l | -u | -t certificate.cer]
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the driver file, the service and, if the driver runs, its version and events. |
+| `-l` | Loads the driver and keeps it loaded. |
+| `-u` | Stops the driver and removes its service. |
+| `-t` | Adds a certificate to the Trusted Root and Trusted Publishers stores of the computer. Use the `nbkrnl-test.cer` file of a test-signed build. |
+
+`-l`, `-u` and `-t` need an administrator. The other applets that use
+the driver load it when they start. Refer to
+[The neobox kernel driver](drivers.md).
+
 ## kill
 
     kill [-t] name | pid ...
@@ -712,6 +1200,41 @@ Junctions need NTFS 5 and Windows 2000 or later.
 
 A name stops all processes with that name. The applet ignores case and
 `.exe`.
+
+## kmon
+
+    kmon [-e pitr] [-d seconds] [-c] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-e` | The events: `p` process start and stop, `i` image loads, `t` thread start and stop, `r` registry changes. The default is `pir`. |
+| `-d` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-c` | Writes CSV: time, event, process ID, process name and detail. |
+| `name`, `pid` | Shows only the events of processes with this name or this process ID. |
+
+The driver keeps up to 2048 events. If the applet does not read them
+in time, a `lost` line gives the number of events that the driver
+discarded. Registry events are key creation, value writes, value
+deletion, key deletion and key renames. The applet does not show file
+events. These need a file system minifilter.
+
+## lightswitch
+
+    lightswitch [status | dark | light | toggle] [-m apps|system|both]
+    lightswitch -s HH:MM -e HH:MM [-m ...]
+    lightswitch -l LAT,LON [-q] [-m ...]
+
+| Option | Function |
+| --- | --- |
+| `-m` | Windows 10 and later: change the apps, Windows (taskbar and Start), or both (the default). |
+| `-s`, `-e` | The light theme starts at `-s`, the dark theme at `-e`. The applet runs until CTRL+C. |
+| `-l` | The light theme is from sunrise to sunset at this latitude and longitude. |
+| `-q` | With `-l`: shows the sunrise and the sunset of today, then stops. |
+
+On Windows 10 and later, the applet sets `AppsUseLightTheme` and
+`SystemUsesLightTheme`. Older versions have no dark theme. There the
+applet turns High Contrast on for `dark` and off for `light`. The sun
+times come from the NOAA approximation and the time zone of Windows.
 
 ## listdlls
 
@@ -803,6 +1326,50 @@ package, the logon type, the session number, the SID, the logon time,
 the logon server, the DNS domain and the UPN. The applet must run as an
 administrator to see the sessions of other users.
 
+## lsblk
+
+    lsblk [-b] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-b` | Shows the sizes in bytes. |
+| `-c` | Writes CSV. |
+
+The columns are the name, the size, the type (`disk` or `part`), the
+partition style or partition type, the file system, the drive letter,
+the volume label and the disk model. The applet does not have to run
+as an administrator.
+
+## lspci
+
+    lspci [-n] [-v] [-c] [-d ven:[dev]]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Shows only the numbers of the class, the vendor and the device. |
+| `-v` | Also shows the manufacturer and the subsystem. |
+| `-c` | Writes CSV. |
+| `-d` | Shows only the devices with this vendor ID (and device ID). |
+
+Each line has the form `00:02.0 VGA compatible controller [0300]: Name
+[8086:9a49]`. The list is in the order of bus, device and function.
+Windows has no list of vendor names. Thus the applet shows the name
+that the driver gives.
+
+## lsusb
+
+    lsusb [-a] [-c] [-d vid:[pid]]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the interfaces of composite devices. |
+| `-c` | Writes CSV. |
+| `-d` | Shows only the devices with this vendor ID (and product ID). |
+
+Each line has the form `Bus 001 Device 004: ID 046d:c52b Name`. The
+device number is the port address. Windows has no list of vendor
+names. Thus the applet shows the manufacturer that the driver gives.
+
 ## monitors
 
     monitors [-c] [-f file]
@@ -838,6 +1405,30 @@ On Windows 9x, the applet writes the `[rename]` section of
 converts the names. If the target does not exist, its file name must
 be a short name.
 
+## nc
+
+    nc [-u] [-v] [-n] [-w seconds] [-s address] host port
+    nc -l [-u] [-k] [-v] [-s address] [-p] port
+    nc -z [-v] [-n] [-w seconds] host port[-port]
+
+| Option | Function |
+| --- | --- |
+| `-l` | Waits for a connection on the port. |
+| `-k` | With `-l`: after a connection closes, waits for a new connection. |
+| `-u` | Uses UDP. The default is TCP. |
+| `-z` | Only tests which TCP ports are open. Sends no data. |
+| `-v` | Writes the connection events to standard error. |
+| `-n` | Does not look up names. |
+| `-w` | Stops a connection attempt, or a connection with no data, after this number of seconds. |
+| `-s` | Uses this local address. |
+| `-p` | The local port. |
+
+The applet sends standard input to the network and writes the data
+from the network to standard output. When standard input ends, the
+applet closes its sending side. It continues to receive data until the
+other side closes. The applet does not have an option that runs a
+program for the network.
+
 ## netfile
 
     netfile [\\computer] [-u user] [-c] [path]
@@ -866,6 +1457,22 @@ the type, the state, the speed, the MAC address, the IP addresses with
 their masks, the gateways, the DHCP state and the received and sent
 bytes.
 
+## netlog
+
+    netlog [-i ms] [-t seconds] [-a] [-c] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-i` | Reads the TCP table at this interval. The default is 500 ms. |
+| `-t` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-a` | First writes the connections that are open now. |
+| `-c` | Writes CSV. |
+| `name` or `pid` | Logs only the connections of these processes. |
+
+The applet logs the TCP connections to other computers. It does not log
+listening ports. A connection that opens and closes between two reads
+does not show. The process names need Windows XP SP2 or later.
+
 ## netres
 
     netres [-m] [-d depth] [-c] [\\computer]
@@ -882,12 +1489,48 @@ The list of computers comes from the Computer Browser service. Windows
 10 and later do not start this service by default, so the full list can
 be empty. A computer name still operates.
 
+## notmyfault
+
+    notmyfault -c | -i | -s | -h [-y]
+    notmyfault -l paged|nonpaged MB [-y]
+    notmyfault -f
+
+| Option | Function |
+| --- | --- |
+| `-c` | Calls `KeBugCheckEx` with the code 0xE2 (manually initiated crash). |
+| `-i` | Writes to a bad address at DISPATCH_LEVEL (bug check 0xD1). |
+| `-s` | Fills the kernel stack (bug check 0x7F). |
+| `-h` | Keeps one processor busy at DISPATCH_LEVEL until you restart the computer. |
+| `-l` | Allocates MB megabytes of paged or nonpaged pool and does not release it. |
+| `-f` | Releases all of the pool from `-l`. |
+| `-y` | Does not ask first. |
+
+**Caution:** `-c`, `-i` and `-s` stop Windows at once. You lose all
+data that you did not save. Without `-y`, the applet asks you to type
+`yes`. The driver also refuses a fault request without a special
+value from the applet. The pool from `-l` stays allocated until
+`notmyfault -f` or until the driver unloads.
+
 ## ntfsinfo
 
     ntfsinfo drive
 
 Shows the size, the cluster data and the MFT data of an NTFS volume,
 for example `ntfsinfo c`. The applet must run as an administrator.
+
+## opensave
+
+    opensave [-l] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-l` | Also shows the last folder of each program. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the files whose path contains this text. |
+
+The data comes from the `ComDlg32` key of the current user. The time is
+the time of the last change of the key. Thus the time is correct only
+for the newest file of each extension.
 
 ## passwd
 
@@ -917,6 +1560,24 @@ after use.
 
 Without a port, the applet sends ICMP echo requests. With a port, it
 measures a TCP connect. Only IPv4 is supported.
+
+## pinginfo
+
+    pinginfo [-n count] [-i seconds] [-w ms] [-f file] [-l] [-c] [host ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Sends this number of pings to each host. The default is 4. `0` means until CTRL+C. |
+| `-i` | Waits this number of seconds between the pings. The default is 1. |
+| `-w` | Waits this number of milliseconds for each reply. The default is 2000. |
+| `-f` | Reads more hosts from this file, one host on each line. The applet ignores empty lines and lines that start with `#`. |
+| `-l` | Also writes one line for each ping. |
+| `-c` | Writes the table as CSV. |
+
+Each host has its own thread. The table shows the replies, the
+failures, the last, minimum, maximum and average time, the number of
+failures in sequence, and the state (`up` or `down`). The applet
+accepts 256 hosts. The exit code is 0 if one or more hosts are up.
 
 ## pipelist
 
@@ -1072,6 +1733,32 @@ Use it before and after an installation to find what the installer
 changed. The key can start with `HKLM`, `HKCU`, `HKCR`, `HKU` or `HKCC`,
 or with the long root names. The snapshot is a text file.
 
+## rename
+
+    rename [-r] [-i] [-a] [-p name|ext|all] [-c upper|lower|title]
+           [-t files|dirs|all] [-s] [-n | -y] search replace path...
+
+| Option | Function |
+| --- | --- |
+| `-r` | `search` is a regular expression. In `replace`, `$0` to `$9` give the groups. |
+| `-i` | Ignores the case of letters. |
+| `-a` | Replaces all matches. The default is the first match only. |
+| `-p` | The part of the name to change: `name` (without the extension), `ext`, or `all` (the default). |
+| `-c` | Changes the case of the new part: `upper`, `lower` or `title`. |
+| `-t` | Renames only `files`, only `dirs`, or `all` (the default). |
+| `-s` | With a wildcard path, also looks in the subfolders. |
+| `-n` | Shows the new names only. |
+| `-y` | Does not ask first. |
+
+In `replace`, `${}` gives a counter. `${start=N,increment=N,padding=N}`
+sets its start (default 0), its step (default 1) and its minimum number
+of digits. The applet shows the old and the new names, then asks you to
+type `yes`. A file keeps its name if the new name exists.
+
+The regular expressions have the common syntax: `.` `[]` `[^]` `\d`
+`\w` `\s` `\b` `^` `$` `( )` `(?: )` `|` `*` `+` `?` `{m,n}` and lazy
+quantifiers. Refer to [The regular expression engine](regex.md).
+
 ## resources
 
     resources [-t type] [-x folder] [-c] file
@@ -1112,6 +1799,25 @@ size (the total length of the key names, value names and value data),
 the number of subkeys and the number of values. The totals include all
 subkeys.
 
+## ruler
+
+    ruler [-m spacing|horizontal|vertical|bounds] [-e tolerance]
+    ruler -t [-x X -y Y] [-e tolerance]
+
+The applet freezes a picture of the screen and shows it in a window.
+
+| Key | Mode |
+| --- | --- |
+| `1` | Spacing: the distance to the edges around the mouse, in both directions (the default). |
+| `2` | Horizontal spacing. |
+| `3` | Vertical spacing. |
+| `4` | Bounds: drag a rectangle. |
+
+An edge is the first pixel whose color differs from the color at the
+mouse by more than the tolerance (`-e`, default 30) in a channel. A
+click copies the measurement to the clipboard. ESC or the right button
+stops. `-t` measures at one point and writes the result, for tests.
+
 ## sdelete
 
     sdelete [-p passes] [-r] [-s] [-q] file | directory | pattern ...
@@ -1136,6 +1842,37 @@ encrypted file to new clusters. The old clusters then keep the data.
 The applet shows a warning for these files. Use `-c` or `-z` after you
 delete them. On SSDs, the drive controller can also keep old data in
 other cells.
+
+## sensors
+
+    sensors [-i ms] [-n count] [-f] [-k] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-i` | Measures the load over this number of milliseconds, 100 to 60000. The default is 1000. |
+| `-n` | Shows the data this number of times. The default is 1. `0` means until CTRL+C. |
+| `-f` | Shows the temperatures in degrees Fahrenheit. |
+| `-k` | Also reads the core and package temperatures of Intel processors through the neobox driver. Needs an administrator. |
+| `-c` | Writes CSV: sensor, type, value and unit. |
+
+The applet shows these sensors:
+
+| Sensor | Source |
+| --- | --- |
+| CPU load, total and each core | `NtQuerySystemInformation`; on Windows 9x, the `KERNEL\CPUUsage` counter |
+| CPU clock | `CallNtPowerInformation` (XP and later) |
+| Memory and commit load | `GlobalMemoryStatusEx` |
+| Disk busy time and speed | `IOCTL_DISK_PERFORMANCE` (2000 and later) |
+| Disk temperature | The storage temperature property (Windows 10 and later), else S.M.A.R.T. attribute 194 or 190 (needs an administrator) |
+| Thermal zones | WMI: the thermal zone performance counters (Windows 7 and later), else `MSAcpi_ThermalZoneTemperature` (needs an administrator) |
+| Core and package temperatures (`-k`) | The neobox driver reads the Intel thermal registers 0x19C, 0x1B1 and 0x1A2 |
+
+Windows has no standard function for the temperature of the processor
+cores or for the fan speeds. With `-k`, the neobox driver reads the
+core temperatures of Intel processors. The driver reads only these
+thermal registers. It does not read AMD processors or fan chips. Many
+computers also give the processor temperature through an ACPI thermal
+zone.
 
 ## service
 
@@ -1317,6 +2054,21 @@ Without a drive, the applet flushes all fixed drives. This needs
 administrator rights. Windows 9x writes its disk cache by itself, so
 there the applet writes only a note.
 
+## systray
+
+    systray [-c]
+
+| Option | Function |
+| --- | --- |
+| `-c` | Writes CSV. |
+
+The applet shows the area (`tray` or `overflow`), the state, the
+program, the process ID and the tooltip of each icon. On Windows XP to
+Windows 11 21H2, it reads the icon toolbars in the Explorer process. On
+64-bit Windows, use the 64-bit neobox. Windows 11 22H2 and later have
+no such toolbars. There, the applet shows the icons that Windows keeps
+in `HKCU\Control Panel\NotifyIconSettings`, with the area `settings`.
+
 ## taskmgr
 
     taskmgr [-page name] [-resource n] [-selftest seconds]
@@ -1388,6 +2140,61 @@ light or dark app mode and the accent color of Windows 10 and 11. The
 springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
 
+## testlimit
+
+    testlimit -m|-d|-r [MB] [-c count] [-w]
+    testlimit -t|-h|-g|-u|-p [-c count] [-w]
+
+| Option | Function |
+| --- | --- |
+| `-m` | Commits memory in blocks of MB megabytes (default 1). |
+| `-d` | Commits memory and writes to each page, so that it uses RAM. |
+| `-r` | Reserves address space in blocks of MB megabytes. |
+| `-t` | Makes threads that wait. |
+| `-h` | Makes handles. |
+| `-g` | Makes GDI objects. |
+| `-u` | Makes USER objects. |
+| `-p` | Starts copies of neobox that wait. You must also give `-c`. |
+| `-c` | Stops after this number of objects. The default is until the limit. |
+| `-w` | Waits for ENTER before the applet releases the objects. |
+
+The last line gives the number of objects and the reason for the
+stop. **Caution:** without `-c`, `-m` and `-d` can use all of the
+commit limit. Other programs can then fail until `testlimit` stops.
+
+## top
+
+    top [-d seconds] [-n count] [-o cpu|mem|pid|name|time] [-p pid,...] [-b]
+
+| Option | Function |
+| --- | --- |
+| `-d` | The time between updates. The default is 2 seconds. |
+| `-n` | Stops after this number of updates. |
+| `-o` | The sort order. The default is `cpu`. |
+| `-p` | Shows only these processes. |
+| `-b` | Does not clear the screen, and shows all processes. |
+
+The first lines show the uptime, the processor load and the memory.
+Then the applet shows one line for each process. While the applet
+runs, these keys operate: `q` stops, `c`, `m`, `p`, `n` and `t` change
+the sort order, and the space bar updates the list at once.
+
+## tree
+
+    tree [-a] [-d] [-f] [-s] [-L level] [-P pattern] [folder]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows hidden and system items. |
+| `-d` | Shows only folders. |
+| `-f` | Shows the full path of each item. |
+| `-s` | Shows the size of each file. |
+| `-L` | Shows only this number of levels. |
+| `-P` | Shows only the files whose name contains this text. All folders show. |
+
+The default folder is the current folder. The last line gives the
+number of folders and files.
+
 ## turnedon
 
     turnedon [-n count] [-c]
@@ -1400,6 +2207,24 @@ opens.
 For each period, the applet shows the startup time, the shutdown time,
 the duration, the shutdown type and, for a normal shutdown, the program
 and the user that started it. The data comes from the System event log.
+
+## uname
+
+    uname [-a] [-s] [-n] [-r] [-v] [-m] [-p] [-i] [-o]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Writes all items. |
+| `-s` | The kernel name: `Windows_NT` or `Windows_9x`. |
+| `-n` | The computer name. |
+| `-r` | The kernel release, for example `10.0.22631`. |
+| `-v` | The product name and the service pack. |
+| `-m` | The machine: `x86_64`, `i686`, `aarch64` or the processor family. |
+| `-p` | The processor name. |
+| `-i` | The hardware platform (the same as `-m`). |
+| `-o` | The operating system: `Windows`. |
+
+Without an option, the applet writes the kernel name.
 
 ## uninstall
 
@@ -1502,6 +2327,21 @@ MAC address. The computer must have Wake-on-LAN on in its firmware and
 its network adapter. To start a computer on another subnet, use the
 broadcast address of that subnet, for example `192.168.1.255`.
 
+## watch
+
+    watch [-n seconds] [-c count] [-t] [-b] [-e] command [args ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | The time between runs. Tenths of a second are permitted, for example `0.5`. The default is 2. |
+| `-c` | Stops after this number of runs. |
+| `-t` | Does not show the title line. |
+| `-b` | Does not clear the screen. Use this option for a log or a pipe. |
+| `-e` | Stops when the exit code of the command is not 0. |
+
+If the command is a neobox applet, the applet runs in neobox. Other
+commands run with the command processor (`COMSPEC`).
+
 ## watchdir
 
     watchdir [-s] [-t seconds] [-n count] [-c] [folder]
@@ -1517,6 +2357,44 @@ The applet shows each file that is added, removed, changed or renamed
 in the folder, with the time. The default folder is the current folder.
 Push Ctrl+C to stop. Windows 9x does not tell which file changed. There,
 the applet shows only that the folder changed.
+
+## wget
+
+    wget [-O file] [-P dir] [-c] [-i file] [-q] [-t tries] [-T seconds]
+         [-U agent] [--header=H] [--content-disposition]
+         [--checksum=TYPE=DIGEST] [--no-check-certificate] url...
+
+| Option | Function |
+| --- | --- |
+| `-O`, `--output-document` | The output file. |
+| `-P`, `--directory-prefix` | The output folder. |
+| `-c`, `--continue` | Continues a partial file. |
+| `-i`, `--input-file` | Reads the URLs from a file (`-` is standard input). |
+| `-q`, `--quiet` | Shows no progress. |
+| `-t`, `--tries` | The number of tries (0 is 100). The default is 5. |
+| `-T`, `--timeout` | The connect and receive timeout in seconds. |
+| `-U`, `--user-agent` | The User-Agent header. |
+| `--header` | Adds a request header. |
+| `--content-disposition` | Uses the file name that the server gives. |
+| `--checksum` | Checks the file: `md5=`, `sha-1=` or `sha-256=` and the digest. |
+| `--no-check-certificate` | Accepts certificate errors. |
+
+Without `-O`, the name comes from the URL. If the file exists, the
+applet adds `.1`, `.2` and so on. Refer to
+[The download engine](downloads.md).
+
+## which
+
+    which [-a] name ...
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all files that agree, not only the first. |
+
+The applet searches the current folder, then each folder in `PATH`. It
+tries each extension in `PATHEXT`. If it does not find a file, but the
+name is a neobox applet, it writes `name: neobox applet`. The exit
+code is 1 if the applet does not find one of the names.
 
 ## whois
 
@@ -1544,6 +2422,41 @@ registrar server. The applet uses TCP port 43 (RFC 3912) and Winsock
 For each access point that the Wi-Fi adapters can see, the applet shows
 the network name, the MAC address, the signal strength, the signal
 quality, the channel, the band, the PHY type and the security.
+
+## wincmd
+
+    wincmd command [arguments]
+    wincmd script file
+    wincmd list
+
+| Command | Function |
+| --- | --- |
+| `monitor off\|on\|lowpower` | Changes the power state of the monitors. |
+| `screensaver` | Starts the screen saver. |
+| `mutesysvolume` | Mutes or unmutes the sound (the mute key). |
+| `changesysvolume +n\|-n` | Pushes the volume up or volume down key n times. |
+| `sendkey key [press\|down\|up]` | Sends a key, for example `enter`, `f5`, `a`, `lwin` or `0x41`. |
+| `setcursor x y` | Moves the mouse pointer. |
+| `win action window [alpha]` | `close`, `min`, `max`, `normal`, `hide`, `show`, `activate`, `settopmost`, `unsettopmost` or `trans` (transparency 0 to 255). |
+| `cdrom open\|close [drive:]` | Opens or closes the tray of a CD drive. |
+| `emptybin [drive:]` | Empties the recycle bin. |
+| `setdisplay width height bits [hz]` | Changes the display mode. |
+| `standby`, `hibernate`, `lockws` | Puts the computer to sleep, hibernates it, or locks it. |
+| `exitwin logoff\|reboot\|poweroff\|shutdown [force]` | Ends the session or stops the computer. |
+| `regsetval sz\|expand_sz\|dword key value data` | Writes a registry value. |
+| `regdelval key value` | Deletes a registry value. |
+| `infobox text [title]` | Shows a message box. |
+| `beep [frequency ms]` | Makes a sound. |
+| `wait ms` | Waits. |
+| `echo text` | Writes the text. |
+
+A window is `foreground` (the active window), a handle such as
+`0x1234`, or a part of the window title. A registry key starts with
+`HKLM`, `HKCU`, `HKCR` or `HKU`.
+
+`wincmd script file` runs one command from each line of the file. A
+line that starts with `#` is a comment. The script stops at the first
+command that fails.
 
 ## windows
 
@@ -1587,3 +2500,28 @@ For example, type
 `-c`, the applet writes `name = value` for each property and an empty
 line after each object. The applet shows an array as `{a, b, c}`. It
 stops if WMI does not answer in 30 seconds.
+
+## zoomit
+
+    zoomit
+    zoomit -z
+    zoomit -d
+    zoomit -b [minutes]
+    zoomit -t
+
+| Option | Function |
+| --- | --- |
+| (none) | Stays in the notification area. CTRL+1 zooms, CTRL+2 draws and CTRL+3 shows the break timer. The icon menu has the same commands and **Exit**. |
+| `-z` | Zooms now, then stops. |
+| `-d` | Draws now, then stops. |
+| `-b` | Shows the break timer now, then stops. The default is 10 minutes. |
+| `-t` | Makes one zoom picture and one break picture in memory, then stops. The tests use it. |
+
+| Mode | Controls |
+| --- | --- |
+| Zoom | Move the mouse to move the view. The mouse wheel, UP and DOWN change the zoom (1x to 8x). A left click starts to draw. |
+| Draw | Hold the left button to draw. R, G, B, Y, O and P set the colour. W and K make a white or black board. E erases all lines. CTRL+Z undoes the last line. + and - change the pen width. |
+| Break | The time shows in red after the end. |
+
+ESC or the right button stops each mode. The applet uses the primary
+screen only. It has no LiveZoom, typing or recording.

@@ -133,7 +133,8 @@ struct nb_getopt {
 /*
  * Reads the next option from argv. Options start with "-" or "/".
  * spec lists the option letters. A letter with ":" after it takes an
- * argument. The function ignores "-nobanner" and "-accepteula".
+ * argument. The function ignores "-nobanner" and "-accepteula". An
+ * argument such as "/dev/sda", with a second "/", is not an option.
  * Returns the option letter, '?' for an unknown option or a missing
  * argument, or -1 at the first argument that is not an option.
  * After -1, st->index is the index of that argument.
@@ -192,6 +193,12 @@ BOOL nb_command_image(const char *command, char *out, size_t size);
  * text can be NULL for an empty field.
  */
 void nb_csv_field(const char *text, BOOL last);
+
+/*
+ * Writes "Type yes to continue: " to standard error and reads a line.
+ * Returns TRUE if the line is "yes" (any case).
+ */
+BOOL nb_confirm_yes(void);
 
 /*
  * Returns TRUE if text contains pattern. The comparison ignores the
