@@ -25,11 +25,13 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
+| `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
 | `clipboard` | Shows the clipboard formats, and reads, sets or empties the clipboard text | All |
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
 | `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
+| `dd` | Copies data between files and devices in blocks, with Linux and Windows device names | All (raw disks: NT 4.0 and later) |
 | `desktops` | Shows the desktops, makes a desktop and switches between desktops | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
@@ -63,8 +65,12 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
 | `logonsessions` | Shows the logon sessions | XP and later |
+| `lsblk` | Shows the disks, their partitions and the volumes on them as a tree | XP and later |
+| `lspci` | Shows the PCI devices | 98, 2000 and later |
+| `lsusb` | Shows the USB devices | 98, 2000 and later |
 | `monitors` | Shows the monitor data from the EDID | 98 and later |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
+| `nc` | Reads and writes data over TCP or UDP connections, or tests which ports are open (netcat) | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
 | `netres` | Shows the domains, computers and shares of the network | All |
@@ -100,7 +106,10 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
 | `systray` | Shows the icons of the notification area | XP and later |
 | `taskmgr` | Opens the task manager window | All |
+| `top` | Shows the busiest processes and updates the list | All |
+| `tree` | Shows the folders and files of a folder as a tree | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
+| `uname` | Shows the kernel name, release, version and machine | All |
 | `uninstall` | Shows the installed programs | All |
 | `updates` | Shows the installed Windows updates and hotfixes | All |
 | `uptime` | Shows the time since Windows started | All |
@@ -109,7 +118,9 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `vmmap` | Shows the virtual memory map of a process | All (files: NT 4.0 and later) |
 | `volumeid` | Shows the serial numbers of the volumes and changes them | All (change: NT) |
 | `wakeonlan` | Sends Wake-on-LAN packets to start computers | All |
+| `watch` | Runs a command again and again and shows its output | All |
 | `watchdir` | Shows the file changes in a folder while they occur | All (file names: NT 4.0 and later) |
+| `which` | Shows the file that a command runs | All |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
 | `windows` | Shows the windows and their processes | All |
@@ -316,6 +327,24 @@ system cache.
 To change the values, the applet must run as an administrator on
 Windows Vista or later (Windows Server 2003 SP1 or later).
 
+## cat
+
+    cat [-n | -b] [-s] [-E] [-T] [-v] [-A] [file ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Writes a number before each line. |
+| `-b` | Writes a number before each line that is not empty. |
+| `-s` | Writes only one empty line in place of more empty lines. |
+| `-E` | Writes `$` at the end of each line. |
+| `-T` | Writes tabs as `^I`. |
+| `-v` | Writes control characters as `^X` and high characters as `M-X`. |
+| `-A` | The same as `-vET`. |
+
+Without a file, or with the file `-`, the applet reads standard input.
+The applet accepts the device names that `dd` accepts. Refer to
+[dd](#dd).
+
 ## clipboard
 
     clipboard [-c]
@@ -391,6 +420,49 @@ The applet shows the debug output that programs write with
 text. The applet uses the DBWIN protocol. Only one program at a time
 can get the output. If another debug viewer runs, the applet stops with
 an error. Push Ctrl+C to stop. In the window mode, push **Stop**.
+
+## dd
+
+    dd [if=FILE] [of=FILE] [bs=N] [count=N] [skip=N] [seek=N]
+       [conv=notrunc,noerror,sync] [status=progress|none|noxfer] [-y]
+
+| Operand | Function |
+| --- | --- |
+| `if=` | The input. The default is standard input. |
+| `of=` | The output. The default is standard output. |
+| `bs=` | The block size for input and output. The default is 512 bytes. The maximum is 64M. |
+| `count=` | Copies only this number of input blocks. |
+| `skip=` | Ignores this number of blocks at the start of the input. |
+| `seek=` | Ignores this number of blocks at the start of the output. |
+| `conv=notrunc` | Does not empty the output file. |
+| `conv=noerror` | Continues after a read error. |
+| `conv=sync` | Fills each short input block with zeros. |
+| `status=` | `progress` shows the progress, `none` shows nothing, `noxfer` does not show the speed. |
+| `-y` | Does not ask before the applet writes to a disk or a volume. |
+
+Numbers can have a suffix: `c` (1), `w` (2), `b` (512), `k` or `K`
+(1024), `M` and `G`.
+
+The names of files and devices can be Windows names or Linux names:
+
+| Linux name | Windows device |
+| --- | --- |
+| `-`, `/dev/stdin`, `/dev/stdout` | Standard input or output |
+| `/dev/null` | `NUL` |
+| `/dev/zero` | Zero bytes (input only) |
+| `/dev/random`, `/dev/urandom` | Random bytes from CryptGenRandom (input only) |
+| `/dev/sda`, `/dev/sdb`, ... | `\\.\PhysicalDrive0`, `\\.\PhysicalDrive1`, ... |
+| `/dev/cdrom`, `/dev/sr0`, ... | `\\.\CdRom0`, ... |
+| `/dev/fd0`, `/dev/fd1` | `\\.\A:`, `\\.\B:` |
+
+Windows device names such as `\\.\PhysicalDrive1` and `\\.\E:` also
+operate. For a disk or a volume, the applet uses blocks of the sector
+size. Before it writes to a disk or a volume, the applet asks you to
+type `yes`. It locks and dismounts a volume before it writes to it.
+The applet must run as an administrator to open disks and volumes.
+
+At the end, the applet writes the record counts and the speed to
+standard error, as dd on Linux does.
 
 ## desktops
 
@@ -863,6 +935,50 @@ package, the logon type, the session number, the SID, the logon time,
 the logon server, the DNS domain and the UPN. The applet must run as an
 administrator to see the sessions of other users.
 
+## lsblk
+
+    lsblk [-b] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-b` | Shows the sizes in bytes. |
+| `-c` | Writes CSV. |
+
+The columns are the name, the size, the type (`disk` or `part`), the
+partition style or partition type, the file system, the drive letter,
+the volume label and the disk model. The applet does not have to run
+as an administrator.
+
+## lspci
+
+    lspci [-n] [-v] [-c] [-d ven:[dev]]
+
+| Option | Function |
+| --- | --- |
+| `-n` | Shows only the numbers of the class, the vendor and the device. |
+| `-v` | Also shows the manufacturer and the subsystem. |
+| `-c` | Writes CSV. |
+| `-d` | Shows only the devices with this vendor ID (and device ID). |
+
+Each line has the form `00:02.0 VGA compatible controller [0300]: Name
+[8086:9a49]`. The list is in the order of bus, device and function.
+Windows has no list of vendor names. Thus the applet shows the name
+that the driver gives.
+
+## lsusb
+
+    lsusb [-a] [-c] [-d vid:[pid]]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows the interfaces of composite devices. |
+| `-c` | Writes CSV. |
+| `-d` | Shows only the devices with this vendor ID (and product ID). |
+
+Each line has the form `Bus 001 Device 004: ID 046d:c52b Name`. The
+device number is the port address. Windows has no list of vendor
+names. Thus the applet shows the manufacturer that the driver gives.
+
 ## monitors
 
     monitors [-c] [-f file]
@@ -897,6 +1013,30 @@ On Windows 9x, the applet writes the `[rename]` section of
 `WININIT.INI`. That file needs short (8.3) names, thus the applet
 converts the names. If the target does not exist, its file name must
 be a short name.
+
+## nc
+
+    nc [-u] [-v] [-n] [-w seconds] [-s address] host port
+    nc -l [-u] [-k] [-v] [-s address] [-p] port
+    nc -z [-v] [-n] [-w seconds] host port[-port]
+
+| Option | Function |
+| --- | --- |
+| `-l` | Waits for a connection on the port. |
+| `-k` | With `-l`: after a connection closes, waits for a new connection. |
+| `-u` | Uses UDP. The default is TCP. |
+| `-z` | Only tests which TCP ports are open. Sends no data. |
+| `-v` | Writes the connection events to standard error. |
+| `-n` | Does not look up names. |
+| `-w` | Stops a connection attempt, or a connection with no data, after this number of seconds. |
+| `-s` | Uses this local address. |
+| `-p` | The local port. |
+
+The applet sends standard input to the network and writes the data
+from the network to standard output. When standard input ends, the
+applet closes its sending side. It continues to receive data until the
+other side closes. The applet does not have an option that runs a
+program for the network.
 
 ## netfile
 
@@ -1508,6 +1648,39 @@ light or dark app mode and the accent color of Windows 10 and 11. The
 springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
 
+## top
+
+    top [-d seconds] [-n count] [-o cpu|mem|pid|name|time] [-p pid,...] [-b]
+
+| Option | Function |
+| --- | --- |
+| `-d` | The time between updates. The default is 2 seconds. |
+| `-n` | Stops after this number of updates. |
+| `-o` | The sort order. The default is `cpu`. |
+| `-p` | Shows only these processes. |
+| `-b` | Does not clear the screen, and shows all processes. |
+
+The first lines show the uptime, the processor load and the memory.
+Then the applet shows one line for each process. While the applet
+runs, these keys operate: `q` stops, `c`, `m`, `p`, `n` and `t` change
+the sort order, and the space bar updates the list at once.
+
+## tree
+
+    tree [-a] [-d] [-f] [-s] [-L level] [-P pattern] [folder]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Also shows hidden and system items. |
+| `-d` | Shows only folders. |
+| `-f` | Shows the full path of each item. |
+| `-s` | Shows the size of each file. |
+| `-L` | Shows only this number of levels. |
+| `-P` | Shows only the files whose name contains this text. All folders show. |
+
+The default folder is the current folder. The last line gives the
+number of folders and files.
+
 ## turnedon
 
     turnedon [-n count] [-c]
@@ -1520,6 +1693,24 @@ opens.
 For each period, the applet shows the startup time, the shutdown time,
 the duration, the shutdown type and, for a normal shutdown, the program
 and the user that started it. The data comes from the System event log.
+
+## uname
+
+    uname [-a] [-s] [-n] [-r] [-v] [-m] [-p] [-i] [-o]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Writes all items. |
+| `-s` | The kernel name: `Windows_NT` or `Windows_9x`. |
+| `-n` | The computer name. |
+| `-r` | The kernel release, for example `10.0.22631`. |
+| `-v` | The product name and the service pack. |
+| `-m` | The machine: `x86_64`, `i686`, `aarch64` or the processor family. |
+| `-p` | The processor name. |
+| `-i` | The hardware platform (the same as `-m`). |
+| `-o` | The operating system: `Windows`. |
+
+Without an option, the applet writes the kernel name.
 
 ## uninstall
 
@@ -1622,6 +1813,21 @@ MAC address. The computer must have Wake-on-LAN on in its firmware and
 its network adapter. To start a computer on another subnet, use the
 broadcast address of that subnet, for example `192.168.1.255`.
 
+## watch
+
+    watch [-n seconds] [-c count] [-t] [-b] [-e] command [args ...]
+
+| Option | Function |
+| --- | --- |
+| `-n` | The time between runs. Tenths of a second are permitted, for example `0.5`. The default is 2. |
+| `-c` | Stops after this number of runs. |
+| `-t` | Does not show the title line. |
+| `-b` | Does not clear the screen. Use this option for a log or a pipe. |
+| `-e` | Stops when the exit code of the command is not 0. |
+
+If the command is a neobox applet, the applet runs in neobox. Other
+commands run with the command processor (`COMSPEC`).
+
 ## watchdir
 
     watchdir [-s] [-t seconds] [-n count] [-c] [folder]
@@ -1637,6 +1843,19 @@ The applet shows each file that is added, removed, changed or renamed
 in the folder, with the time. The default folder is the current folder.
 Push Ctrl+C to stop. Windows 9x does not tell which file changed. There,
 the applet shows only that the folder changed.
+
+## which
+
+    which [-a] name ...
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all files that agree, not only the first. |
+
+The applet searches the current folder, then each folder in `PATH`. It
+tries each extension in `PATHEXT`. If it does not find a file, but the
+name is a neobox applet, it writes `name: neobox applet`. The exit
+code is 1 if the applet does not find one of the names.
 
 ## whois
 

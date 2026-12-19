@@ -281,6 +281,22 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `zoomit` | ZoomIt | yes | Zoom, draw and break; primary screen only |
 | `fetch` | neofetch | yes | Own logo |
 
+### Phase 13: Linux style applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `cat` | Linux `cat` | yes | Accepts the Linux device names of `dd` |
+| `dd` | Linux `dd` | yes | Linux and Windows device names; asks before it writes to a disk |
+| `top` | Linux `top` | yes | Text view; no fields menu |
+| `watch` | Linux `watch` | yes | No difference marks |
+| `tree` | Linux `tree` | yes | ASCII lines |
+| `which` | Linux `which` | yes | Uses `PATHEXT` |
+| `uname` | Linux `uname` | yes | |
+| `nc` | netcat | yes | No option that runs a program |
+| `lsblk` | Linux `lsblk` | no | No driver needed |
+| `lsusb` | Linux `lsusb` | 98 | No vendor name list |
+| `lspci` | Linux `lspci` | 98 | No vendor name list |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the

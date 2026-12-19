@@ -69,7 +69,8 @@ add_executable(neobox_applet_tests
     applets/phase9_test.cpp
     applets/phase10_test.cpp
     applets/phase11_test.cpp
-    applets/phase12_test.cpp)
+    applets/phase12_test.cpp
+    applets/phase13_test.cpp)
 target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)

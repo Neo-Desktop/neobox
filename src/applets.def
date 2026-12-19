@@ -42,6 +42,9 @@ NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
 #ifdef NB_WITH_cacheset
 NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
 #endif
+#ifdef NB_WITH_cat
+NB_APPLET(cat, NB_OS_ALL, "Join files and write them out, with Windows device names")
+#endif
 #ifdef NB_WITH_clipboard
 NB_APPLET(clipboard, NB_OS_ALL, "Show or set the clipboard")
 #endif
@@ -56,6 +59,9 @@ NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and cach
 #endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
+#endif
+#ifdef NB_WITH_dd
+NB_APPLET(dd, NB_OS_ALL, "Copy and convert data between files and devices")
 #endif
 #ifdef NB_WITH_desktops
 NB_APPLET(desktops, NB_OS_NT, "Show, make or switch desktops")
@@ -153,11 +159,23 @@ NB_APPLET(loglist, NB_OS_NT, "Show event log records")
 #ifdef NB_WITH_logonsessions
 NB_APPLET(logonsessions, NB_OS_NT, "Show the logon sessions")
 #endif
+#ifdef NB_WITH_lsblk
+NB_APPLET(lsblk, NB_OS_NT, "Show the disks, partitions and volumes")
+#endif
+#ifdef NB_WITH_lspci
+NB_APPLET(lspci, NB_OS_ALL, "Show the PCI devices")
+#endif
+#ifdef NB_WITH_lsusb
+NB_APPLET(lsusb, NB_OS_ALL, "Show the USB devices")
+#endif
 #ifdef NB_WITH_monitors
 NB_APPLET(monitors, NB_OS_ALL, "Show the monitor data from the EDID")
 #endif
 #ifdef NB_WITH_movefile
 NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
+#endif
+#ifdef NB_WITH_nc
+NB_APPLET(nc, NB_OS_ALL, "Read and write data over TCP or UDP connections")
 #endif
 #ifdef NB_WITH_netfile
 NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
@@ -264,8 +282,17 @@ NB_APPLET(systray, NB_OS_NT, "Show the notification area icons")
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
 #endif
+#ifdef NB_WITH_top
+NB_APPLET(top, NB_OS_ALL, "Show the busiest processes and update the list")
+#endif
+#ifdef NB_WITH_tree
+NB_APPLET(tree, NB_OS_ALL, "Show a folder tree")
+#endif
 #ifdef NB_WITH_turnedon
 NB_APPLET(turnedon, NB_OS_NT, "Show when the computer was started and shut down")
+#endif
+#ifdef NB_WITH_uname
+NB_APPLET(uname, NB_OS_ALL, "Show the system name, release and machine")
 #endif
 #ifdef NB_WITH_uninstall
 NB_APPLET(uninstall, NB_OS_ALL, "Show the installed programs")
@@ -291,8 +318,14 @@ NB_APPLET(volumeid, NB_OS_ALL, "Show or change volume serial numbers")
 #ifdef NB_WITH_wakeonlan
 NB_APPLET(wakeonlan, NB_OS_ALL, "Send a Wake-on-LAN packet")
 #endif
+#ifdef NB_WITH_watch
+NB_APPLET(watch, NB_OS_ALL, "Run a command again and again and show its output")
+#endif
 #ifdef NB_WITH_watchdir
 NB_APPLET(watchdir, NB_OS_ALL, "Show file changes in a folder while they occur")
+#endif
+#ifdef NB_WITH_which
+NB_APPLET(which, NB_OS_ALL, "Find the file that a command runs")
 #endif
 #ifdef NB_WITH_whois
 NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
