@@ -183,21 +183,6 @@ static BOOL bd_read(const char *path, struct bd_dump *d)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void bd_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes a 64-bit value as hexadecimal into buf: 8 digits for a 32-bit
  * dump, 16 digits for a 64-bit dump.
  */
@@ -238,19 +223,19 @@ static BOOL bd_show(struct bd_opts *o, const char *path)
     sprintf(version, "%s build %lu", d.major == 0xC ? "Checked" : "Free",
             (unsigned long)d.minor);
     if (o->csv) {
-        bd_csv(path, FALSE);
-        bd_csv(when, FALSE);
-        bd_csv(code, FALSE);
-        bd_csv(bd_name(d.code), FALSE);
+        nb_csv_field(path, FALSE);
+        nb_csv_field(when, FALSE);
+        nb_csv_field(code, FALSE);
+        nb_csv_field(bd_name(d.code), FALSE);
         for (i = 0; i < 4; i++)
-            bd_csv(params[i], FALSE);
+            nb_csv_field(params[i], FALSE);
         {
             char n[16];
             sprintf(n, "%lu", (unsigned long)d.nproc);
-            bd_csv(n, FALSE);
+            nb_csv_field(n, FALSE);
         }
-        bd_csv(d.is64 ? "x64" : "x86", FALSE);
-        bd_csv(version, TRUE);
+        nb_csv_field(d.is64 ? "x64" : "x86", FALSE);
+        nb_csv_field(version, TRUE);
         return TRUE;
     }
     printf("%s\n", path);

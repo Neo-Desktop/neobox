@@ -194,21 +194,6 @@ static struct lo_item *lo_read(BOOL drivers_only, DWORD *count)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void lo_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Entry function of the "loadorder" applet.
  */
 int nb_applet_loadorder(int argc, char **argv)
@@ -259,13 +244,13 @@ int nb_applet_loadorder(int argc, char **argv)
             wsprintfA(tag, "%lu", (unsigned long)it->tag);
         wsprintfA(order, "%lu", (unsigned long)i + 1);
         if (csv) {
-            lo_csv(order, FALSE);
-            lo_csv(starts[it->start], FALSE);
-            lo_csv(it->group, FALSE);
-            lo_csv(tag, FALSE);
-            lo_csv(it->name, FALSE);
-            lo_csv(kind, FALSE);
-            lo_csv(it->image, TRUE);
+            nb_csv_field(order, FALSE);
+            nb_csv_field(starts[it->start], FALSE);
+            nb_csv_field(it->group, FALSE);
+            nb_csv_field(tag, FALSE);
+            nb_csv_field(it->name, FALSE);
+            nb_csv_field(kind, FALSE);
+            nb_csv_field(it->image, TRUE);
         } else {
             printf("%5s  %-9s %-28.28s %5s  %-28.28s %s\n", order, starts[it->start], it->group,
                    tag, it->name, it->image);

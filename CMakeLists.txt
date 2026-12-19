@@ -74,7 +74,9 @@ add_library(neobox_core STATIC
     src/lib/nblnk.cpp
     src/lib/nbwmi.cpp
     src/lib/nbdev.cpp
-    src/lib/nbsetup.cpp)
+    src/lib/nbsetup.cpp
+    src/lib/nbevt.cpp
+    src/lib/nbnet.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 

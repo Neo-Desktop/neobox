@@ -16,6 +16,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | --- | --- | --- |
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
+| `activity` | Shows what occurred on the computer, from the event logs and other traces, in the order of time | All (event logs: NT) |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
 | `arp` | Shows the ARP table, or scans a subnet for computers that answer | 98, NT 4.0 SP4 and later (scan: 2000 and later) |
 | `assoc` | Shows the file types and their programs | All |
@@ -26,7 +27,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
 | `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
-| `clipboard` | Shows the clipboard formats, and reads, sets or empties the clipboard text | All |
+| `clipboard` | Shows the clipboard formats, reads, sets or empties the clipboard text, or saves each new item | All |
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
@@ -36,11 +37,13 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `devices` | Shows the devices and their state | 98, 2000 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `diskmap` | Shows the cluster map of a volume and the fragments of a file | NT 4.0 and later |
+| `dnscache` | Shows the names in the DNS cache and their records, or empties the cache | 2000 and later |
 | `dnsquery` | Asks DNS servers for the records of a name | All (95, 98, NT 4.0: A records only) |
 | `drivers` | Shows the loaded device drivers | NT 4.0 and later |
 | `drives` | Shows the drives, their type, label, size and free space | All |
 | `du` | Shows the disk usage of a directory | All |
 | `efsdump` | Shows the users who can decrypt EFS files | 2000 and later |
+| `events` | Shows the records of all event logs together, in the order of their time | NT 3.1 and later |
 | `exec` | Runs programs as another user, as SYSTEM, elevated or with limited rights | All (`-u`: 2000 and later; `-s`, `-h`: Vista and later) |
 | `executed` | Shows the programs that the user started | All |
 | `exports` | Shows the functions that a DLL or a program exports | All |
@@ -73,8 +76,10 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `nc` | Reads and writes data over TCP or UDP connections, or tests which ports are open (netcat) | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
+| `netlog` | Writes a line each time a TCP connection opens or closes | 98, NT 4.0 SP4 and later |
 | `netres` | Shows the domains, computers and shares of the network | All |
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
+| `opensave` | Shows the files that the user selected in the Open and Save As boxes | 98 and later |
 | `passwd` | Changes account passwords | NT |
 | `ping` | Measures ICMP and TCP latency | All |
 | `pinginfo` | Pings many hosts at the same time and shows a table | All |
@@ -123,6 +128,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `which` | Shows the file that a command runs | All |
 | `whois` | Looks up domain and IP registration records | All |
 | `wifi` | Shows the wireless networks | XP SP3 and later |
+| `wincmd` | Does small Windows tasks from the command line or a script: monitor, volume, windows, keys, CD tray, display mode, power and registry | All (some commands: 2000 and later) |
 | `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
 | `wmi` | Runs a WMI query and shows the objects | 2000 and later (98, NT 4.0 with the WMI core) |
@@ -166,6 +172,29 @@ the accounts with a deny entry. The applet shows the start object. Then
 it shows each object with lists that are not the same as the lists of
 its parent. Thus you can find the folders and keys that have their own
 permissions.
+
+## activity
+
+    activity [-a | -d days] [-n count] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all events. The default is the last 7 days. |
+| `-d` | Shows the events of the last "days" days. |
+| `-n` | Shows only the newest "count" events. |
+| `-c` | Writes CSV. |
+
+The applet reads these sources:
+
+| Source | Events |
+| --- | --- |
+| System log | Start, shut down, unexpected shut down, restart request, sleep, resume, new service |
+| Application log | Software installed or removed (Windows Installer), program crash |
+| Security log | Workstation locked and unlocked (administrator only) |
+| Recent folder | Files that the user opened |
+| Prefetch folder | Programs that ran (administrator only, XP and later) |
+
+The `executed` applet shows more data about the programs that ran.
 
 ## appcrash
 
@@ -351,6 +380,7 @@ The applet accepts the device names that `dd` accepts. Refer to
     clipboard -t
     clipboard -s text
     clipboard -e
+    clipboard -m folder [-n count] [-i ms]
 
 | Option | Function |
 | --- | --- |
@@ -359,6 +389,9 @@ The applet accepts the device names that `dd` accepts. Refer to
 | `-t` | Writes the text on the clipboard. |
 | `-s` | Puts the text on the clipboard. |
 | `-e` | Empties the clipboard. |
+| `-m` | Watches the clipboard and saves each new text (as `.txt`) or picture (as `.bmp`) in the folder. |
+| `-n` | With `-m`: stops after this number of items. |
+| `-i` | With `-m`: the interval between checks. The default is 250 ms. |
 
 Use `-t` and `-s` to move text between scripts and other programs.
 
@@ -526,6 +559,21 @@ more than half used, `#` for all used, and `F` for the clusters of the
 file. The volume map needs an administrator. The fragment list does
 not.
 
+## dnscache
+
+    dnscache [-n] [-c] [text]
+    dnscache -x
+
+| Option | Function |
+| --- | --- |
+| `-n` | Shows only the names and the types. |
+| `-c` | Writes CSV. |
+| `-x` | Empties the DNS cache. |
+| `text` | Shows only the names that contain this text. |
+
+The applet reads the records from the cache only. It does not send DNS
+requests. The DNS Client service must run.
+
 ## dnsquery
 
     dnsquery [-t type] [-s server] [-w] name
@@ -597,6 +645,26 @@ volume. On Windows 9x, the size on disk includes only the cluster size.
 
 A file name can contain `*` and `?`. For each encrypted file, the
 applet shows the accounts that can decrypt it and the recovery agents.
+
+## events
+
+    events [-a | -d days | -h hours] [-n count] [-f types] [-l log,...] [-s source] [-t text] [-c]
+
+| Option | Function |
+| --- | --- |
+| `-a` | Shows all records. The default is the last 24 hours. |
+| `-d` | Shows the records of the last "days" days. |
+| `-h` | Shows the records of the last "hours" hours. |
+| `-n` | Shows only the newest "count" records. |
+| `-f` | Shows only these types: `e` (error), `w` (warning), `i` (information), `s` (audit success), `f` (audit failure). |
+| `-l` | Reads only these logs. The default is all classic logs. |
+| `-s` | Shows only the records whose source contains this text. |
+| `-t` | Shows only the records whose message contains this text. |
+| `-c` | Writes CSV. |
+
+The applet reads each classic event log, then shows the records in the
+order of their time, the oldest first. The `loglist` applet shows one
+log with more data for each record.
 
 ## exec
 
@@ -1066,6 +1134,22 @@ the type, the state, the speed, the MAC address, the IP addresses with
 their masks, the gateways, the DHCP state and the received and sent
 bytes.
 
+## netlog
+
+    netlog [-i ms] [-t seconds] [-a] [-c] [name | pid]
+
+| Option | Function |
+| --- | --- |
+| `-i` | Reads the TCP table at this interval. The default is 500 ms. |
+| `-t` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-a` | First writes the connections that are open now. |
+| `-c` | Writes CSV. |
+| `name` or `pid` | Logs only the connections of these processes. |
+
+The applet logs the TCP connections to other computers. It does not log
+listening ports. A connection that opens and closes between two reads
+does not show. The process names need Windows XP SP2 or later.
+
 ## netres
 
     netres [-m] [-d depth] [-c] [\\computer]
@@ -1088,6 +1172,20 @@ be empty. A computer name still operates.
 
 Shows the size, the cluster data and the MFT data of an NTFS volume,
 for example `ntfsinfo c`. The applet must run as an administrator.
+
+## opensave
+
+    opensave [-l] [-c] [text]
+
+| Option | Function |
+| --- | --- |
+| `-l` | Also shows the last folder of each program. |
+| `-c` | Writes CSV. |
+| `text` | Shows only the files whose path contains this text. |
+
+The data comes from the `ComDlg32` key of the current user. The time is
+the time of the last change of the key. Thus the time is correct only
+for the newest file of each extension.
 
 ## passwd
 
@@ -1883,6 +1981,41 @@ registrar server. The applet uses TCP port 43 (RFC 3912) and Winsock
 For each access point that the Wi-Fi adapters can see, the applet shows
 the network name, the MAC address, the signal strength, the signal
 quality, the channel, the band, the PHY type and the security.
+
+## wincmd
+
+    wincmd command [arguments]
+    wincmd script file
+    wincmd list
+
+| Command | Function |
+| --- | --- |
+| `monitor off\|on\|lowpower` | Changes the power state of the monitors. |
+| `screensaver` | Starts the screen saver. |
+| `mutesysvolume` | Mutes or unmutes the sound (the mute key). |
+| `changesysvolume +n\|-n` | Pushes the volume up or volume down key n times. |
+| `sendkey key [press\|down\|up]` | Sends a key, for example `enter`, `f5`, `a`, `lwin` or `0x41`. |
+| `setcursor x y` | Moves the mouse pointer. |
+| `win action window [alpha]` | `close`, `min`, `max`, `normal`, `hide`, `show`, `activate`, `settopmost`, `unsettopmost` or `trans` (transparency 0 to 255). |
+| `cdrom open\|close [drive:]` | Opens or closes the tray of a CD drive. |
+| `emptybin [drive:]` | Empties the recycle bin. |
+| `setdisplay width height bits [hz]` | Changes the display mode. |
+| `standby`, `hibernate`, `lockws` | Puts the computer to sleep, hibernates it, or locks it. |
+| `exitwin logoff\|reboot\|poweroff\|shutdown [force]` | Ends the session or stops the computer. |
+| `regsetval sz\|expand_sz\|dword key value data` | Writes a registry value. |
+| `regdelval key value` | Deletes a registry value. |
+| `infobox text [title]` | Shows a message box. |
+| `beep [frequency ms]` | Makes a sound. |
+| `wait ms` | Waits. |
+| `echo text` | Writes the text. |
+
+A window is `foreground` (the active window), a handle such as
+`0x1234`, or a part of the window title. A registry key starts with
+`HKLM`, `HKCU`, `HKCR` or `HKU`.
+
+`wincmd script file` runs one command from each line of the file. A
+line that starts with `#` is a comment. The script stops at the first
+command that fails.
 
 ## windows
 

@@ -69,21 +69,6 @@ static void ar_location(struct ar_opts *o, const char *location)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ar_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes one entry: its name, the command or value, and the file data.
  * If image is NULL, the applet finds the file in the command.
  */
@@ -112,13 +97,13 @@ static void ar_entry(struct ar_opts *o, const char *name, const char *command,
         return;
     o->count++;
     if (o->csv) {
-        ar_csv(o->location, FALSE);
-        ar_csv(name, FALSE);
-        ar_csv(command, FALSE);
-        ar_csv(file, FALSE);
-        ar_csv(exists ? "" : "File not found", FALSE);
-        ar_csv(company, FALSE);
-        ar_csv(description, TRUE);
+        nb_csv_field(o->location, FALSE);
+        nb_csv_field(name, FALSE);
+        nb_csv_field(command, FALSE);
+        nb_csv_field(file, FALSE);
+        nb_csv_field(exists ? "" : "File not found", FALSE);
+        nb_csv_field(company, FALSE);
+        nb_csv_field(description, TRUE);
         return;
     }
     if (!o->header_done) {

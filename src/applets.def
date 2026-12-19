@@ -15,6 +15,9 @@ NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and s
 #ifdef NB_WITH_accessenum
 NB_APPLET(accessenum, NB_OS_NT, "Show where permissions differ from the parent")
 #endif
+#ifdef NB_WITH_activity
+NB_APPLET(activity, NB_OS_ALL, "Show what occurred on the computer, in time order")
+#endif
 #ifdef NB_WITH_appcrash
 NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
 #endif
@@ -46,7 +49,7 @@ NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
 NB_APPLET(cat, NB_OS_ALL, "Join files and write them out, with Windows device names")
 #endif
 #ifdef NB_WITH_clipboard
-NB_APPLET(clipboard, NB_OS_ALL, "Show or set the clipboard")
+NB_APPLET(clipboard, NB_OS_ALL, "Show, set or record the clipboard")
 #endif
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
@@ -75,6 +78,9 @@ NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
 #ifdef NB_WITH_diskmap
 NB_APPLET(diskmap, NB_OS_NT, "Show the cluster map of a volume or a file")
 #endif
+#ifdef NB_WITH_dnscache
+NB_APPLET(dnscache, NB_OS_NT, "Show or empty the DNS cache")
+#endif
 #ifdef NB_WITH_dnsquery
 NB_APPLET(dnsquery, NB_OS_ALL, "Ask DNS servers for the records of a name")
 #endif
@@ -89,6 +95,9 @@ NB_APPLET(du, NB_OS_ALL, "Show the disk usage of a directory")
 #endif
 #ifdef NB_WITH_efsdump
 NB_APPLET(efsdump, NB_OS_NT, "Show who can decrypt EFS files")
+#endif
+#ifdef NB_WITH_events
+NB_APPLET(events, NB_OS_NT, "Show the records of all event logs together")
 #endif
 #ifdef NB_WITH_exec
 NB_APPLET(exec, NB_OS_ALL, "Run programs as another user, SYSTEM or elevated")
@@ -183,11 +192,17 @@ NB_APPLET(netfile, NB_OS_NT, "Show and close files opened over the network")
 #ifdef NB_WITH_netif
 NB_APPLET(netif, NB_OS_ALL, "Show the network adapters and their addresses")
 #endif
+#ifdef NB_WITH_netlog
+NB_APPLET(netlog, NB_OS_ALL, "Log the TCP connections that open and close")
+#endif
 #ifdef NB_WITH_netres
 NB_APPLET(netres, NB_OS_ALL, "Show the network resources")
 #endif
 #ifdef NB_WITH_ntfsinfo
 NB_APPLET(ntfsinfo, NB_OS_NT, "Show the layout data of an NTFS volume")
+#endif
+#ifdef NB_WITH_opensave
+NB_APPLET(opensave, NB_OS_ALL, "Show the files selected in Open and Save As boxes")
 #endif
 #ifdef NB_WITH_passwd
 NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
@@ -332,6 +347,9 @@ NB_APPLET(whois, NB_OS_ALL, "Look up domain and IP registration records")
 #endif
 #ifdef NB_WITH_wifi
 NB_APPLET(wifi, NB_OS_NT, "Show the wireless networks")
+#endif
+#ifdef NB_WITH_wincmd
+NB_APPLET(wincmd, NB_OS_ALL, "Do small Windows tasks: monitor, volume, windows, keys, display, power")
 #endif
 #ifdef NB_WITH_windows
 NB_APPLET(windows, NB_OS_ALL, "Show the windows and their processes")

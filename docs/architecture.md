@@ -297,6 +297,21 @@ The window mode (`-gui`) gives each applet a window. Refer to
 | `lsusb` | Linux `lsusb` | 98 | No vendor name list |
 | `lspci` | Linux `lspci` | 98 | No vendor name list |
 
+### Phase 14: NirSoft applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `wincmd` | NirCmd | most commands | 22 commands and scripts; no speech or tray balloons |
+| `clipboard -m` | Clipboardic | yes | Text and pictures; no other formats |
+| `activity` | LastActivityView | Recent folder only | Fewer sources |
+| `events` | FullEventLogView | no | Classic logs only |
+| `dnscache` | DNS cache list | no | No DNS requests |
+| `netlog` | NetworkConnectLog | yes | TCP only; polls the table |
+| `opensave` | OpenSaveFilesView | yes | |
+
+DriverView is the `drivers` applet, and DNSDataView is the `dnsquery`
+applet. Both were already in neobox.
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the

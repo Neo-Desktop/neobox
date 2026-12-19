@@ -60,21 +60,6 @@ typedef DWORD(WINAPI *ni_adapters_fn)(struct ni_adapter *, ULONG *);
 typedef DWORD(WINAPI *ni_if_fn)(struct ni_ifrow *);
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ni_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes a list of IP addresses ("a/mask, b/mask") into buf. with_mask
  * adds the subnet mask.
  */
@@ -194,17 +179,17 @@ int nb_applet_netif(int argc, char **argv)
         ni_ips(&a->gateway_list, FALSE, gw, sizeof gw);
         count++;
         if (csv) {
-            ni_csv(a->name, FALSE);
-            ni_csv(a->description, FALSE);
-            ni_csv(ni_type(a->type), FALSE);
-            ni_csv(state, FALSE);
-            ni_csv(mac, FALSE);
-            ni_csv(ips, FALSE);
-            ni_csv(gw, FALSE);
-            ni_csv(a->dhcp_enabled ? "Yes" : "No", FALSE);
-            ni_csv(speed, FALSE);
-            ni_csv(rx, FALSE);
-            ni_csv(tx, TRUE);
+            nb_csv_field(a->name, FALSE);
+            nb_csv_field(a->description, FALSE);
+            nb_csv_field(ni_type(a->type), FALSE);
+            nb_csv_field(state, FALSE);
+            nb_csv_field(mac, FALSE);
+            nb_csv_field(ips, FALSE);
+            nb_csv_field(gw, FALSE);
+            nb_csv_field(a->dhcp_enabled ? "Yes" : "No", FALSE);
+            nb_csv_field(speed, FALSE);
+            nb_csv_field(rx, FALSE);
+            nb_csv_field(tx, TRUE);
             continue;
         }
         printf("%s\n", a->description);

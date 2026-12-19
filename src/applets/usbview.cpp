@@ -150,21 +150,6 @@ static void uv_ids(const char *hw, char *vid, char *pid)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void uv_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Shows the devices under one Enum key, for example
  * "SYSTEM\CurrentControlSet\Enum\USB". enumerator is "USB" or
  * "USBSTOR".
@@ -220,17 +205,17 @@ static void uv_enum(struct uv_opts *o, const char *base, const char *enumerator)
             state = !o->present.known ? "?" : present ? "Yes" : "No";
             o->count++;
             if (o->csv) {
-                uv_csv(name[0] ? name : desc, FALSE);
-                uv_csv(desc, FALSE);
-                uv_csv(mfg, FALSE);
-                uv_csv(cls, FALSE);
-                uv_csv(service, FALSE);
-                uv_csv(vid, FALSE);
-                uv_csv(pid, FALSE);
-                uv_csv(inst, FALSE);
-                uv_csv(state, FALSE);
-                uv_csv(when, FALSE);
-                uv_csv(id, TRUE);
+                nb_csv_field(name[0] ? name : desc, FALSE);
+                nb_csv_field(desc, FALSE);
+                nb_csv_field(mfg, FALSE);
+                nb_csv_field(cls, FALSE);
+                nb_csv_field(service, FALSE);
+                nb_csv_field(vid, FALSE);
+                nb_csv_field(pid, FALSE);
+                nb_csv_field(inst, FALSE);
+                nb_csv_field(state, FALSE);
+                nb_csv_field(when, FALSE);
+                nb_csv_field(id, TRUE);
                 continue;
             }
             printf("%s\n", name[0] ? name : (desc[0] ? desc : hw));

@@ -79,21 +79,6 @@ static BOOL dv_contains(const char *text, const char *filter)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void dv_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the state of a device into buf: "OK", "Disabled", "Problem N"
  * or "Not connected". Returns TRUE if the device has a problem or if
  * the user disabled it.
@@ -192,12 +177,12 @@ int nb_applet_devices(int argc, char **argv)
             continue;
         shown++;
         if (o.csv) {
-            dv_csv(name, FALSE);
-            dv_csv(cls, FALSE);
-            dv_csv(mfg, FALSE);
-            dv_csv(svc, FALSE);
-            dv_csv(state, FALSE);
-            dv_csv(inst, TRUE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(cls, FALSE);
+            nb_csv_field(mfg, FALSE);
+            nb_csv_field(svc, FALSE);
+            nb_csv_field(state, FALSE);
+            nb_csv_field(inst, TRUE);
         } else {
             printf("%s\n", name[0] ? name : inst);
             printf("  Class: %-20s State: %s\n", cls[0] ? cls : "-", state);

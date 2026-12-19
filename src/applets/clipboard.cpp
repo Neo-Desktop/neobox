@@ -10,11 +10,17 @@
  *        clipboard -t
  *        clipboard -s text
  *        clipboard -e
+ *        clipboard -m folder [-n count] [-i ms]
  *   (none)  Show each format: the ID, the name and the size in bytes.
  *   -c      Write the format list as CSV.
  *   -t      Write the text on the clipboard to standard output.
  *   -s      Put the text on the clipboard.
  *   -e      Empty the clipboard.
+ *   -m      Watch the clipboard and save each new text (as .txt) or
+ *           picture (as .bmp) in the folder, as Clipboardic does.
+ *   -n      With -m: stop after this number of saved items.
+ *   -i      With -m: look at the clipboard at this interval. The
+ *           default is 250 ms.
  */
 #include <stdio.h>
 #include <string.h>
@@ -159,32 +165,176 @@ static int cb_list(BOOL csv)
 }
 
 /*
+ * Copies the CF_TEXT data of the open clipboard into a new buffer.
+ * *len gets the length. Returns NULL if the clipboard has no text. The
+ * caller releases the buffer with nb_free().
+ */
+static char *cb_text_copy(size_t *len)
+{
+    HANDLE h = GetClipboardData(CF_TEXT);
+    const char *text;
+    char *copy = NULL;
+
+    *len = 0;
+    if (h == NULL || (text = (const char *)GlobalLock(h)) == NULL)
+        return NULL;
+    {
+        size_t max = GlobalSize(h);
+        while (*len < max && text[*len] != '\0')
+            (*len)++;
+    }
+    copy = (char *)nb_alloc(*len + 1);
+    if (copy != NULL) {
+        memcpy(copy, text, *len);
+        copy[*len] = '\0';
+    }
+    GlobalUnlock(h);
+    return copy;
+}
+
+/*
  * Writes the CF_TEXT data of the clipboard to standard output. Returns
  * the exit code: 1 if the clipboard has no text.
  */
 static int cb_show_text(void)
 {
-    HANDLE h;
-    const char *text;
-    int rc = 1;
+    size_t len;
+    char *text;
 
     if (!cb_open())
         return 1;
-    h = GetClipboardData(CF_TEXT);
-    if (h != NULL && (text = (const char *)GlobalLock(h)) != NULL) {
-        size_t max = GlobalSize(h), len = 0;
-        while (len < max && text[len] != '\0')
-            len++;
-        fwrite(text, 1, len, stdout);
-        if (len > 0 && text[len - 1] != '\n')
-            fputc('\n', stdout);
-        GlobalUnlock(h);
-        rc = 0;
-    } else {
-        fprintf(stderr, "clipboard: the clipboard has no text\n");
-    }
+    text = cb_text_copy(&len);
     CloseClipboard();
-    return rc;
+    if (text == NULL) {
+        fprintf(stderr, "clipboard: the clipboard has no text\n");
+        return 1;
+    }
+    fwrite(text, 1, len, stdout);
+    if (len > 0 && text[len - 1] != '\n')
+        fputc('\n', stdout);
+    nb_free(text);
+    return 0;
+}
+
+/*
+ * Writes the CF_DIB data of the open clipboard to the file path as a
+ * .bmp file. Returns the size of the file, or 0 if the clipboard has
+ * no picture or the applet cannot write the file.
+ */
+static DWORD cb_save_dib(const char *path)
+{
+    HANDLE h = GetClipboardData(CF_DIB);
+    const BITMAPINFOHEADER *bi;
+    BITMAPFILEHEADER fh;
+    DWORD size, colors, written = 0;
+    HANDLE f;
+
+    if (h == NULL || (bi = (const BITMAPINFOHEADER *)GlobalLock(h)) == NULL)
+        return 0;
+    size = (DWORD)GlobalSize(h);
+    colors = bi->biClrUsed != 0 ? bi->biClrUsed : (bi->biBitCount <= 8 ? 1U << bi->biBitCount : 0);
+    if (bi->biCompression == BI_BITFIELDS && bi->biSize == sizeof *bi)
+        colors = 3;
+    memset(&fh, 0, sizeof fh);
+    fh.bfType = 0x4D42;
+    fh.bfSize = (DWORD)sizeof fh + size;
+    fh.bfOffBits = (DWORD)sizeof fh + bi->biSize + colors * 4;
+    f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f != INVALID_HANDLE_VALUE) {
+        DWORD n1 = 0, n2 = 0;
+        if (WriteFile(f, &fh, sizeof fh, &n1, NULL) && WriteFile(f, bi, size, &n2, NULL))
+            written = n1 + n2;
+        CloseHandle(f);
+    }
+    GlobalUnlock(h);
+    return written;
+}
+
+/*
+ * Returns a number that changes each time the clipboard changes. On
+ * Windows 95 and NT 4.0 (no GetClipboardSequenceNumber), the number is
+ * a sum of the text on the clipboard.
+ */
+static DWORD cb_sequence(void)
+{
+    typedef DWORD(WINAPI * seq_fn)(void);
+    static seq_fn seq = (seq_fn)(void *)nb_proc("user32.dll", "GetClipboardSequenceNumber");
+    DWORD sum = 0;
+    size_t len, i;
+    char *text;
+
+    if (seq != NULL)
+        return seq();
+    if (!cb_open())
+        return 0;
+    text = cb_text_copy(&len);
+    CloseClipboard();
+    for (i = 0; text != NULL && i < len; i++)
+        sum = sum * 31U + (BYTE)text[i];
+    nb_free(text);
+    return sum ^ (DWORD)len;
+}
+
+/*
+ * Watches the clipboard and saves each new item in folder. Stops after
+ * count items (0: until CTRL+C). Returns the exit code.
+ */
+static int cb_monitor(const char *folder, unsigned long count, unsigned long interval)
+{
+    DWORD last = cb_sequence();
+    unsigned long saved = 0, number = 1;
+
+    if (GetFileAttributesA(folder) == INVALID_FILE_ATTRIBUTES && !CreateDirectoryA(folder, NULL)) {
+        nb_win_error("clipboard", "cannot make the folder", GetLastError());
+        return 1;
+    }
+    printf("Watching the clipboard. Items go to %s\n", folder);
+    fflush(stdout);
+    while (count == 0 || saved < count) {
+        char path[MAX_PATH + 32], when[32];
+        DWORD now, bytes = 0;
+        size_t len;
+        char *text;
+        FILETIME ft;
+        ULONGLONG t;
+
+        Sleep(interval);
+        now = cb_sequence();
+        if (now == last || !cb_open())
+            continue;
+        last = now;
+        text = cb_text_copy(&len);
+        /* Use the next free number, so that a second run adds files. */
+        do {
+            _snprintf(path, sizeof path, "%s\\clip-%04lu.%s", folder, number++,
+                      text != NULL ? "txt" : "bmp");
+            path[sizeof path - 1] = '\0';
+        } while (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES);
+        if (text != NULL) {
+            if (len > 0) {
+                HANDLE f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                                       FILE_ATTRIBUTE_NORMAL, NULL);
+                if (f != INVALID_HANDLE_VALUE) {
+                    WriteFile(f, text, (DWORD)len, &bytes, NULL);
+                    CloseHandle(f);
+                }
+            }
+            nb_free(text);
+        } else {
+            bytes = cb_save_dib(path);
+        }
+        CloseClipboard();
+        if (bytes == 0)
+            continue;
+        t = nb_now();
+        ft.dwLowDateTime = (DWORD)t;
+        ft.dwHighDateTime = (DWORD)(t >> 32);
+        nb_format_filetime(&ft, when);
+        printf("%s  %s  %lu bytes\n", when, nb_base_name(path), (unsigned long)bytes);
+        fflush(stdout);
+        saved++;
+    }
+    return 0;
 }
 
 /*
@@ -241,12 +391,13 @@ static int cb_set_text(const char *text)
 int nb_applet_clipboard(int argc, char **argv)
 {
     struct nb_getopt go;
-    const char *set = NULL;
+    const char *set = NULL, *folder = NULL;
+    unsigned long count = 0, interval = 250;
     BOOL csv = FALSE, text = FALSE, empty = FALSE, bad = FALSE;
     int c, modes;
 
     memset(&go, 0, sizeof go);
-    while ((c = nb_getopt(argc, argv, "cts:e", &go)) != -1) {
+    while ((c = nb_getopt(argc, argv, "cts:em:n:i:", &go)) != -1) {
         if (c == 'c')
             csv = TRUE;
         else if (c == 't')
@@ -255,21 +406,30 @@ int nb_applet_clipboard(int argc, char **argv)
             set = go.arg;
         else if (c == 'e')
             empty = TRUE;
+        else if (c == 'm')
+            folder = go.arg;
+        else if (c == 'n' && nb_parse_ulong(go.arg, &count))
+            ;
+        else if (c == 'i' && nb_parse_ulong(go.arg, &interval) && interval >= 10)
+            ;
         else
             bad = TRUE;
     }
-    modes = (text ? 1 : 0) + (set != NULL ? 1 : 0) + (empty ? 1 : 0);
+    modes = (text ? 1 : 0) + (set != NULL ? 1 : 0) + (empty ? 1 : 0) + (folder != NULL ? 1 : 0);
     if (bad || go.index < argc || modes > 1 || (csv && modes > 0)) {
-        fprintf(stderr, "Usage: clipboard [-c] | -t | -s text | -e\n"
+        fprintf(stderr, "Usage: clipboard [-c] | -t | -s text | -e | -m folder [-n count] [-i ms]\n"
                         "  -c  Write the format list as CSV.\n"
                         "  -t  Write the text on the clipboard.\n"
                         "  -s  Put the text on the clipboard.\n"
-                        "  -e  Empty the clipboard.\n");
+                        "  -e  Empty the clipboard.\n"
+                        "  -m  Save each new clipboard item in the folder.\n");
         return 2;
     }
     if (text)
         return cb_show_text();
     if (set != NULL || empty)
         return cb_set_text(set);
+    if (folder != NULL)
+        return cb_monitor(folder, count, interval);
     return cb_list(csv);
 }

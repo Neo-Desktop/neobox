@@ -199,21 +199,6 @@ static BOOL sx_blocked(const char *clsid)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void sx_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Disables (block is TRUE) or enables a shell extension with the
  * Blocked key. Returns the exit code.
  */
@@ -331,13 +316,13 @@ int nb_applet_shellext(int argc, char **argv)
         blocked = sx_blocked(e->clsid);
         shown++;
         if (s.csv) {
-            sx_csv(e->name, FALSE);
-            sx_csv(e->types, FALSE);
-            sx_csv(e->clsid, FALSE);
-            sx_csv(path, FALSE);
-            sx_csv(company, FALSE);
-            sx_csv(description, FALSE);
-            sx_csv(blocked ? "Yes" : "No", TRUE);
+            nb_csv_field(e->name, FALSE);
+            nb_csv_field(e->types, FALSE);
+            nb_csv_field(e->clsid, FALSE);
+            nb_csv_field(path, FALSE);
+            nb_csv_field(company, FALSE);
+            nb_csv_field(description, FALSE);
+            nb_csv_field(blocked ? "Yes" : "No", TRUE);
             continue;
         }
         printf("%s%s\n", e->name, blocked ? "  [disabled]" : "");

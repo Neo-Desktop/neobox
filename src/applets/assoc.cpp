@@ -125,33 +125,18 @@ static BOOL as_read(const char *ext, struct as_info *a)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void as_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the data of one extension.
  */
 static void as_show(struct as_opts *o, const struct as_info *a)
 {
     if (o->csv) {
-        as_csv(a->ext, FALSE);
-        as_csv(a->progid, FALSE);
-        as_csv(a->desc, FALSE);
-        as_csv(a->mime, FALSE);
-        as_csv(a->perceived, FALSE);
-        as_csv(a->verb, FALSE);
-        as_csv(a->command, TRUE);
+        nb_csv_field(a->ext, FALSE);
+        nb_csv_field(a->progid, FALSE);
+        nb_csv_field(a->desc, FALSE);
+        nb_csv_field(a->mime, FALSE);
+        nb_csv_field(a->perceived, FALSE);
+        nb_csv_field(a->verb, FALSE);
+        nb_csv_field(a->command, TRUE);
     } else {
         printf("%s", a->ext);
         if (a->progid[0] != '\0')

@@ -65,21 +65,6 @@ static BOOL dr_has(const char *text, const char *needle)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void dr_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the usage text.
  */
 static void dr_usage(void)
@@ -164,12 +149,12 @@ int nb_applet_drivers(int argc, char **argv)
             nb_version_string(path, "FileDescription", desc, sizeof desc);
         }
         if (csv) {
-            dr_csv(name, FALSE);
-            dr_csv(addr, FALSE);
-            dr_csv(path, FALSE);
-            dr_csv(ver, FALSE);
-            dr_csv(company, FALSE);
-            dr_csv(desc, TRUE);
+            nb_csv_field(name, FALSE);
+            nb_csv_field(addr, FALSE);
+            nb_csv_field(path, FALSE);
+            nb_csv_field(ver, FALSE);
+            nb_csv_field(company, FALSE);
+            nb_csv_field(desc, TRUE);
         } else if (verbose) {
             printf("%-24s %-18s %-16.16s %-24.24s %s\n", name, addr, ver, company, path);
         } else {

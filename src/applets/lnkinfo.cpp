@@ -56,21 +56,6 @@ static void lk_hotkey(WORD hk, char *buf)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void lk_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Returns TRUE if the target of a shortcut exists. A target that is
  * empty, a URL or a network path counts as present.
  */
@@ -113,17 +98,17 @@ static void lk_file(struct lk_opts *o, const char *path)
         char icon[MAX_PATH + 16] = "";
         if (k.icon[0] != '\0')
             snprintf(icon, sizeof icon, "%s,%d", k.icon, k.icon_index);
-        lk_csv(path, FALSE);
-        lk_csv(k.target, FALSE);
-        lk_csv(k.args, FALSE);
-        lk_csv(k.workdir, FALSE);
-        lk_csv(k.desc, FALSE);
-        lk_csv(icon, FALSE);
-        lk_csv(hotkey, FALSE);
-        lk_csv(run, FALSE);
-        lk_csv(fsize, FALSE);
-        lk_csv(when, FALSE);
-        lk_csv(exists ? "Yes" : "No", TRUE);
+        nb_csv_field(path, FALSE);
+        nb_csv_field(k.target, FALSE);
+        nb_csv_field(k.args, FALSE);
+        nb_csv_field(k.workdir, FALSE);
+        nb_csv_field(k.desc, FALSE);
+        nb_csv_field(icon, FALSE);
+        nb_csv_field(hotkey, FALSE);
+        nb_csv_field(run, FALSE);
+        nb_csv_field(fsize, FALSE);
+        nb_csv_field(when, FALSE);
+        nb_csv_field(exists ? "Yes" : "No", TRUE);
     } else {
         printf("%s\n", path);
         printf("    Target:      %s%s\n", k.target, exists ? "" : "  (missing)");

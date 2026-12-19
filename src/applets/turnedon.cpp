@@ -20,11 +20,8 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbevt.h"
 #include "../lib/nbutil.h"
-
-typedef HANDLE(WINAPI *to_open_fn)(const char *, const char *);
-typedef BOOL(WINAPI *to_read_fn)(HANDLE, DWORD, DWORD, void *, DWORD, DWORD *, DWORD *);
-typedef BOOL(WINAPI *to_close_fn)(HANDLE);
 
 /* One period from a start to a shut down. */
 struct to_period {
@@ -41,31 +38,6 @@ struct to_state {
     BOOL open;          /* TRUE if the last period has no shut down yet. */
     char pending_by[160];
 };
-
-/*
- * Returns the source name of an event record. The name follows the
- * fixed part of the record.
- */
-static const char *to_source(const EVENTLOGRECORD *r)
-{
-    return (const char *)(r + 1);
-}
-
-/*
- * Returns string number index of an event record, or "" if the record
- * has fewer strings.
- */
-static const char *to_string(const EVENTLOGRECORD *r, int index)
-{
-    const char *s = (const char *)r + r->StringOffset;
-    int i;
-
-    if (index >= r->NumStrings)
-        return "";
-    for (i = 0; i < index; i++)
-        s += strlen(s) + 1;
-    return s;
-}
 
 /*
  * Adds a new period that starts at the time start. Returns FALSE if
@@ -96,12 +68,12 @@ static BOOL to_add(struct to_state *st, DWORD start)
 static void to_record(struct to_state *st, const EVENTLOGRECORD *r)
 {
     DWORD id = r->EventID & 0xFFFF;
-    const char *src = to_source(r);
+    const char *src = nb_evt_source(r);
 
     if (id == 1074 && lstrcmpiA(src, "USER32") == 0) {
         /* Strings: process, computer, reason, code, type, comment, user. */
-        snprintf(st->pending_by, sizeof st->pending_by, "%s (%s)", to_string(r, 0),
-                 to_string(r, 6));
+        snprintf(st->pending_by, sizeof st->pending_by, "%s (%s)", nb_evt_string(r, 0),
+                 nb_evt_string(r, 6));
         return;
     }
     if (lstrcmpiA(src, "EventLog") != 0)
@@ -148,18 +120,12 @@ static void to_time(DWORD secs, char *buf)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
+ * Walk function: adds one record to the periods. Called by nb_evt_walk.
  */
-static void to_csv(const char *text, BOOL last)
+static BOOL to_walk(void *ctx, const EVENTLOGRECORD *r)
 {
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
+    to_record((struct to_state *)ctx, r);
+    return TRUE;
 }
 
 /*
@@ -167,16 +133,11 @@ static void to_csv(const char *text, BOOL last)
  */
 int nb_applet_turnedon(int argc, char **argv)
 {
-    to_open_fn open_log = (to_open_fn)(void *)nb_proc("advapi32.dll", "OpenEventLogA");
-    to_read_fn read_log = (to_read_fn)(void *)nb_proc("advapi32.dll", "ReadEventLogA");
-    to_close_fn close_log = (to_close_fn)(void *)nb_proc("advapi32.dll", "CloseEventLog");
     struct to_state st;
     struct nb_getopt go;
     unsigned long limit = 0;
     BOOL csv = FALSE;
-    DWORD size = 64 * 1024, got, need, i, first;
-    BYTE *buf;
-    HANDLE log;
+    DWORD err, i, first;
     int c;
 
     memset(&go, 0, sizeof go);
@@ -194,37 +155,17 @@ int nb_applet_turnedon(int argc, char **argv)
         fprintf(stderr, "Usage: turnedon [-n count] [-c]\n");
         return 2;
     }
-    if (open_log == NULL || read_log == NULL || close_log == NULL || nb_is_win9x()) {
+    if (!nb_evt_available()) {
         fprintf(stderr, "turnedon: this version of Windows has no event log\n");
         return 1;
     }
-    log = open_log(NULL, "System");
-    if (log == NULL) {
-        nb_win_error("turnedon", "cannot open the System event log", GetLastError());
+    memset(&st, 0, sizeof st);
+    err = nb_evt_walk(NULL, "System", TRUE, 0, to_walk, &st);
+    if (err != ERROR_SUCCESS) {
+        nb_win_error("turnedon", "cannot read the System event log", err);
+        nb_free(st.list);
         return 1;
     }
-    memset(&st, 0, sizeof st);
-    buf = (BYTE *)nb_alloc(size);
-    while (buf != NULL) {
-        BYTE *p;
-        if (!read_log(log, EVENTLOG_SEQUENTIAL_READ | EVENTLOG_FORWARDS_READ, 0, buf, size, &got,
-                      &need)) {
-            if (GetLastError() == ERROR_INSUFFICIENT_BUFFER && need > size) {
-                BYTE *more = (BYTE *)nb_realloc(buf, need);
-                if (more == NULL)
-                    break;
-                buf = more;
-                size = need;
-                continue;
-            }
-            break;
-        }
-        for (p = buf; p < buf + got && ((EVENTLOGRECORD *)p)->Length > 0;
-             p += ((EVENTLOGRECORD *)p)->Length)
-            to_record(&st, (const EVENTLOGRECORD *)p);
-    }
-    nb_free(buf);
-    close_log(log);
 
     first = limit != 0 && st.count > limit ? st.count - (DWORD)limit : 0;
     if (csv)
@@ -244,11 +185,11 @@ int nb_applet_turnedon(int argc, char **argv)
         if (type[0] == '\0' && i == st.count - 1)
             type = "Still on";
         if (csv) {
-            to_csv(on, FALSE);
-            to_csv(off, FALSE);
-            to_csv(span, FALSE);
-            to_csv(type, FALSE);
-            to_csv(p->by, TRUE);
+            nb_csv_field(on, FALSE);
+            nb_csv_field(off, FALSE);
+            nb_csv_field(span, FALSE);
+            nb_csv_field(type, FALSE);
+            nb_csv_field(p->by, TRUE);
         } else {
             printf("%-20s %-20s %-14s %-11s %s\n", on, off[0] != '\0' ? off : "-", span, type,
                    p->by);

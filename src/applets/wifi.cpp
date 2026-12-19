@@ -113,21 +113,6 @@ static const char *wf_phy(int t)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void wf_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Writes the access points of one BSS list. adapter is the name of the
  * adapter. Returns the number of access points.
  */
@@ -151,15 +136,15 @@ static unsigned long wf_show(const struct wf_bss_list *l, const char *adapter, B
         if (ch != 0)
             wsprintfA(chan, "%u", ch);
         if (csv) {
-            wf_csv(ssid, FALSE);
-            wf_csv(mac, FALSE);
-            wf_csv(rssi, FALSE);
-            wf_csv(quality, FALSE);
-            wf_csv(chan, FALSE);
-            wf_csv(band, FALSE);
-            wf_csv(wf_phy(b->phy_type), FALSE);
-            wf_csv((b->capability & 0x10) != 0 ? "Yes" : "No", FALSE);
-            wf_csv(adapter, TRUE);
+            nb_csv_field(ssid, FALSE);
+            nb_csv_field(mac, FALSE);
+            nb_csv_field(rssi, FALSE);
+            nb_csv_field(quality, FALSE);
+            nb_csv_field(chan, FALSE);
+            nb_csv_field(band, FALSE);
+            nb_csv_field(wf_phy(b->phy_type), FALSE);
+            nb_csv_field((b->capability & 0x10) != 0 ? "Yes" : "No", FALSE);
+            nb_csv_field(adapter, TRUE);
         } else {
             printf("%-32s %s %5s dBm %3s%% %4s %-8s %-9s %s\n", ssid[0] != '\0' ? ssid : "(hidden)",
                    mac, rssi, quality, chan, band, wf_phy(b->phy_type),

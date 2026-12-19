@@ -181,21 +181,6 @@ static BOOL ac_has(const char *text, const char *needle)
 }
 
 /*
- * Writes a CSV field: in quotes, with each quote doubled.
- */
-static void ac_csv(const char *text, BOOL last)
-{
-    putchar('"');
-    for (; *text != '\0'; text++) {
-        if (*text == '"')
-            putchar('"');
-        putchar(*text);
-    }
-    putchar('"');
-    putchar(last ? '\n' : ',');
-}
-
-/*
  * Shows the report in the file path.
  */
 static void ac_file(struct ac_opts *o, const char *path)
@@ -210,15 +195,15 @@ static void ac_file(struct ac_opts *o, const char *path)
     if (o->filter != NULL && !ac_has(r.app, o->filter))
         return;
     if (o->csv) {
-        ac_csv(r.event, FALSE);
-        ac_csv(r.time, FALSE);
-        ac_csv(r.app, FALSE);
-        ac_csv(r.version, FALSE);
-        ac_csv(r.module, FALSE);
-        ac_csv(r.code, FALSE);
-        ac_csv(r.offset, FALSE);
-        ac_csv(r.path, FALSE);
-        ac_csv(path, TRUE);
+        nb_csv_field(r.event, FALSE);
+        nb_csv_field(r.time, FALSE);
+        nb_csv_field(r.app, FALSE);
+        nb_csv_field(r.version, FALSE);
+        nb_csv_field(r.module, FALSE);
+        nb_csv_field(r.code, FALSE);
+        nb_csv_field(r.offset, FALSE);
+        nb_csv_field(r.path, FALSE);
+        nb_csv_field(path, TRUE);
     } else {
         printf("%s  %s  %s\n", r.time, r.event, r.app[0] != '\0' ? r.app : "(unknown)");
         if (r.version[0] != '\0')
