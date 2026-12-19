@@ -68,6 +68,7 @@ static const struct nb_gui_app nb_gui_apps[] = {
     {"dd", NB_GUI_MANUAL},
     {"desktops", NB_GUI_CSV},
     {"devices", NB_GUI_CSV},
+    {"dig", NB_GUI_MANUAL},
     {"disk2vhd", NB_GUI_MANUAL},
     {"diskmap", NB_GUI_MANUAL},
     {"dnscache", NB_GUI_CSV},

@@ -84,13 +84,14 @@ The other applets show text.
 Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
-accesschk, accessenum, bwtest, cat, contig, cpustres, dd, disk2vhd,
-diskmap, dnsquery, du, efsdump, exec, exports, findfiles, findlinks,
-hashfiles, heaps, hex2dec, junction, kill, kmon, lnkinfo, movefile,
-nc, netfile, netlog, notmyfault, passwd, ping, pinginfo, procdump, regdelnull,
-regfind, regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck,
-streams, strings, suspend, sync, testlimit, top, vmmap, wakeonlan,
-watch, watchdir, which, whois, wincmd, wmi.
+accesschk, accessenum, bwtest, cat, contig, cpustres, dd, dig,
+disk2vhd, diskmap, dnsquery, du, efsdump, exec, exports, findfiles,
+findlinks, hashfiles, heaps, hex2dec, junction, kill, kmon, lnkinfo,
+movefile, nc, netfile, netlog, notmyfault, passwd, ping, pinginfo,
+procdump, regdelnull, regfind, regjump, regsnap, resources, ru,
+sdelete, shutdown, sigcheck, streams, strings, suspend, sync,
+testlimit, top, vmmap, wakeonlan, watch, watchdir, which, whois,
+wincmd, wmi.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

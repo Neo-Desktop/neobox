@@ -38,6 +38,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `dd` | Copies data between files and devices in blocks, with Linux and Windows device names | All (raw disks: NT 4.0 and later) |
 | `desktops` | Shows the desktops, makes a desktop and switches between desktops, also with hot keys | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
+| `dig` | Asks a DNS server for records and shows the full answer, as dig does on Linux | All |
 | `disk2vhd` | Copies a disk, a volume or a disk image into a dynamic or fixed VHD file | NT 4.0 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `diskmap` | Shows the cluster map of a volume and the fragments of a file | NT 4.0 and later |
@@ -597,6 +598,43 @@ For each device, the applet shows the name, the class, the
 manufacturer, the driver service, the state and the device instance ID.
 The state is `OK`, `Disabled`, `Problem N` (the Device Manager problem
 code) or `Not connected`.
+
+## dig
+
+    dig [@server] [-t type] [-c class] [-x address] [-p port] [+option ...] [name] [type] [class]
+
+| Option | Function |
+| --- | --- |
+| `@server` | The DNS server: an IPv4 address or a host name. The default is the DNS servers of Windows. |
+| `-t` | The record type, for example `A`, `MX`, `TXT` or `TYPE65`. The default is `A`. Without a name, dig asks for the `NS` records of the root. |
+| `-c` | The class: `IN`, `CH`, `HS` or `ANY`. The default is `IN`. |
+| `-x` | Reverse lookup of an IPv4 or IPv6 address (type `PTR`). |
+| `-p` | The server port. The default is 53. |
+| `+short` | Shows only the record data of the answer. |
+| `+[no]tcp`, `+[no]vc` | Uses TCP. |
+| `+[no]recurse` | Sets the recursion desired flag. The default is on. |
+| `+[no]edns` | Adds an EDNS OPT record. The default is on. |
+| `+[no]dnssec` | Sets the DNSSEC OK flag. |
+| `+bufsize=N` | The EDNS UDP size, 512 to 4096. The default is 1232. |
+| `+time=N` | Waits N seconds for each try. The default is 5. |
+| `+tries=N`, `+retry=N` | The number of tries for each server. The default is 3. |
+| `+[no]all`, `+[no]cmd`, `+[no]comments`, `+[no]question`, `+[no]answer`, `+[no]authority`, `+[no]additional`, `+[no]stats` | Shows or hides parts of the output. |
+
+The applet makes the DNS messages itself. It uses only Windows Sockets
+1.1, thus it operates on Windows 95. It does not use the hosts file or
+the DNS cache of Windows. If a UDP answer has the TC flag, the applet
+sends the query again over TCP.
+
+The applet shows A, AAAA, NS, CNAME, PTR, DNAME, MX, SOA, TXT, SPF,
+HINFO, SRV, CAA, DS, DNSKEY, RRSIG and NSEC records in zone file
+format. It shows other types in the generic format of RFC 3597.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | An answer arrived, also with NXDOMAIN or SERVFAIL. |
+| 1 | An error, for example a message that is not valid. |
+| 2 | Incorrect options. |
+| 9 | No server answered. |
 
 ## disk2vhd
 

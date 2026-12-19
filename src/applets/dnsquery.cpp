@@ -8,7 +8,7 @@
  * Usage: dnsquery [-t type] [-s server] [-w] name
  *   -t  The record type: A, AAAA, CNAME, MX, NS, PTR, SOA, SRV, TXT or
  *       ANY. The default is A. For an IPv4 address and type PTR, the
- *       applet makes the in-addr.arpa name.
+ *       applet makes the in-addr.arpa name (ip6.arpa for IPv6).
  *   -s  Ask this DNS server (an IPv4 address), not the servers of
  *       Windows.
  *   -w  Do not use the DNS cache or the hosts file.
@@ -22,21 +22,13 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbdns.h"
 #include "../lib/nbutil.h"
 
 #define DQ_FREE_RECORD_LIST 1
 #define DQ_BYPASS_CACHE 0x00000008
 #define DQ_NO_HOSTS_FILE 0x00000040
 #define DQ_WIRE_ONLY 0x00000100
-
-/* The record types that the applet knows. */
-static const struct {
-    const char *name;
-    WORD type;
-} dq_types[] = {
-    {"A", 1},    {"NS", 2},    {"CNAME", 5}, {"SOA", 6},     {"PTR", 12},
-    {"MX", 15},  {"TXT", 16},  {"AAAA", 28}, {"SRV", 33},    {"ANY", 255},
-};
 
 /* DNS_RECORDA, with the data types that the applet shows. */
 struct dq_record {
@@ -79,19 +71,6 @@ struct dq_servers {
 
 typedef LONG(WINAPI *dq_query_fn)(const char *, WORD, DWORD, void *, struct dq_record **, void *);
 typedef void(WINAPI *dq_free_fn)(struct dq_record *, int);
-
-/*
- * Returns the name of a record type, or NULL if the type is not known.
- */
-static const char *dq_type_name(WORD type)
-{
-    size_t i;
-
-    for (i = 0; i < sizeof dq_types / sizeof dq_types[0]; i++)
-        if (dq_types[i].type == type)
-            return dq_types[i].name;
-    return NULL;
-}
 
 /*
  * Parses an IPv4 address "a.b.c.d" into four bytes. Returns TRUE if the
@@ -224,17 +203,13 @@ int nb_applet_dnsquery(int argc, char **argv)
     BOOL bad = FALSE;
     BYTE ip[4];
     LONG rc;
-    size_t i;
     int c;
 
     memset(&go, 0, sizeof go);
     while ((c = nb_getopt(argc, argv, "t:s:w", &go)) != -1) {
         switch (c) {
         case 't':
-            type = 0;
-            for (i = 0; i < sizeof dq_types / sizeof dq_types[0]; i++)
-                if (lstrcmpiA(go.arg, dq_types[i].name) == 0)
-                    type = dq_types[i].type;
+            type = nb_dns_type_value(go.arg);
             if (type == 0) {
                 fprintf(stderr, "dnsquery: unknown record type %s\n", go.arg);
                 return 2;
@@ -250,8 +225,11 @@ int nb_applet_dnsquery(int argc, char **argv)
         return 2;
     }
     lstrcpynA(name, argv[go.index], sizeof name);
-    if (type == 12 && dq_ipv4(name, ip))
-        snprintf(name, sizeof name, "%u.%u.%u.%u.in-addr.arpa", ip[3], ip[2], ip[1], ip[0]);
+    if (type == 12) {
+        char rev[100];
+        if (nb_dns_reverse(name, rev, sizeof rev))
+            lstrcpynA(name, rev, sizeof name);
+    }
     memset(&servers, 0, sizeof servers);
     if (server != NULL) {
         if (!dq_ipv4(server, ip)) {
@@ -277,11 +255,7 @@ int nb_applet_dnsquery(int argc, char **argv)
     printf("%-40s %-6s %8s  %s\n", "Name", "Type", "TTL", "Data");
     for (r = list; r != NULL; r = r->next) {
         char data[1024], tname[16];
-        const char *t = dq_type_name(r->type);
-        if (t == NULL) {
-            wsprintfA(tname, "%u", r->type);
-            t = tname;
-        }
+        const char *t = nb_dns_type_name(r->type, tname);
         dq_data(r, data, sizeof data);
         printf("%-40s %-6s %8lu  %s\n", r->name != NULL ? r->name : "", t,
                (unsigned long)r->ttl, data);

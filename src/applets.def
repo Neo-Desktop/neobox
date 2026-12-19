@@ -81,6 +81,9 @@ NB_APPLET(desktops, NB_OS_NT, "Show, make and switch desktops, with hot keys")
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
 #endif
+#ifdef NB_WITH_dig
+NB_APPLET(dig, NB_OS_ALL, "Ask a DNS server for records and show the full answer, as dig does")
+#endif
 #ifdef NB_WITH_disk2vhd
 NB_APPLET(disk2vhd, NB_OS_NT, "Copy a disk or a volume into a VHD file")
 #endif

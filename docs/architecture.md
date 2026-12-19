@@ -323,7 +323,7 @@ applet. Both were already in neobox.
 | `disk2vhd` | Disk2vhd | no | VHD only (no VHDX); no own shadow copy |
 | `desktops -h` | Desktops | no | ALT+1 to ALT+4; no tray icon |
 
-### Phase 16: the neobox kernel driver (in progress)
+### Phase 16: the neobox kernel driver and dig (in progress)
 
 | Item | Source | 9x | Notes |
 | --- | --- | --- | --- |
@@ -332,6 +332,7 @@ applet. Both were already in neobox.
 | `notmyfault` | NotMyFault | no | Bug checks, hang and pool leak |
 | `kmon` | Process Monitor and Sysmon | no | Process, image, thread and registry events; no file events |
 | `sensors -k` | Core Temp | no | Intel processors only |
+| `dig` | BIND dig | yes | Own DNS messages over UDP and TCP; IPv4 servers only |
 
 ### Not included
 
@@ -356,6 +357,7 @@ antivirus programs could block the full program.
 | `src/lib/nbsec.cpp` | SID functions that operate on NT 3.1 and later |
 | `src/lib/nbhash.cpp` | MD5, SHA-1 and SHA-256 |
 | `src/lib/nblnk.cpp` | Reader for shortcut (.lnk) files |
+| `src/lib/nbdns.cpp` | Makes and reads DNS messages, and sends them over UDP and TCP |
 | `src/lib/nbkdrv.cpp` | Loads, opens and unloads the neobox kernel driver |
 | `drivers/nbkrnl.c` | The neobox kernel driver |
 | `drivers/nbkioctl.h` | The control codes and structures that the driver and the applets share |

@@ -23,6 +23,7 @@ list(SORT NEOBOX_ALL_APPLETS)
 # advapi32. Other DLLs are loaded at run time.
 set(NEOBOX_LIBS_ping wsock32)
 set(NEOBOX_LIBS_whois wsock32)
+set(NEOBOX_LIBS_dig wsock32)
 set(NEOBOX_LIBS_dnsquery wsock32)
 set(NEOBOX_LIBS_wakeonlan wsock32)
 set(NEOBOX_LIBS_arp wsock32)
