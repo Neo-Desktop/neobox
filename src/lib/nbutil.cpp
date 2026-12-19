@@ -364,6 +364,9 @@ int nb_getopt(int argc, char **argv, const char *spec, struct nb_getopt *st)
         if (st->pos == 0) {
             if ((a[0] != '-' && a[0] != '/') || a[1] == '\0')
                 return -1;
+            /* "/dev/sda" and "/tmp/x" are Linux-style paths, not options. */
+            if (a[0] == '/' && strchr(a + 1, '/') != NULL)
+                return -1;
             if (strcmp(a, "--") == 0) {
                 st->index++;
                 return -1;

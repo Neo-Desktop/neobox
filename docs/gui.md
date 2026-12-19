@@ -68,13 +68,13 @@ These applets show a list. The window adds the option `-c`
 (CSV output) to their arguments. The first CSV row gives the column
 names.
 
-accessenum, activity, appcrash, arp, assoc, autoruns, bginfo,
-bluetooth, bsod, clipboard, desktops, devices, dnscache, drivers,
-drives, du, events, executed, exports, findfiles, folders, fonts,
-gdiview, hashfiles, heaps, lnkinfo, loadorder, logonsessions, lsblk,
-lspci, lsusb, monitors, netif, netlog, netres, opensave, pinginfo,
-ports, recent, regfind, regsnap, resources, routes, ru, sensors,
-shares, shellext, sigcheck, smart, sound, systray, turnedon,
+accessenum, activity, adexplorer, appcrash, arp, assoc, autoruns,
+bginfo, bluetooth, bsod, clipboard, desktops, devices, dnscache,
+drivers, drives, du, events, executed, exports, findfiles, folders,
+fonts, gdiview, hashfiles, heaps, lnkinfo, loadorder, logonsessions,
+lsblk, lspci, lsusb, monitors, netif, netlog, netres, opensave,
+pinginfo, ports, recent, regfind, regsnap, resources, routes, ru,
+sensors, shares, shellext, sigcheck, smart, sound, systray, turnedon,
 uninstall, updates, usbview, vmmap, volumeid, watchdir, wifi, windows,
 wmi.
 
@@ -83,13 +83,13 @@ The other applets show text.
 Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
-accesschk, accessenum, cat, contig, dd, diskmap, dnsquery, du,
-efsdump, exec, exports, findfiles, findlinks, hashfiles, heaps,
-hex2dec, junction, kill, lnkinfo, movefile, nc, netfile, netlog,
-passwd, ping, pinginfo, procdump, regdelnull, regfind, regjump,
-regsnap, resources, ru, sdelete, shutdown, sigcheck, streams, strings,
-suspend, sync, top, vmmap, wakeonlan, watch, watchdir, which, whois,
-wincmd, wmi.
+accesschk, accessenum, bwtest, cat, contig, cpustres, dd, disk2vhd,
+diskmap, dnsquery, du, efsdump, exec, exports, findfiles, findlinks,
+hashfiles, heaps, hex2dec, junction, kill, lnkinfo, movefile, nc,
+netfile, netlog, passwd, ping, pinginfo, procdump, regdelnull,
+regfind, regjump, regsnap, resources, ru, sdelete, shutdown, sigcheck,
+streams, strings, suspend, sync, testlimit, top, vmmap, wakeonlan,
+watch, watchdir, which, whois, wincmd, wmi.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

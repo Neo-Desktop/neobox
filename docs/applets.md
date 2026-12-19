@@ -17,6 +17,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
 | `activity` | Shows what occurred on the computer, from the event logs and other traces, in the order of time | All (event logs: NT) |
+| `adexplorer` | Browses and searches Active Directory or another LDAP directory | 2000 and later (9x and NT 4.0 with the AD client) |
 | `appcrash` | Shows the crash reports of Windows Error Reporting | Vista and later |
 | `arp` | Shows the ARP table, or scans a subnet for computers that answer | 98, NT 4.0 SP4 and later (scan: 2000 and later) |
 | `assoc` | Shows the file types and their programs | All |
@@ -25,16 +26,19 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `bginfo` | Shows the data of this computer, or writes it onto the wallpaper | All (JPEG wallpapers: 98, NT 4.0 and later) |
 | `bluetooth` | Shows the Bluetooth radios and devices | XP SP2 and later |
 | `bsod` | Shows the crash dumps of blue screens | All (the dumps come from the NT family) |
+| `bwtest` | Measures the TCP bandwidth between two computers that run neobox | All |
 | `cacheset` | Shows and sets the size of the file system cache | NT (set: Vista and later) |
 | `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
 | `clipboard` | Shows the clipboard formats, reads, sets or empties the clipboard text, or saves each new item | All |
 | `clockres` | Shows the resolution of the system timer | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
+| `cpustres` | Puts a load on the processors with busy threads | All |
 | `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
 | `dd` | Copies data between files and devices in blocks, with Linux and Windows device names | All (raw disks: NT 4.0 and later) |
-| `desktops` | Shows the desktops, makes a desktop and switches between desktops | NT |
+| `desktops` | Shows the desktops, makes a desktop and switches between desktops, also with hot keys | NT |
 | `devices` | Shows the devices and their state | 98, 2000 and later |
+| `disk2vhd` | Copies a disk, a volume or a disk image into a dynamic or fixed VHD file | NT 4.0 and later |
 | `diskext` | Shows the disk areas of each volume | 2000 and later |
 | `diskmap` | Shows the cluster map of a volume and the fragments of a file | NT 4.0 and later |
 | `dnscache` | Shows the names in the DNS cache and their records, or empties the cache | 2000 and later |
@@ -111,6 +115,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `sync` | Writes the cached data of drives to the disk | NT (9x: no operation) |
 | `systray` | Shows the icons of the notification area | XP and later |
 | `taskmgr` | Opens the task manager window | All |
+| `testlimit` | Makes memory, threads, handles, GDI, USER or process objects until Windows refuses one | All |
 | `top` | Shows the busiest processes and updates the list | All |
 | `tree` | Shows the folders and files of a folder as a tree | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
@@ -195,6 +200,27 @@ The applet reads these sources:
 | Prefetch folder | Programs that ran (administrator only, XP and later) |
 
 The `executed` applet shows more data about the programs that ran.
+
+## adexplorer
+
+    adexplorer [-s server] [-b base] [-f filter] [-a attr,...] [-o | -t] [-n count] [-c]
+    adexplorer -r [-s server]
+
+| Option | Function |
+| --- | --- |
+| `-s` | The domain controller or LDAP server. The default is a domain controller of this domain. |
+| `-b` | The object to start at, as a distinguished name. The default is the domain. |
+| `-f` | An LDAP filter. The default is `(objectClass=*)`. |
+| `-a` | The attributes to show. The default is `name,objectClass`. `*` shows all attributes. |
+| `-o` | Shows only the base object. |
+| `-t` | Searches the full tree under the base. The default is the children of the base. |
+| `-n` | Shows at most this number of objects. The default is 1000. |
+| `-c` | Writes CSV, with one row for each value. |
+| `-r` | Shows the root object (RootDSE) of the server. |
+
+The applet signs in as the current user. It reads the directory and
+does not change it. Values that are not text show as hexadecimal
+bytes. `objectGUID` shows as a GUID.
 
 ## appcrash
 
@@ -340,6 +366,24 @@ stack, so it does not show the driver that caused the crash. You can
 copy dump files from another computer and examine them on any version
 of Windows.
 
+## bwtest
+
+    bwtest -s [-p port] [-1]
+    bwtest [-n size] [-l buffer] [-r] [-p port] host
+
+| Option | Function |
+| --- | --- |
+| `-s` | Server: waits for tests. The default port is 7777. |
+| `-1` | With `-s`: stops after one test. |
+| `-n` | The number of bytes, with the suffix `K`, `M` or `G`. The default is 100M. |
+| `-l` | The size of each send. The default is 64K. The maximum is 4M. |
+| `-r` | Receives from the server. The default is to send to the server. |
+| `-p` | The TCP port. |
+
+Start `bwtest -s` on one computer, then `bwtest host` on the other
+computer. Both sides write the bytes, the time and the speed. Open the
+port in the firewall of the server.
+
 ## cacheset
 
     cacheset [-c | min-kb max-kb]
@@ -436,6 +480,20 @@ is one logical processor. A processor without the CPUID instruction
 (a 386 or an early 486) shows only a note. The cores and the caches
 need Windows XP SP3 or later.
 
+## cpustres
+
+    cpustres [-t threads] [-l percent] [-d seconds] [-p priority]
+
+| Option | Function |
+| --- | --- |
+| `-t` | The number of busy threads. The default is the number of logical processors. |
+| `-l` | The load of each thread, 1 to 100 percent. The default is 100. CPU Stress uses 25 (low), 50 (medium) and 75 (busy). |
+| `-d` | Stops after this number of seconds. The default is until CTRL+C. |
+| `-p` | The thread priority: `idle`, `low`, `normal`, `high` or `max`. |
+
+Each thread is busy for the given part of each 100 ms period, and
+sleeps for the remainder.
+
 ## dbgview
 
     dbgview [-g] [-t seconds] [-n count] [-p pid] [text]
@@ -502,6 +560,8 @@ standard error, as dd on Linux does.
     desktops [-c]
     desktops -n name [-k] [command]
     desktops -s name
+    desktops -h [-x]
+    desktops -q
 
 | Option | Function |
 | --- | --- |
@@ -510,6 +570,9 @@ standard error, as dd on Linux does.
 | `-n` | Makes the desktop `name`, starts the command on it and switches to it. The default command is `cmd.exe`. |
 | `-k` | With `-n`: does not switch to the new desktop. |
 | `-s` | Switches to the desktop `name`. |
+| `-h` | Hot key mode. Makes four desktops (`Default`, `Desktop2`, `Desktop3` and `Desktop4`) and starts Explorer on each new desktop. ALT+1 to ALT+4 then switch between them. |
+| `-x` | With `-h`: does not start Explorer on the new desktops. |
+| `-q` | Stops the hot key mode on all four desktops. |
 
 The list marks the desktop of the applet with "current". It marks the
 desktop that gets the keyboard and the mouse with "input". The usual
@@ -531,6 +594,29 @@ For each device, the applet shows the name, the class, the
 manufacturer, the driver service, the state and the device instance ID.
 The state is `OK`, `Disabled`, `Problem N` (the Device Manager problem
 code) or `Not connected`.
+
+## disk2vhd
+
+    disk2vhd [-f] [-o] [-q] source file.vhd
+
+| Option | Function |
+| --- | --- |
+| `-f` | Makes a fixed VHD. The default is a dynamic VHD, which does not store empty 2 MB blocks. |
+| `-o` | Replaces the file if it exists. |
+| `-q` | Does not show the progress. |
+
+The source can be a disk (`/dev/sda` or `\\.\PhysicalDrive0`), a
+volume (`C:` or `\\.\C:`), a shadow copy
+(`\\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy1`) or a disk image
+file. For a volume, the VHD gets a partition table with one partition
+that starts at 2 MB.
+
+To read disks and volumes, the applet must run as an administrator.
+The applet does not make a shadow copy. If programs change a volume
+during the copy, the copy is not consistent. Make a shadow copy first
+(`vssadmin create shadow /for=C:` on Windows Server, or
+`wmic shadowcopy call create Volume=C:\`), then copy the shadow copy.
+The maximum size of a VHD is 2040 GB.
 
 ## diskext
 
@@ -1745,6 +1831,28 @@ gives no CPU and memory values for each process. The window follows the
 light or dark app mode and the accent color of Windows 10 and 11. The
 springboard `nbtaskmgr.exe` is a Windows program, so no console window
 opens.
+
+## testlimit
+
+    testlimit -m|-d|-r [MB] [-c count] [-w]
+    testlimit -t|-h|-g|-u|-p [-c count] [-w]
+
+| Option | Function |
+| --- | --- |
+| `-m` | Commits memory in blocks of MB megabytes (default 1). |
+| `-d` | Commits memory and writes to each page, so that it uses RAM. |
+| `-r` | Reserves address space in blocks of MB megabytes. |
+| `-t` | Makes threads that wait. |
+| `-h` | Makes handles. |
+| `-g` | Makes GDI objects. |
+| `-u` | Makes USER objects. |
+| `-p` | Starts copies of neobox that wait. You must also give `-c`. |
+| `-c` | Stops after this number of objects. The default is until the limit. |
+| `-w` | Waits for ENTER before the applet releases the objects. |
+
+The last line gives the number of objects and the reason for the
+stop. **Caution:** without `-c`, `-m` and `-d` can use all of the
+commit limit. Other programs can then fail until `testlimit` stops.
 
 ## top
 

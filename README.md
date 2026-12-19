@@ -15,9 +15,10 @@ neobox has the functions of the PsTools suite, a Windows 11 style task
 manager, and file, disk, registry, driver, memory, network, handle,
 signature, crash, startup, hash, window, font, file search, disk health,
 resource, clipboard, sound, desktop, Wake-on-LAN, ARP, Bluetooth,
-update, WMI, sensor, screen zoom, system summary, activity, event log
-and command line automation tools. It also has
-Linux style tools such as cat, dd, top, tree, uname, nc, lsblk and lspci.
+update, WMI, sensor, screen zoom, system summary, activity, event log,
+command line automation, stress test, bandwidth test, Active Directory
+and disk image tools. It also has Linux style tools such as cat, dd,
+top, tree, uname, nc, lsblk and lspci.
 It is written in C++ and builds with CMake. The tests use GoogleTest.
 Refer to these documents:
 

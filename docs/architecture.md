@@ -312,6 +312,17 @@ The window mode (`-gui`) gives each applet a window. Refer to
 DriverView is the `drivers` applet, and DNSDataView is the `dnsquery`
 applet. Both were already in neobox.
 
+### Phase 15: more Sysinternals applets (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `cpustres` | CPU Stress | yes | Console only |
+| `testlimit` | Testlimit | yes | No paged and nonpaged pool tests (they need a driver) |
+| `bwtest` | PsPing bandwidth test | yes | Own protocol; both sides run neobox |
+| `adexplorer` | AD Explorer | with AD client | Read only; no snapshots |
+| `disk2vhd` | Disk2vhd | no | VHD only (no VHDX); no own shadow copy |
+| `desktops -h` | Desktops | no | ALT+1 to ALT+4; no tray icon |
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the

@@ -18,6 +18,9 @@ NB_APPLET(accessenum, NB_OS_NT, "Show where permissions differ from the parent")
 #ifdef NB_WITH_activity
 NB_APPLET(activity, NB_OS_ALL, "Show what occurred on the computer, in time order")
 #endif
+#ifdef NB_WITH_adexplorer
+NB_APPLET(adexplorer, NB_OS_ALL, "Browse and search Active Directory")
+#endif
 #ifdef NB_WITH_appcrash
 NB_APPLET(appcrash, NB_OS_NT, "Show the crash reports of Windows Error Reporting")
 #endif
@@ -42,6 +45,9 @@ NB_APPLET(bluetooth, NB_OS_ALL, "Show the Bluetooth devices")
 #ifdef NB_WITH_bsod
 NB_APPLET(bsod, NB_OS_ALL, "Show the crash dumps of blue screens")
 #endif
+#ifdef NB_WITH_bwtest
+NB_APPLET(bwtest, NB_OS_ALL, "Measure the TCP bandwidth between two computers")
+#endif
 #ifdef NB_WITH_cacheset
 NB_APPLET(cacheset, NB_OS_NT, "Show and set the size of the file system cache")
 #endif
@@ -60,6 +66,9 @@ NB_APPLET(contig, NB_OS_NT, "Show and remove the fragments of files")
 #ifdef NB_WITH_coreinfo
 NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and caches")
 #endif
+#ifdef NB_WITH_cpustres
+NB_APPLET(cpustres, NB_OS_ALL, "Put a load on the processors")
+#endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
 #endif
@@ -67,10 +76,13 @@ NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
 NB_APPLET(dd, NB_OS_ALL, "Copy and convert data between files and devices")
 #endif
 #ifdef NB_WITH_desktops
-NB_APPLET(desktops, NB_OS_NT, "Show, make or switch desktops")
+NB_APPLET(desktops, NB_OS_NT, "Show, make and switch desktops, with hot keys")
 #endif
 #ifdef NB_WITH_devices
 NB_APPLET(devices, NB_OS_ALL, "Show the devices and their state")
+#endif
+#ifdef NB_WITH_disk2vhd
+NB_APPLET(disk2vhd, NB_OS_NT, "Copy a disk or a volume into a VHD file")
 #endif
 #ifdef NB_WITH_diskext
 NB_APPLET(diskext, NB_OS_NT, "Show the disk extents of volumes")
@@ -296,6 +308,9 @@ NB_APPLET(systray, NB_OS_NT, "Show the notification area icons")
 #endif
 #ifdef NB_WITH_taskmgr
 NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
+#endif
+#ifdef NB_WITH_testlimit
+NB_APPLET(testlimit, NB_OS_ALL, "Make objects until Windows refuses one, to find a limit")
 #endif
 #ifdef NB_WITH_top
 NB_APPLET(top, NB_OS_ALL, "Show the busiest processes and update the list")

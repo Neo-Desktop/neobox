@@ -205,6 +205,16 @@ TEST(Getopt, IgnoresPsToolsOptions)
     EXPECT_EQ(opts[0].c, 'a');
 }
 
+// An argument with a second "/" is a Linux-style path, not an option.
+TEST(Getopt, LinuxPathIsOperand)
+{
+    int index = 0;
+    auto opts = ParseAll({"app", "/a", "/dev/sda", "-a"}, "a", &index);
+    ASSERT_EQ(opts.size(), 1u);
+    EXPECT_EQ(opts[0].c, 'a');
+    EXPECT_EQ(index, 2);
+}
+
 // "--" ends the options.
 TEST(Getopt, DoubleDashEndsOptions)
 {

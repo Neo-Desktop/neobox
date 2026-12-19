@@ -122,6 +122,15 @@ TEST(Cat, Joins)
                      "one-two");
 }
 
+// cat accepts a Linux device name as a file.
+TEST(Cat, DevNull)
+{
+    NB_REQUIRE_APPLET("cat");
+    auto r = RunNeobox("cat /dev/null");
+    EXPECT_EQ(r.code, 0u) << r.output;
+    EXPECT_TRUE(r.output.empty()) << r.output;
+}
+
 // cat of a file that does not exist gives exit code 1.
 TEST(Cat, MissingFile)
 {
