@@ -36,6 +36,7 @@ set(NEOBOX_LIBS_zoomit gdi32 shell32)
 set(NEOBOX_LIBS_fetch gdi32)
 set(NEOBOX_LIBS_sound winmm)
 set(NEOBOX_LIBS_fonts gdi32)
+set(NEOBOX_LIBS_cmdpal ole32 shell32)
 set(NEOBOX_LIBS_taskmgr gdi32 comctl32 shell32)
 
 # More source files of an applet, in a subdirectory with the applet name.
@@ -46,7 +47,7 @@ set(NEOBOX_SOURCES_taskmgr
     src/applets/taskmgr/procicon.cpp)
 
 # Applets that open a window. Their springboards have no console.
-set(NEOBOX_GUI_APPLETS taskmgr zoomit ruler)
+set(NEOBOX_GUI_APPLETS taskmgr zoomit ruler croplock grabmove shortcuts mousejump peek textextract)
 
 # Accept "ps kill" and "ps,kill" as well as the CMake list "ps;kill".
 string(REPLACE "," ";" sel "${NEOBOX_APPLETS}")

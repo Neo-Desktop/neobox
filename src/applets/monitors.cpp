@@ -6,7 +6,9 @@
  * The functions are the same as those of MonitorInfoView.
  *
  * Usage: monitors [-c] [-f file]
+ *        monitors -l [-c]
  *   -c  Write CSV.
+ *   -l  Show the monitors that Windows uses now, with their areas.
  *   -f  Read the EDID from a file (128 bytes or more), not from the
  *       registry.
  *
@@ -20,6 +22,7 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbmonitor.h"
 #include "../lib/nbutil.h"
 
 #define MN_EDID_SIZE 128
@@ -290,12 +293,42 @@ static int mn_file(struct mn_opts *o, const char *path)
 }
 
 /*
+ * Shows the monitors that Windows uses now: the device name, the area
+ * and the work area. Returns 0.
+ */
+static int mn_list(const struct mn_opts *o)
+{
+    struct nb_monitor m[NB_MAX_MONITORS];
+    int i, n = nb_monitors(m, NB_MAX_MONITORS);
+
+    if (o->csv)
+        printf("\"Number\",\"Device\",\"Primary\",\"Left\",\"Top\",\"Width\",\"Height\","
+               "\"Work left\",\"Work top\",\"Work width\",\"Work height\"\n");
+    for (i = 0; i < n; i++) {
+        const RECT *a = &m[i].area, *w = &m[i].work;
+        if (o->csv)
+            printf("%d,\"%s\",\"%s\",%ld,%ld,%ld,%ld,%ld,%ld,%ld,%ld\n", i + 1, m[i].name,
+                   m[i].primary ? "Yes" : "No", (long)a->left, (long)a->top,
+                   (long)(a->right - a->left), (long)(a->bottom - a->top), (long)w->left,
+                   (long)w->top, (long)(w->right - w->left), (long)(w->bottom - w->top));
+        else
+            printf("%d  %-14s %-8s %ld,%ld %ldx%ld  work %ld,%ld %ldx%ld\n", i + 1, m[i].name,
+                   m[i].primary ? "primary" : "", (long)a->left, (long)a->top,
+                   (long)(a->right - a->left), (long)(a->bottom - a->top), (long)w->left,
+                   (long)w->top, (long)(w->right - w->left), (long)(w->bottom - w->top));
+    }
+    return 0;
+}
+
+/*
  * Writes the usage text.
  */
 static void mn_usage(void)
 {
     fprintf(stderr, "Usage: monitors [-c] [-f file]\n"
+                    "       monitors -l [-c]\n"
                     "  -c  Write CSV.\n"
+                    "  -l  Show the monitors that Windows uses now.\n"
                     "  -f  Read the EDID from a file, not from the registry.\n");
 }
 
@@ -307,21 +340,25 @@ int nb_applet_monitors(int argc, char **argv)
     struct mn_opts o;
     struct nb_getopt go;
     const char *file = NULL;
+    BOOL list = FALSE;
     int c, rc = 0;
 
     memset(&o, 0, sizeof o);
     memset(&go, 0, sizeof go);
-    while ((c = nb_getopt(argc, argv, "cf:", &go)) != -1) {
+    while ((c = nb_getopt(argc, argv, "cf:l", &go)) != -1) {
         switch (c) {
         case 'c': o.csv = TRUE; break;
+        case 'l': list = TRUE; break;
         case 'f': file = go.arg; break;
         default: mn_usage(); return 2;
         }
     }
-    if (go.index < argc) {
+    if (go.index < argc || (list && file != NULL)) {
         mn_usage();
         return 2;
     }
+    if (list)
+        return mn_list(&o);
     if (o.csv)
         printf("\"Name\",\"Monitor ID\",\"Serial number\",\"Manufactured\",\"EDID version\","
                "\"Image size\",\"Max. resolution\",\"Input\",\"Active\",\"Source\"\n");

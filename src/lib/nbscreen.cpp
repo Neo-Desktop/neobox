@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+#include "nbutil.h"
+
 /*
  * Makes a memory DC with a bitmap of w by h pixels that agrees with the
  * screen. Returns FALSE if there is not sufficient memory.
@@ -160,6 +162,113 @@ HWND nb_overlay_window(const char *cls, WNDPROC proc)
     return wnd;
 }
 
+/* The state of nb_select_rect. */
+static struct {
+    struct nb_memdc shot; /* The still picture of the screen. */
+    POINT from, to;       /* The corners of the drag. */
+    BOOL dragging;        /* A drag runs. */
+    BOOL done;            /* The selection ended. */
+    BOOL ok;              /* The selection has a rectangle. */
+} nbs_sel;
+
+/*
+ * Makes the normalized rectangle of the drag.
+ */
+static void nbs_sel_rect(RECT *r)
+{
+    r->left = nbs_sel.from.x < nbs_sel.to.x ? nbs_sel.from.x : nbs_sel.to.x;
+    r->top = nbs_sel.from.y < nbs_sel.to.y ? nbs_sel.from.y : nbs_sel.to.y;
+    r->right = nbs_sel.from.x < nbs_sel.to.x ? nbs_sel.to.x : nbs_sel.from.x;
+    r->bottom = nbs_sel.from.y < nbs_sel.to.y ? nbs_sel.to.y : nbs_sel.from.y;
+}
+
+/*
+ * Window procedure of the selection overlay: paints the still picture
+ * and the drag rectangle.
+ */
+static LRESULT CALLBACK nbs_sel_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc = BeginPaint(wnd, &ps);
+        BitBlt(dc, 0, 0, nbs_sel.shot.w, nbs_sel.shot.h, nbs_sel.shot.dc, 0, 0, SRCCOPY);
+        if (nbs_sel.dragging) {
+            RECT r;
+            nbs_sel_rect(&r);
+            DrawFocusRect(dc, &r);
+            InflateRect(&r, -1, -1);
+            DrawFocusRect(dc, &r);
+        }
+        EndPaint(wnd, &ps);
+        return 0;
+    }
+    case WM_ERASEBKGND:
+        return 1;
+    case WM_LBUTTONDOWN:
+        nbs_sel.from.x = nbs_sel.to.x = (short)LOWORD(lp);
+        nbs_sel.from.y = nbs_sel.to.y = (short)HIWORD(lp);
+        nbs_sel.dragging = TRUE;
+        SetCapture(wnd);
+        return 0;
+    case WM_MOUSEMOVE:
+        if (nbs_sel.dragging) {
+            nbs_sel.to.x = (short)LOWORD(lp);
+            nbs_sel.to.y = (short)HIWORD(lp);
+            InvalidateRect(wnd, NULL, FALSE);
+        }
+        return 0;
+    case WM_LBUTTONUP:
+        if (nbs_sel.dragging) {
+            RECT r;
+            nbs_sel.to.x = (short)LOWORD(lp);
+            nbs_sel.to.y = (short)HIWORD(lp);
+            nbs_sel_rect(&r);
+            nbs_sel.ok = r.right - r.left > 3 && r.bottom - r.top > 3;
+            ReleaseCapture();
+            nbs_sel.done = TRUE;
+        }
+        return 0;
+    case WM_KEYDOWN:
+        if (wp == VK_ESCAPE)
+            nbs_sel.done = TRUE;
+        return 0;
+    default:
+        return DefWindowProcA(wnd, msg, wp, lp);
+    }
+}
+
+/*
+ * Lets the user drag a rectangle on a still picture of the primary
+ * screen. Returns FALSE on ESC or a click without a drag. Runs its own
+ * message loop, so it operates in resident applets too.
+ */
+BOOL nb_select_rect(RECT *out)
+{
+    HWND wnd;
+    MSG msg;
+
+    memset(&nbs_sel, 0, sizeof nbs_sel);
+    if (!nb_memdc_capture(&nbs_sel.shot))
+        return FALSE;
+    wnd = nb_overlay_window("neobox.select", nbs_sel_proc);
+    if (wnd == NULL) {
+        nb_memdc_free(&nbs_sel.shot);
+        return FALSE;
+    }
+    while (!nbs_sel.done && GetMessageA(&msg, NULL, 0, 0) > 0) {
+        TranslateMessage(&msg);
+        DispatchMessageA(&msg);
+    }
+    if (!nbs_sel.done)
+        PostQuitMessage((int)msg.wParam); /* Give the WM_QUIT to the outer loop. */
+    DestroyWindow(wnd);
+    nb_memdc_free(&nbs_sel.shot);
+    if (nbs_sel.ok)
+        nbs_sel_rect(out);
+    return nbs_sel.ok;
+}
+
 /*
  * Makes sure that only one copy of an applet runs. Returns FALSE if a
  * copy with the same name already runs.
@@ -200,16 +309,25 @@ BOOL nb_clip_open(HWND owner)
  */
 DWORD nb_clip_set_text(const char *text)
 {
+    return nb_clip_set_data(CF_TEXT, text, text != NULL ? strlen(text) + 1 : 0);
+}
+
+/*
+ * Puts size bytes of data on the clipboard in the format fmt. Removes
+ * the other formats. A size of 0 empties the clipboard only. Returns
+ * NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_data(UINT fmt, const void *data, size_t size)
+{
     /* SetClipboardData fails if the clipboard has no owner window. */
     HWND owner = CreateWindowA("STATIC", "neobox clipboard", 0, 0, 0, 0, 0, NULL, NULL,
                                GetModuleHandleA(NULL), NULL);
     HGLOBAL mem = NULL;
     DWORD err = NO_ERROR;
 
-    if (text != NULL) {
-        size_t len = strlen(text) + 1;
+    if (size > 0) {
         char *p;
-        mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, len);
+        mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, size);
         if (mem == NULL || (p = (char *)GlobalLock(mem)) == NULL) {
             if (mem != NULL)
                 GlobalFree(mem);
@@ -217,7 +335,7 @@ DWORD nb_clip_set_text(const char *text)
                 DestroyWindow(owner);
             return ERROR_NOT_ENOUGH_MEMORY;
         }
-        memcpy(p, text, len);
+        memcpy(p, data, size);
         GlobalUnlock(mem);
     }
     if (!nb_clip_open(owner)) {
@@ -225,7 +343,7 @@ DWORD nb_clip_set_text(const char *text)
     } else {
         if (!EmptyClipboard())
             err = GetLastError();
-        else if (mem != NULL && SetClipboardData(CF_TEXT, mem) == NULL)
+        else if (mem != NULL && SetClipboardData(fmt, mem) == NULL)
             err = GetLastError();
         else
             mem = NULL; /* The clipboard owns the memory now. */
@@ -237,6 +355,122 @@ DWORD nb_clip_set_text(const char *text)
     if (owner != NULL)
         DestroyWindow(owner);
     return err;
+}
+
+/*
+ * Puts UTF-8 text on the clipboard: as CF_UNICODETEXT on the NT
+ * family, as CF_TEXT in the ANSI code page on Windows 9x. Returns
+ * NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_utf8(const char *text)
+{
+    int wn = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
+    WCHAR *w;
+    DWORD err;
+
+    if (wn <= 0)
+        return nb_clip_set_text(text);
+    w = (WCHAR *)nb_alloc((size_t)wn * sizeof(WCHAR));
+    if (w == NULL)
+        return ERROR_NOT_ENOUGH_MEMORY;
+    MultiByteToWideChar(CP_UTF8, 0, text, -1, w, wn);
+    if (nb_os_version()->platform == VER_PLATFORM_WIN32_NT) {
+        err = nb_clip_set_data(CF_UNICODETEXT, w, (size_t)wn * sizeof(WCHAR));
+    } else {
+        int an = WideCharToMultiByte(CP_ACP, 0, w, -1, NULL, 0, NULL, NULL);
+        char *a = an > 0 ? (char *)nb_alloc((size_t)an) : NULL;
+        if (a == NULL) {
+            err = ERROR_NOT_ENOUGH_MEMORY;
+        } else {
+            WideCharToMultiByte(CP_ACP, 0, w, -1, a, an, NULL, NULL);
+            err = nb_clip_set_text(a);
+            nb_free(a);
+        }
+    }
+    nb_free(w);
+    return err;
+}
+
+/*
+ * Returns a copy of the clipboard data in the format fmt, with a NUL
+ * byte (two for CF_UNICODETEXT) at the end. *size gets the size
+ * without the NUL. Release the copy with nb_free. Returns NULL if the
+ * clipboard does not have the format.
+ */
+char *nb_clip_get(UINT fmt, size_t *size)
+{
+    HANDLE h;
+    char *out = NULL;
+
+    *size = 0;
+    if (!nb_clip_open(NULL))
+        return NULL;
+    h = GetClipboardData(fmt);
+    if (h != NULL) {
+        const char *p = (const char *)GlobalLock(h);
+        size_t n = GlobalSize(h);
+        if (p != NULL) {
+            out = (char *)nb_alloc(n + 2);
+            if (out != NULL) {
+                memcpy(out, p, n);
+                out[n] = out[n + 1] = '\0';
+                *size = n;
+            }
+            GlobalUnlock(h);
+        }
+    }
+    CloseClipboard();
+    return out;
+}
+
+/*
+ * Returns the clipboard text as UTF-8 (from CF_UNICODETEXT, or CF_TEXT
+ * on Windows 9x). Release it with nb_free. Returns NULL if the
+ * clipboard has no text.
+ */
+char *nb_clip_get_utf8(void)
+{
+    size_t size;
+    char *data, *out;
+    int n;
+
+    if (nb_os_version()->platform != VER_PLATFORM_WIN32_NT) {
+        data = nb_clip_get(CF_TEXT, &size);
+        if (data == NULL)
+            return NULL;
+        /* ANSI to UTF-8 through UTF-16. Windows 95 has no UTF-8: keep ANSI. */
+        n = MultiByteToWideChar(CP_ACP, 0, data, -1, NULL, 0);
+        if (n <= 0 || WideCharToMultiByte(CP_UTF8, 0, L"a", -1, NULL, 0, NULL, NULL) <= 0)
+            return data;
+        {
+            WCHAR *w = (WCHAR *)nb_alloc((size_t)(n > 0 ? n : 1) * sizeof(WCHAR));
+            if (w == NULL) {
+                nb_free(data);
+                return NULL;
+            }
+            MultiByteToWideChar(CP_ACP, 0, data, -1, w, n);
+            nb_free(data);
+            n = WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
+            out = (char *)nb_alloc((size_t)(n > 0 ? n : 1));
+            if (out != NULL) {
+                out[0] = '\0';
+                WideCharToMultiByte(CP_UTF8, 0, w, -1, out, n, NULL, NULL);
+            }
+            nb_free(w);
+            return out;
+        }
+    }
+    data = nb_clip_get(CF_UNICODETEXT, &size);
+    if (data == NULL)
+        return NULL;
+    n = WideCharToMultiByte(CP_UTF8, 0, (const WCHAR *)data, -1, NULL, 0, NULL, NULL);
+    out = (char *)nb_alloc((size_t)(n > 0 ? n : 1));
+    if (out != NULL) {
+        out[0] = '\0';
+        WideCharToMultiByte(CP_UTF8, 0, (const WCHAR *)data, -1, out, n, NULL, NULL);
+    }
+    nb_free(data);
+    return out;
 }
 
 /*

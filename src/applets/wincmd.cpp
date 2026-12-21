@@ -21,7 +21,10 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbhotkey.h"
+#include "../lib/nbresident.h"
 #include "../lib/nbutil.h"
+#include "../lib/nbwinpos.h"
 
 #define WC_MAX_ARGS 16
 
@@ -41,7 +44,8 @@ struct wc_find {
 
 /*
  * Returns the virtual key code of a key name ("enter", "f5", "a",
- * "0x41" and so on). Returns 0 if the name is not known.
+ * "0x41" and so on). Returns 0 if the name is not known. The names of
+ * nbhotkey.h apply, and some short and media key names.
  */
 static BYTE wc_key(const char *name)
 {
@@ -49,35 +53,17 @@ static BYTE wc_key(const char *name)
         const char *name;
         BYTE vk;
     } keys[] = {
-        {"enter", VK_RETURN},  {"esc", VK_ESCAPE},     {"tab", VK_TAB},
-        {"space", VK_SPACE},   {"back", VK_BACK},      {"del", VK_DELETE},
-        {"ins", VK_INSERT},    {"home", VK_HOME},      {"end", VK_END},
-        {"pgup", VK_PRIOR},    {"pgdn", VK_NEXT},      {"left", VK_LEFT},
-        {"right", VK_RIGHT},   {"up", VK_UP},          {"down", VK_DOWN},
-        {"shift", VK_SHIFT},   {"ctrl", VK_CONTROL},   {"alt", VK_MENU},
-        {"lwin", VK_LWIN},     {"rwin", VK_RWIN},      {"apps", VK_APPS},
-        {"printscreen", VK_SNAPSHOT}, {"capslock", VK_CAPITAL}, {"numlock", VK_NUMLOCK},
-        {"scrolllock", VK_SCROLL}, {"pause", VK_PAUSE}, {"mute", 0xAD},
+        {"back", VK_BACK},     {"pgdn", VK_NEXT},      {"shift", VK_SHIFT},
+        {"ctrl", VK_CONTROL},  {"alt", VK_MENU},       {"mute", 0xAD},
         {"volumedown", 0xAE},  {"volumeup", 0xAF},     {"next", 0xB0},
         {"prev", 0xB1},        {"stop", 0xB2},         {"playpause", 0xB3},
     };
     size_t i;
 
-    if (name[0] == '0' && (name[1] == 'x' || name[1] == 'X'))
-        return (BYTE)strtoul(name, NULL, 16);
-    if (name[1] == '\0' && ((name[0] >= 'a' && name[0] <= 'z') || (name[0] >= 'A' && name[0] <= 'Z')))
-        return (BYTE)(name[0] & ~0x20);
-    if (name[1] == '\0' && name[0] >= '0' && name[0] <= '9')
-        return (BYTE)name[0];
-    if ((name[0] == 'f' || name[0] == 'F') && name[1] >= '1' && name[1] <= '9') {
-        int n = atoi(name + 1);
-        if (n >= 1 && n <= 24)
-            return (BYTE)(VK_F1 + n - 1);
-    }
     for (i = 0; i < sizeof keys / sizeof keys[0]; i++)
         if (lstrcmpiA(keys[i].name, name) == 0)
             return keys[i].vk;
-    return 0;
+    return (BYTE)nb_key_from_name(name);
 }
 
 /*
@@ -505,6 +491,202 @@ static int wc_echo(int argc, char **argv)
     return 0;
 }
 
+#define WC_ONTOP_MAX 16      /* The largest number of pinned windows. */
+#define WC_ONTOP_HOTKEY 1    /* The hot key ID of "ontop -k". */
+#define WC_ONTOP_TIMER 1     /* The timer that moves the borders. */
+#define WC_ONTOP_BORDER 4    /* The border width in pixels. */
+#define WC_ONTOP_CLASS "neobox.wincmd.ontop.border"
+
+/*
+ * Window procedure of a border window: paints it in the border color.
+ */
+static LRESULT CALLBACK wc_border_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    if (msg == WM_NCHITTEST)
+        return HTTRANSPARENT;
+    return DefWindowProcA(wnd, msg, wp, lp);
+}
+
+/* The resident "wincmd ontop -k" applet: pins windows with a hot key. */
+class wc_ontop final : public nb_resident {
+public:
+    /*
+     * Makes the applet for the hot key text key.
+     */
+    explicit wc_ontop(const char *key) : nb_resident("wincmd.ontop"), hotkey(key) {}
+
+protected:
+    /*
+     * Registers the hot key, the border class and the timer.
+     */
+    BOOL on_start(void) override;
+
+    /*
+     * Unpins all windows and removes the borders.
+     */
+    void on_stop(void) override;
+
+    /*
+     * Pins or unpins the active window.
+     */
+    void on_hotkey(int id) override;
+
+    /*
+     * Moves each border to its window, and forgets closed windows.
+     */
+    void on_timer(UINT_PTR id) override;
+
+private:
+    /*
+     * Removes pinned window i from the list. unpin also makes it a
+     * normal window again.
+     */
+    void drop(int i, BOOL unpin);
+
+    const char *hotkey;              /* The hot key text. */
+    int n = 0;                       /* The number of pinned windows. */
+    HWND pinned[WC_ONTOP_MAX] = {};  /* The pinned windows. */
+    HWND border[WC_ONTOP_MAX] = {};  /* Their border windows. */
+    RECT at[WC_ONTOP_MAX] = {};      /* The frame of each border now. */
+};
+
+/*
+ * Registers the hot key, the border class and the timer.
+ */
+BOOL wc_ontop::on_start(void)
+{
+    WNDCLASSA wc;
+
+    if (!nb_hotkey_register(wnd_, WC_ONTOP_HOTKEY, hotkey, "wincmd"))
+        return FALSE;
+    memset(&wc, 0, sizeof wc);
+    wc.lpfnWndProc = wc_border_proc;
+    wc.hInstance = GetModuleHandleA(NULL);
+    wc.hbrBackground = CreateSolidBrush(RGB(0, 120, 215));
+    wc.lpszClassName = WC_ONTOP_CLASS;
+    RegisterClassA(&wc);
+    SetTimer(wnd_, WC_ONTOP_TIMER, 100, NULL);
+    return TRUE;
+}
+
+/*
+ * Removes pinned window i from the list. unpin also makes it a normal
+ * window again.
+ */
+void wc_ontop::drop(int i, BOOL unpin)
+{
+    if (unpin && IsWindow(pinned[i]))
+        SetWindowPos(pinned[i], HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    DestroyWindow(border[i]);
+    n--;
+    pinned[i] = pinned[n];
+    border[i] = border[n];
+    at[i] = at[n];
+}
+
+/*
+ * Unpins all windows and removes the borders.
+ */
+void wc_ontop::on_stop(void)
+{
+    while (n > 0)
+        drop(n - 1, TRUE);
+}
+
+/*
+ * Pins or unpins the active window.
+ */
+void wc_ontop::on_hotkey(int id)
+{
+    HWND w = GetForegroundWindow();
+    int i;
+
+    if (id != WC_ONTOP_HOTKEY || w == NULL || !nb_is_app_window(w))
+        return;
+    for (i = 0; i < n; i++)
+        if (pinned[i] == w) {
+            drop(i, TRUE);
+            return;
+        }
+    if (n >= WC_ONTOP_MAX) {
+        MessageBeep(MB_ICONEXCLAMATION);
+        return;
+    }
+    SetWindowPos(w, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    pinned[n] = w;
+    border[n] = CreateWindowExA(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT |
+                                    WS_EX_NOACTIVATE,
+                                WC_ONTOP_CLASS, "", WS_POPUP, 0, 0, 0, 0, NULL, NULL,
+                                GetModuleHandleA(NULL), NULL);
+    SetRectEmpty(&at[n]);
+    n++;
+    on_timer(WC_ONTOP_TIMER);
+}
+
+/*
+ * Moves each border to its window, and forgets closed windows.
+ */
+void wc_ontop::on_timer(UINT_PTR id)
+{
+    int i;
+
+    if (id != WC_ONTOP_TIMER)
+        return;
+    for (i = n - 1; i >= 0; i--) {
+        RECT f, o;
+        HRGN outer, inner;
+        if (!IsWindow(pinned[i])) {
+            drop(i, FALSE);
+            continue;
+        }
+        if (IsIconic(pinned[i]) || !IsWindowVisible(pinned[i])) {
+            ShowWindow(border[i], SW_HIDE);
+            continue;
+        }
+        nb_window_frame(pinned[i], &f);
+        if (EqualRect(&f, &at[i]) && IsWindowVisible(border[i]))
+            continue;
+        at[i] = f;
+        o = f;
+        InflateRect(&o, WC_ONTOP_BORDER, WC_ONTOP_BORDER);
+        /* A frame-shaped region: the outer rectangle without the window. */
+        outer = CreateRectRgn(0, 0, o.right - o.left, o.bottom - o.top);
+        inner = CreateRectRgn(WC_ONTOP_BORDER, WC_ONTOP_BORDER, o.right - o.left - WC_ONTOP_BORDER,
+                              o.bottom - o.top - WC_ONTOP_BORDER);
+        CombineRgn(outer, outer, inner, RGN_DIFF);
+        DeleteObject(inner);
+        SetWindowPos(border[i], HWND_TOPMOST, o.left, o.top, o.right - o.left, o.bottom - o.top,
+                     SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        SetWindowRgn(border[i], outer, TRUE);
+    }
+}
+
+/*
+ * ontop window | -k [hotkey] | -x: Pins a window on top of the others
+ * and unpins it the next time. With -k, stays in the notification area:
+ * the hot key (Win+Ctrl+T) pins or unpins the active window, which gets
+ * a colored border. -x stops that copy.
+ */
+static int wc_ontop_cmd(int argc, char **argv)
+{
+    HWND w;
+
+    if (strcmp(argv[1], "-x") == 0)
+        return argc == 2 ? nb_resident::stop("wincmd.ontop") : 2;
+    if (strcmp(argv[1], "-k") == 0) {
+        wc_ontop app(argc > 2 ? argv[2] : "Win+Ctrl+T");
+        return app.run("neobox always on top");
+    }
+    if (argc != 2)
+        return 2;
+    w = wc_window(argv[1]);
+    if (w == NULL)
+        return 1;
+    SetWindowPos(w, (GetWindowLongA(w, GWL_EXSTYLE) & WS_EX_TOPMOST) ? HWND_NOTOPMOST : HWND_TOPMOST,
+                 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    return 0;
+}
+
 static int wc_list(int argc, char **argv);
 static int wc_script(int argc, char **argv);
 
@@ -522,6 +704,7 @@ static const struct wc_command wc_commands[] = {
     {"lockws", 0, 0, wc_power, "lockws"},
     {"monitor", 1, 1, wc_monitor, "monitor off|on|lowpower"},
     {"mutesysvolume", 0, 0, wc_volume, "mutesysvolume"},
+    {"ontop", 1, 2, wc_ontop_cmd, "ontop window | ontop -k [hotkey] | ontop -x"},
     {"regdelval", 2, 2, wc_reg, "regdelval key value"},
     {"regsetval", 4, 4, wc_reg, "regsetval sz|expand_sz|dword key value data"},
     {"screensaver", 0, 0, wc_screensaver, "screensaver"},

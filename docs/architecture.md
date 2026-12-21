@@ -350,6 +350,36 @@ applet. Both were already in neobox.
 | `wget` | GNU Wget | yes | WinInet; no recursive mirror |
 | `aria2c` | aria2 | yes | HTTP, HTTPS and FTP only; no BitTorrent or Metalink |
 
+### Phase 18: the other PowerToys utilities (in progress)
+
+| Applet | Source | 9x | Notes |
+| --- | --- | --- | --- |
+| `zones` | FancyZones | hot keys only | No layout editor; layouts in `zones.ini` |
+| `workspaces` | Workspaces | yes | Programs and positions; no command-line arguments of the programs |
+| `croplock` | Crop And Lock | child window mode | Live copy: Vista and later |
+| `grabmove` | Alt+drag (no PowerToys tool) | no | Low-level mouse hook |
+| `wincmd ontop` | Always On Top | command line only | Border with `-k` |
+| `keymap` | Keyboard Manager | no | Hook or Scancode Map; no per-program remaps |
+| `accent` | Quick Accent | no | Latin letters and the euro sign |
+| `shortcuts` | Shortcut Guide | yes | Hold Win: NT 4.0 SP3 and later |
+| `mousejump` | Mouse Jump | yes | |
+| `mouselock` | Mouse Button Lock (no PowerToys tool) | no | |
+| `cursorhide` | CursorHide (no PowerToys tool) | no | Changes the system pointers |
+| `paste` | Advanced Paste | yes | No AI functions |
+| `cmdpal` | Command Palette | yes | No plugins |
+| `cnf` | Command Not Found | yes | PowerShell script and DOSKEY macros |
+| `newplus` | New+ | yes | Explorer menu of folders only |
+| `peek` | Peek | yes | No video or PDF |
+| `locksmith` | File Locksmith | no | Restart Manager: Vista and later |
+| `regpreview` | Registry Preview | yes | No editor |
+| `textextract` | Text Extractor | no | Windows OCR: 10 and later |
+| `powerdisplay` | Power Display | gamma ramp only (98) | DDC/CI: Vista and later |
+| `zoomit -r` | ZoomIt recording | yes | GIF with 216 colors, or AVI |
+
+Not in this phase: Mouse Without Borders (it needs a pairing and
+security design), the File Explorer preview add-ons (a later shell
+extension) and the AI functions of Advanced Paste.
+
 ### Not included
 
 neobox does not include applets that recover passwords, for example the
@@ -379,6 +409,14 @@ antivirus programs could block the full program.
 | `src/lib/nbtext.cpp` | Text files as lines, with a backup before a save |
 | `src/lib/nbdns.cpp` | Makes and reads DNS messages, and sends them over UDP and TCP |
 | `src/lib/nbkdrv.cpp` | Loads, opens and unloads the neobox kernel driver |
+| `src/lib/nbhotkey.cpp` | Hot key texts such as `Win+Ctrl+T`, and their registration |
+| `src/lib/nbhook.cpp` | The shared low-level keyboard and mouse hook, with listener classes |
+| `src/lib/nbwinpos.cpp` | Application windows, their positions and their visible frames |
+| `src/lib/nbmonitor.cpp` | The monitors and their work areas, on all versions |
+| `src/lib/nbresident.cpp` | The base class of applets that stay in the notification area |
+| `src/lib/nbimage.cpp` | Loads pictures through GDI+ |
+| `src/lib/nbgif.cpp` | A small GIF encoder with a fixed palette |
+| `src/lib/nbrecord.cpp` | Screen recording to AVI and GIF files |
 | `drivers/nbkrnl.c` | The neobox kernel driver |
 | `drivers/nbkioctl.h` | The control codes and structures that the driver and the applets share |
 | `cmake/drivers.cmake` | Builds and signs the driver with clang-retro |

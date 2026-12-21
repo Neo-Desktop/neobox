@@ -3,11 +3,9 @@
  * procicon.cpp - Process icons for the Processes and Details pages of
  * the taskmgr applet.
  *
- * The path of a process comes from QueryFullProcessImageNameA (Vista
- * and later), GetModuleFileNameExA (PSAPI.DLL, NT 4.0 and later) or
- * the first module of a Toolhelp32 snapshot (Windows 9x and 2000 and
- * later). The icon comes from SHGetFileInfoA. A process without a path
- * (for example "System") gets the icon of a program.
+ * The path of a process comes from nb_proc_image_path. The icon comes
+ * from SHGetFileInfoA. A process without a path (for example "System")
+ * gets the icon of a program.
  *
  * The cache keeps one image for each path, so that many processes of
  * one program (for example svchost.exe) share one image.
@@ -20,6 +18,7 @@
 
 #include "../../applet.h"
 #include "../../lib/nbutil.h"
+#include "../../lib/nbproc.h"
 #include "procicon.h"
 
 #define TM_ICON_CACHE 1024 /* Processes in the cache before it is cleared. */
@@ -76,66 +75,6 @@ void tm_icons_destroy(void)
     tm_npaths = 0;
     tm_nprocs_cache = 0;
     tm_default_image = -2;
-}
-
-/*
- * Finds the full path of the program of a process. Returns FALSE if
- * the path is not known.
- */
-static BOOL tm_process_path(DWORD pid, char *path, DWORD size)
-{
-    typedef BOOL(WINAPI * query_fn)(HANDLE, DWORD, LPSTR, PDWORD);
-    typedef DWORD(WINAPI * module_fn)(HANDLE, HMODULE, LPSTR, DWORD);
-    typedef HANDLE(WINAPI * snap_fn)(DWORD, DWORD);
-    typedef BOOL(WINAPI * first_fn)(HANDLE, MODULEENTRY32 *);
-    query_fn query = (query_fn)(void *)nb_proc("kernel32.dll", "QueryFullProcessImageNameA");
-    module_fn module = (module_fn)(void *)nb_proc("psapi.dll", "GetModuleFileNameExA");
-    snap_fn snap = (snap_fn)(void *)nb_proc("kernel32.dll", "CreateToolhelp32Snapshot");
-    first_fn first = (first_fn)(void *)nb_proc("kernel32.dll", "Module32First");
-    HANDLE h;
-
-    path[0] = '\0';
-    if (pid == 0)
-        return FALSE;
-    if (query != NULL) {
-        h = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, FALSE, pid);
-        if (h != NULL) {
-            DWORD n = size;
-            BOOL ok = query(h, 0, path, &n);
-            CloseHandle(h);
-            if (ok && path[0] != '\0')
-                return TRUE;
-        }
-    }
-    if (module != NULL) {
-        h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
-        if (h != NULL) {
-            DWORD n = module(h, NULL, path, size);
-            CloseHandle(h);
-            /* NT 4.0 can give "\SystemRoot\..." or "\??\C:\..." paths. */
-            if (n > 4 && strncmp(path, "\\??\\", 4) == 0)
-                memmove(path, path + 4, strlen(path + 4) + 1);
-            if (n > 0 && path[1] == ':')
-                return TRUE;
-        }
-    }
-    if (snap != NULL && first != NULL) {
-        h = snap(0x00000008 /* TH32CS_SNAPMODULE */, pid);
-        if (h != INVALID_HANDLE_VALUE) {
-            MODULEENTRY32 me;
-            BOOL ok;
-            memset(&me, 0, sizeof me);
-            me.dwSize = sizeof me;
-            ok = first(h, &me);
-            CloseHandle(h);
-            if (ok && me.szExePath[0] != '\0') {
-                lstrcpynA(path, me.szExePath, (int)size);
-                return TRUE;
-            }
-        }
-    }
-    path[0] = '\0';
-    return FALSE;
 }
 
 /*
@@ -236,7 +175,7 @@ int tm_icons_get(DWORD pid, ULONGLONG create)
         tm_default_image = -2;
     }
 
-    if (tm_process_path(pid, path, sizeof path)) {
+    if (nb_proc_image_path(pid, path, sizeof path)) {
         for (i = 0; i < tm_npaths; i++) {
             if (_stricmp(tm_paths[i].path, path) == 0) {
                 image = tm_paths[i].image;

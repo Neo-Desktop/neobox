@@ -9,6 +9,9 @@
  *
  * Keep the rows in alphabetical order.
  */
+#ifdef NB_WITH_accent
+NB_APPLET(accent, NB_OS_NT, "Type letters with accents: hold a letter and push SPACE")
+#endif
 #ifdef NB_WITH_accesschk
 NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
 #endif
@@ -66,6 +69,12 @@ NB_APPLET(clipboard, NB_OS_ALL, "Show, set or record the clipboard")
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
 #endif
+#ifdef NB_WITH_cmdpal
+NB_APPLET(cmdpal, NB_OS_ALL, "Find and start applets, programs, recent commands and windows as you type")
+#endif
+#ifdef NB_WITH_cnf
+NB_APPLET(cnf, NB_OS_ALL, "Suggest a neobox applet or a package for a command that the shell did not find")
+#endif
 #ifdef NB_WITH_colorpick
 NB_APPLET(colorpick, NB_OS_ALL, "Show the color of a screen pixel and copy it")
 #endif
@@ -77,6 +86,12 @@ NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and cach
 #endif
 #ifdef NB_WITH_cpustres
 NB_APPLET(cpustres, NB_OS_ALL, "Put a load on the processors")
+#endif
+#ifdef NB_WITH_croplock
+NB_APPLET(croplock, NB_OS_ALL | NB_APPLET_WINDOW, "Show one part of a window in a small window of its own")
+#endif
+#ifdef NB_WITH_cursorhide
+NB_APPLET(cursorhide, NB_OS_ALL, "Hide the mouse pointer after a time without a move")
 #endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
@@ -159,6 +174,9 @@ NB_APPLET(gdiview, NB_OS_NT, "Show the GDI and USER objects of processes")
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
 #endif
+#ifdef NB_WITH_grabmove
+NB_APPLET(grabmove, NB_OS_NT, "Move and resize windows with ALT or Win and a drag from any point")
+#endif
 #ifdef NB_WITH_handle
 NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
 #endif
@@ -186,6 +204,9 @@ NB_APPLET(junction, NB_OS_NT, "Make, show and delete NTFS junctions")
 #ifdef NB_WITH_kdriver
 NB_APPLET(kdriver, NB_OS_NT, "Show, load or unload the neobox kernel driver")
 #endif
+#ifdef NB_WITH_keymap
+NB_APPLET(keymap, NB_OS_ALL, "Remap keys and shortcuts with a hook or the Scancode Map of Windows")
+#endif
 #ifdef NB_WITH_kill
 NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
 #endif
@@ -203,6 +224,9 @@ NB_APPLET(lnkinfo, NB_OS_ALL, "Show the data of shortcut files")
 #endif
 #ifdef NB_WITH_loadorder
 NB_APPLET(loadorder, NB_OS_NT, "Show the load order of drivers and services")
+#endif
+#ifdef NB_WITH_locksmith
+NB_APPLET(locksmith, NB_OS_NT, "Show and end the processes that use a file or the files of a folder")
 #endif
 #ifdef NB_WITH_loggedon
 NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
@@ -225,6 +249,12 @@ NB_APPLET(lsusb, NB_OS_ALL, "Show the USB devices")
 #ifdef NB_WITH_monitors
 NB_APPLET(monitors, NB_OS_ALL, "Show the monitor data from the EDID")
 #endif
+#ifdef NB_WITH_mousejump
+NB_APPLET(mousejump, NB_OS_ALL, "Move the pointer far with one click on a small picture of all screens")
+#endif
+#ifdef NB_WITH_mouselock
+NB_APPLET(mouselock, NB_OS_NT, "Hold a mouse button down after a long push, until the next click")
+#endif
 #ifdef NB_WITH_movefile
 NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
 #endif
@@ -243,6 +273,9 @@ NB_APPLET(netlog, NB_OS_ALL, "Log the TCP connections that open and close")
 #ifdef NB_WITH_netres
 NB_APPLET(netres, NB_OS_ALL, "Show the network resources")
 #endif
+#ifdef NB_WITH_newplus
+NB_APPLET(newplus, NB_OS_ALL, "Make new files and folders from your own templates")
+#endif
 #ifdef NB_WITH_notmyfault
 NB_APPLET(notmyfault, NB_OS_NT, "Stop or hang the system on purpose, or leak kernel pool")
 #endif
@@ -255,6 +288,12 @@ NB_APPLET(opensave, NB_OS_ALL, "Show the files selected in Open and Save As boxe
 #ifdef NB_WITH_passwd
 NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
 #endif
+#ifdef NB_WITH_paste
+NB_APPLET(paste, NB_OS_ALL, "Change the clipboard text: plain text, HTML to Markdown, CSV to JSON, JSON to CSV, case")
+#endif
+#ifdef NB_WITH_peek
+NB_APPLET(peek, NB_OS_ALL | NB_APPLET_WINDOW, "Show a quick view of a picture, text file, binary file or folder")
+#endif
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
 #endif
@@ -266,6 +305,9 @@ NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
 #endif
 #ifdef NB_WITH_ports
 NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
+#endif
+#ifdef NB_WITH_powerdisplay
+NB_APPLET(powerdisplay, NB_OS_ALL, "Change the brightness and contrast of monitors")
 #endif
 #ifdef NB_WITH_procdump
 NB_APPLET(procdump, NB_OS_NT, "Write a dump file of a process")
@@ -287,6 +329,9 @@ NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
 #endif
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
+#endif
+#ifdef NB_WITH_regpreview
+NB_APPLET(regpreview, NB_OS_ALL, "Show a .reg file as a tree with the differences to the registry, and import it")
 #endif
 #ifdef NB_WITH_regsnap
 NB_APPLET(regsnap, NB_OS_ALL, "Save and compare registry snapshots")
@@ -321,6 +366,9 @@ NB_APPLET(shares, NB_OS_NT, "Show the network shares")
 #ifdef NB_WITH_shellext
 NB_APPLET(shellext, NB_OS_ALL, "Show, disable and enable shell extensions")
 #endif
+#ifdef NB_WITH_shortcuts
+NB_APPLET(shortcuts, NB_OS_ALL, "Show the keyboard shortcuts of this Windows version and of neobox")
+#endif
 #ifdef NB_WITH_shutdown
 NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
 #endif
@@ -353,6 +401,9 @@ NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
 #endif
 #ifdef NB_WITH_testlimit
 NB_APPLET(testlimit, NB_OS_ALL, "Make objects until Windows refuses one, to find a limit")
+#endif
+#ifdef NB_WITH_textextract
+NB_APPLET(textextract, NB_OS_NT, "Read the text in a part of the screen (OCR)")
 #endif
 #ifdef NB_WITH_top
 NB_APPLET(top, NB_OS_ALL, "Show the busiest processes and update the list")
@@ -419,6 +470,12 @@ NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
 #endif
 #ifdef NB_WITH_wmi
 NB_APPLET(wmi, NB_OS_ALL, "Run a WMI query")
+#endif
+#ifdef NB_WITH_workspaces
+NB_APPLET(workspaces, NB_OS_ALL, "Save the open programs and window positions, and open them again")
+#endif
+#ifdef NB_WITH_zones
+NB_APPLET(zones, NB_OS_ALL, "Put windows into the zones of a layout with hot keys or a drag")
 #endif
 #ifdef NB_WITH_zoomit
 NB_APPLET(zoomit, NB_OS_ALL | NB_APPLET_WINDOW, "Zoom, draw on the screen, or show a break timer")

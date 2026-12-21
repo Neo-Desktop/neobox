@@ -21,6 +21,7 @@
 #include <windows.h>
 
 #include "../applet.h"
+#include "../lib/nbmonitor.h"
 #include "../lib/nbscreen.h"
 #include "../lib/nbutil.h"
 
@@ -77,18 +78,20 @@ static void fm_cross(POINT p)
     HDC dc = GetDC(NULL);
     HPEN pen = CreatePen(PS_SOLID, 3, RGB(255, 255, 255));
     HPEN old = (HPEN)SelectObject(dc, pen);
-    int rop = SetROP2(dc, R2_XORPEN), w = GetSystemMetrics(SM_CXSCREEN),
-        h = GetSystemMetrics(SM_CYSCREEN);
+    int rop = SetROP2(dc, R2_XORPEN);
+    RECT all;
 
+    /* The lines go across all monitors. */
+    nb_virtual_screen(&all);
     /* Leave a gap around the pointer, so that it stays visible. */
-    MoveToEx(dc, 0, p.y, NULL);
+    MoveToEx(dc, all.left, p.y, NULL);
     LineTo(dc, p.x - 12, p.y);
     MoveToEx(dc, p.x + 12, p.y, NULL);
-    LineTo(dc, w, p.y);
-    MoveToEx(dc, p.x, 0, NULL);
+    LineTo(dc, all.right, p.y);
+    MoveToEx(dc, p.x, all.top, NULL);
     LineTo(dc, p.x, p.y - 12);
     MoveToEx(dc, p.x, p.y + 12, NULL);
-    LineTo(dc, p.x, h);
+    LineTo(dc, p.x, all.bottom);
     SetROP2(dc, rop);
     SelectObject(dc, old);
     DeleteObject(pen);

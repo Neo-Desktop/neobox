@@ -4,18 +4,25 @@
  * it magnifies the screen, lets you draw on it, and shows a break
  * timer.
  *
- * The functions are the same as those of ZoomIt (zoom, draw and break;
- * no LiveZoom, typing or recording).
+ * The functions are the same as those of ZoomIt (zoom, draw, break and
+ * recording; no LiveZoom or typing).
  *
  * Usage: zoomit            Stay in the notification area. The hot keys
- *                          are CTRL+1 (zoom), CTRL+2 (draw) and CTRL+3
- *                          (break timer).
+ *                          are CTRL+1 (zoom), CTRL+2 (draw), CTRL+3
+ *                          (break timer) and CTRL+5 (start or stop a
+ *                          GIF recording on the desktop).
  *        zoomit -z         Zoom now, then stop.
  *        zoomit -d         Draw now, then stop.
  *        zoomit -b [min]   Show the break timer now (default 10
  *                          minutes), then stop.
  *        zoomit -t         Test: make one zoom picture and one break
  *                          picture in memory, then stop. For the tests.
+ *        zoomit -r FILE [-s sec] [-f fps] [-c codec] [-a X,Y,W,H | -p]
+ *                          Record the screen to FILE (.gif or .avi)
+ *                          until ESC or the time ends. -a records a
+ *                          part, -p lets you drag the part. The AVI
+ *                          frames have no compression, unless -c gives
+ *                          a codec (for example MSVC).
  *
  * Zoom: move the mouse to move the view. The mouse wheel or the UP and
  * DOWN keys change the zoom. A left click starts to draw.
@@ -28,11 +35,14 @@
  * The applet uses the primary screen only.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 #include <shellapi.h>
 
 #include "../applet.h"
+#include "../lib/nbhotkey.h"
+#include "../lib/nbrecord.h"
 #include "../lib/nbscreen.h"
 #include "../lib/nbutil.h"
 
@@ -41,10 +51,14 @@
 #define ZI_HOTKEY_ZOOM 1
 #define ZI_HOTKEY_DRAW 2
 #define ZI_HOTKEY_BREAK 3
+#define ZI_HOTKEY_RECORD 5
+#define ZI_RECORD_TIMER 2
+#define ZI_RECORD_FPS 10
 #define ZI_MENU_ZOOM 101
 #define ZI_MENU_DRAW 102
 #define ZI_MENU_BREAK 103
 #define ZI_MENU_EXIT 104
+#define ZI_MENU_RECORD 105
 #define ZI_TIMER 1
 
 /* The modes of the overlay window. */
@@ -389,7 +403,61 @@ static BOOL zi_open(enum zi_mode mode)
 /* The menu of the tray icon. */
 static const struct nb_menu_item zi_menu[] = {
     {ZI_MENU_ZOOM, "&Zoom\tCtrl+1"}, {ZI_MENU_DRAW, "&Draw\tCtrl+2"},
-    {ZI_MENU_BREAK, "&Break timer\tCtrl+3"}, {0, NULL}, {ZI_MENU_EXIT, "E&xit"}};
+    {ZI_MENU_BREAK, "&Break timer\tCtrl+3"}, {ZI_MENU_RECORD, "&Record\tCtrl+5"}, {0, NULL},
+    {ZI_MENU_EXIT, "E&xit"}};
+
+/* The recording of the tray mode. */
+static struct {
+    nb_gif_writer gif;    /* The writer of the recording. */
+    nb_recorder rec;      /* The recorder. */
+    BOOL on;              /* A recording runs. */
+} zi_rec;
+
+/*
+ * Makes the file name of a tray recording on the desktop:
+ * zoomit-YYYYMMDD-HHMMSS.gif. Uses the current folder if the desktop
+ * is not known.
+ */
+static void zi_record_path(char *path, size_t size)
+{
+    typedef BOOL(WINAPI * folder_fn)(HWND, char *, int, BOOL);
+    folder_fn fn = (folder_fn)(void *)nb_proc("shell32.dll", "SHGetSpecialFolderPathA");
+    char dir[MAX_PATH] = ".";
+    SYSTEMTIME t;
+
+    /* CSIDL_DESKTOPDIRECTORY is 0x10. */
+    if (fn != NULL && !fn(NULL, dir, 0x10, FALSE))
+        lstrcpyA(dir, ".");
+    GetLocalTime(&t);
+    snprintf(path, size, "%s\\zoomit-%04u%02u%02u-%02u%02u%02u.gif", dir, t.wYear, t.wMonth, t.wDay,
+                t.wHour, t.wMinute, t.wSecond);
+}
+
+/*
+ * Starts or stops the tray recording of the primary screen. The timer
+ * of wnd adds the frames.
+ */
+static void zi_record_toggle(HWND wnd)
+{
+    char path[MAX_PATH];
+    RECT r;
+
+    if (zi_rec.on) {
+        KillTimer(wnd, ZI_RECORD_TIMER);
+        zi_rec.rec.stop();
+        zi_rec.on = FALSE;
+        MessageBeep(MB_OK);
+        return;
+    }
+    zi_record_path(path, sizeof path);
+    SetRect(&r, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+    if (zi_rec.rec.start(&zi_rec.gif, path, &r, ZI_RECORD_FPS) != NO_ERROR) {
+        MessageBeep(MB_ICONHAND);
+        return;
+    }
+    zi_rec.on = TRUE;
+    SetTimer(wnd, ZI_RECORD_TIMER, 1000 / ZI_RECORD_FPS, NULL);
+}
 
 /*
  * Window procedure of the hidden window that owns the tray icon and
@@ -405,6 +473,12 @@ static LRESULT CALLBACK zi_tray_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
             zi_open(ZI_DRAW);
         else if (wp == ZI_HOTKEY_BREAK)
             zi_open(ZI_BREAK);
+        else if (wp == ZI_HOTKEY_RECORD)
+            zi_record_toggle(wnd);
+        return 0;
+    case WM_TIMER:
+        if (wp == ZI_RECORD_TIMER && zi_rec.on && !zi_rec.rec.frame())
+            zi_record_toggle(wnd);
         return 0;
     case ZI_TRAY_MSG:
         if (lp == WM_RBUTTONUP || lp == WM_LBUTTONUP)
@@ -415,15 +489,53 @@ static LRESULT CALLBACK zi_tray_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         case ZI_MENU_ZOOM: zi_open(ZI_ZOOM); break;
         case ZI_MENU_DRAW: zi_open(ZI_DRAW); break;
         case ZI_MENU_BREAK: zi_open(ZI_BREAK); break;
+        case ZI_MENU_RECORD: zi_record_toggle(wnd); break;
         case ZI_MENU_EXIT: DestroyWindow(wnd); break;
         }
         return 0;
     case WM_DESTROY:
+        if (zi_rec.on)
+            zi_record_toggle(wnd);
         PostQuitMessage(0);
         return 0;
     default:
         return DefWindowProcA(wnd, msg, wp, lp);
     }
+}
+
+/*
+ * Records the screen to path from the command line. area is the part,
+ * or NULL to drag it (pick) or to use the primary screen. Returns the
+ * exit code.
+ */
+static int zi_record_file(const char *path, const RECT *area, BOOL pick, unsigned long seconds, int fps,
+                          const char *codec)
+{
+    nb_avi_writer avi(codec);
+    nb_gif_writer gif;
+    nb_recorder rec;
+    RECT r;
+    DWORD err;
+    BOOL ok;
+
+    if (area != NULL)
+        r = *area;
+    else if (pick) {
+        if (!nb_select_rect(&r))
+            return 1;
+    } else
+        SetRect(&r, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+    err = rec.start(nb_record_writer_for(path, &avi, &gif), path, &r, fps);
+    if (err != NO_ERROR) {
+        nb_win_error("zoomit", "cannot start the recording", err);
+        return 1;
+    }
+    fprintf(stderr, "zoomit: recording %ldx%ld to %s. Push ESC to stop.\n", r.right - r.left, r.bottom - r.top,
+            path);
+    ok = rec.run(seconds * 1000UL);
+    rec.stop();
+    printf("zoomit: %ld frames\n", rec.frames());
+    return ok ? 0 : 1;
 }
 
 /*
@@ -476,8 +588,10 @@ int nb_applet_zoomit(int argc, char **argv)
     struct nb_getopt go;
     struct nb_tray tray;
     enum zi_mode now = ZI_NONE;
-    BOOL test = FALSE, bad = FALSE;
-    unsigned long n;
+    BOOL test = FALSE, bad = FALSE, pick = FALSE;
+    const char *record = NULL, *codec = NULL, *area_text = NULL;
+    unsigned long n, seconds = 0, fps = ZI_RECORD_FPS;
+    RECT area;
     int c;
 
     memset(&go, 0, sizeof go);
@@ -485,7 +599,7 @@ int nb_applet_zoomit(int argc, char **argv)
     zi.break_minutes = 10;
     zi.color = RGB(255, 0, 0);
     zi.pen = 3;
-    while ((c = nb_getopt(argc, argv, "zdbt", &go)) != -1) {
+    while ((c = nb_getopt(argc, argv, "zdbtr:s:f:c:a:p", &go)) != -1) {
         if (c == 'z' && now == ZI_NONE)
             now = ZI_ZOOM;
         else if (c == 'd' && now == ZI_NONE)
@@ -494,9 +608,39 @@ int nb_applet_zoomit(int argc, char **argv)
             now = ZI_BREAK;
         else if (c == 't')
             test = TRUE;
+        else if (c == 'r')
+            record = go.arg;
+        else if (c == 's')
+            bad |= !nb_parse_ulong(go.arg, &seconds) || seconds > 86400;
+        else if (c == 'f')
+            bad |= !nb_parse_ulong(go.arg, &fps) || fps < 1 || fps > 60;
+        else if (c == 'c')
+            codec = go.arg;
+        else if (c == 'a')
+            area_text = go.arg;
+        else if (c == 'p')
+            pick = TRUE;
         else
             bad = TRUE;
     }
+    if (area_text != NULL) {
+        long v[4];
+        char *p = (char *)area_text;
+        for (c = 0; c < 4 && !bad; c++) {
+            v[c] = strtol(p, &p, 10);
+            if (c < 3 && *p++ != ',')
+                bad = TRUE;
+        }
+        if (bad || *p != '\0' || v[2] <= 0 || v[3] <= 0)
+            bad = TRUE;
+        else
+            SetRect(&area, (int)v[0], (int)v[1], (int)(v[0] + v[2]), (int)(v[1] + v[3]));
+    }
+    /* The recording options need -r, and -r goes with no other mode. */
+    if (record == NULL ? (seconds != 0 || fps != ZI_RECORD_FPS || codec != NULL || area_text != NULL || pick)
+                       : (now != ZI_NONE || test || (area_text != NULL && pick) ||
+                          (codec != NULL && strlen(codec) != 4)))
+        bad = TRUE;
     if (!bad && now == ZI_BREAK && go.index < argc) {
         if (nb_parse_ulong(argv[go.index], &n) && n >= 1 && n <= 999) {
             zi.break_minutes = n;
@@ -507,15 +651,20 @@ int nb_applet_zoomit(int argc, char **argv)
     }
     if (bad || go.index < argc || (test && now != ZI_NONE)) {
         fprintf(stderr, "Usage: zoomit [-z | -d | -b [minutes] | -t]\n"
-                        "  (none)  Stay in the tray. CTRL+1 zoom, CTRL+2 draw, CTRL+3 break.\n"
+                        "       zoomit -r FILE [-s sec] [-f fps] [-c codec] [-a X,Y,W,H | -p]\n"
+                        "  (none)  Stay in the tray. CTRL+1 zoom, CTRL+2 draw, CTRL+3 break,\n"
+                        "          CTRL+5 record.\n"
                         "  -z      Zoom now.\n"
                         "  -d      Draw now.\n"
                         "  -b      Show the break timer now (default 10 minutes).\n"
-                        "  -t      Test the pictures in memory.\n");
+                        "  -t      Test the pictures in memory.\n"
+                        "  -r      Record to a .gif or .avi file until ESC.\n");
         return 2;
     }
     if (test)
         return zi_test();
+    if (record != NULL)
+        return zi_record_file(record, area_text != NULL ? &area : NULL, pick, seconds, (int)fps, codec);
 
     zi.inst = GetModuleHandleA(NULL);
     if (now != ZI_NONE) {
@@ -534,11 +683,12 @@ int nb_applet_zoomit(int argc, char **argv)
             fprintf(stderr, "zoomit: cannot open the window\n");
             return 1;
         }
-        if (!RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_ZOOM, MOD_CONTROL, '1') ||
-            !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_DRAW, MOD_CONTROL, '2') ||
-            !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_BREAK, MOD_CONTROL, '3'))
-            fprintf(stderr, "zoomit: another program uses a hot key; use the tray menu\n");
-        nb_tray_add(&tray, zi.tray_wnd, ZI_TRAY_MSG, "neobox zoomit (Ctrl+1, Ctrl+2, Ctrl+3)");
+        if (!nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_ZOOM, "Ctrl+1", "zoomit") ||
+            !nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_DRAW, "Ctrl+2", "zoomit") ||
+            !nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_BREAK, "Ctrl+3", "zoomit") ||
+            !nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_RECORD, "Ctrl+5", "zoomit"))
+            fprintf(stderr, "zoomit: use the tray menu for the other functions\n");
+        nb_tray_add(&tray, zi.tray_wnd, ZI_TRAY_MSG, "neobox zoomit (Ctrl+1, Ctrl+2, Ctrl+3, Ctrl+5)");
     }
 
     nb_message_loop();

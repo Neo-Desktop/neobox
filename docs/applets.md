@@ -14,6 +14,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 
 | Applet | Function | Windows |
 | --- | --- | --- |
+| `accent` | Types accented letters: hold a letter and push SPACE or an arrow key | 2000 and later |
 | `accesschk` | Shows which accounts can read and write files, keys and services | NT 4.0 and later |
 | `accessenum` | Shows the folders and keys whose permissions differ from their parent | NT 4.0 and later |
 | `activity` | Shows what occurred on the computer, from the event logs and other traces, in the order of time | All (event logs: NT) |
@@ -33,10 +34,14 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `cat` | Writes files one after the other, with Linux device names such as `/dev/zero` | All |
 | `clipboard` | Shows the clipboard formats, reads, sets or empties the clipboard text, or saves each new item | All |
 | `clockres` | Shows the resolution of the system timer | All |
+| `cmdpal` | Opens a search box for applets, programs, recent commands and windows | All |
+| `cnf` | Suggests a neobox applet or a package for a command that the shell does not find | All |
 | `colorpick` | Shows the color of a screen pixel in six formats and copies one of them | All |
 | `contig` | Shows and removes the fragments of files | NT 4.0 and later |
 | `coreinfo` | Shows the processor, its features, cores and caches | All (cores and caches: XP SP3 and later) |
 | `cpustres` | Puts a load on the processors with busy threads | All |
+| `croplock` | Shows a part of a window in its own window, as a live copy or a moved child window | All (live copy: Vista and later) |
+| `cursorhide` | Hides the mouse pointer after a time without movement, or with a hot key | NT 4.0 SP3 and later |
 | `dbgview` | Shows the debug output of programs (OutputDebugString) | All (`-g`: 2000 and later) |
 | `dd` | Copies data between files and devices in blocks, with Linux and Windows device names | All (raw disks: NT 4.0 and later) |
 | `desktops` | Shows the desktops, makes a desktop and switches between desktops, also with hot keys | NT |
@@ -64,6 +69,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `fonts` | Shows the installed fonts and font files | All |
 | `gdiview` | Shows the GDI and USER objects of each process | 2000 and later (peaks: 7 and later) |
 | `getsid` | Shows the SID of a computer or an account | NT |
+| `grabmove` | Moves and sizes windows with ALT or WIN and a drag anywhere in the window | NT 4.0 SP3 and later |
 | `handle` | Shows the open handles of processes | NT 3.51 and later |
 | `hashfiles` | Shows and checks the CRC32, MD5, SHA-1 and SHA-256 hashes of files | All |
 | `heaps` | Shows the heaps of a process and their blocks | All (NT 4.0: no block counts) |
@@ -73,6 +79,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `info` | Shows system information | All |
 | `junction` | Makes, shows and deletes NTFS junctions | 2000 and later |
 | `kdriver` | Shows, loads and unloads the neobox kernel driver, and trusts its test certificate | 2000 and later |
+| `keymap` | Changes what keys and shortcuts do, with a hook or the Scancode Map | NT 4.0 SP3 and later (Scancode Map: 2000 and later) |
 | `kill` | Stops processes | All |
 | `kmon` | Shows process, thread, image and registry events from the kernel as they occur | 2000 and later (needs the driver) |
 | `lightswitch` | Changes between the dark and the light theme, now, at set times, or at sunrise and sunset | All (dark theme: 10 and later; else High Contrast) |
@@ -80,6 +87,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `listdlls` | Shows the DLLs that processes loaded | All except NT 3.x |
 | `lnkinfo` | Shows the data of shortcut files | All |
 | `loadorder` | Shows the load order of drivers and services | NT |
+| `locksmith` | Shows and ends the processes that use a file or folder | Vista and later |
 | `loggedon` | Shows the users that are logged on | NT |
 | `loglist` | Shows event log records | NT |
 | `logonsessions` | Shows the logon sessions | XP and later |
@@ -87,20 +95,26 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `lspci` | Shows the PCI devices | 98, 2000 and later |
 | `lsusb` | Shows the USB devices | 98, 2000 and later |
 | `monitors` | Shows the monitor data from the EDID | 98 and later |
+| `mousejump` | Moves the pointer far with one click on a small picture of all screens | All |
+| `mouselock` | Holds a mouse button down after a long push, so that you can drag without holding it | NT 4.0 SP3 and later |
 | `movefile` | Moves or deletes files at the next start of Windows | All |
 | `nc` | Reads and writes data over TCP or UDP connections, or tests which ports are open (netcat) | All |
 | `netfile` | Shows and closes files that other computers opened over the network | NT |
 | `netif` | Shows the network adapters, their addresses and counters | 98, NT 4.0 SP4 and later |
 | `netlog` | Writes a line each time a TCP connection opens or closes | 98, NT 4.0 SP4 and later |
 | `netres` | Shows the domains, computers and shares of the network | All |
+| `newplus` | Makes new files and folders from your templates, with the date in their names | All |
 | `notmyfault` | Stops, hangs or leaks memory in the kernel on purpose, to test crash dumps and tools | 2000 and later (needs the driver) |
 | `ntfsinfo` | Shows the layout data of an NTFS volume | 2000 and later |
 | `opensave` | Shows the files that the user selected in the Open and Save As boxes | 98 and later |
 | `passwd` | Changes account passwords | NT |
+| `paste` | Changes the clipboard text to plain text, Markdown, JSON, CSV or another case, then pastes it | All (Unicode: NT family) |
+| `peek` | Shows a picture, a text file, a binary file or a folder in a quick window | All (PNG and TIFF: with GDI+) |
 | `ping` | Measures ICMP and TCP latency | All |
 | `pinginfo` | Pings many hosts at the same time and shows a table | All |
 | `pipelist` | Shows the named pipes | NT |
 | `ports` | Shows open TCP and UDP ports and their processes | 98 and later, NT 4.0 SP4 and later |
+| `powerdisplay` | Changes the brightness and the contrast of monitors, with DDC/CI or the gamma ramp | All (DDC/CI: Vista and later; gamma: 98 and 2000 and later) |
 | `procdump` | Writes a dump file of a process | NT (with dbghelp.dll 5.1 or later) |
 | `ps` | Shows processes, threads and memory | All |
 | `rammap` | Shows how Windows uses the physical memory | All (page lists: Vista and later) |
@@ -108,6 +122,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `regdelnull` | Finds and deletes registry keys with a NUL in the name | NT |
 | `regfind` | Finds text in the registry | All |
 | `regjump` | Opens Registry Editor at a key | All (XP and later open at the key) |
+| `regpreview` | Shows what a .reg file changes, as a tree, and writes it after a question | All |
 | `regsnap` | Saves a registry snapshot and shows the changes since then | All |
 | `rename` | Renames many files and folders with a search text or a regular expression | All |
 | `resources` | Shows and saves the resources of programs and DLLs | All |
@@ -119,6 +134,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `service` | Shows and controls services | NT |
 | `shares` | Shows the network shares | NT |
 | `shellext` | Shows, disables and enables shell extensions | All |
+| `shortcuts` | Shows the keyboard shortcuts of the Windows version that runs | All (hold Win: NT 4.0 SP3 and later) |
 | `shutdown` | Shuts down, restarts, logs off, locks, suspends | All |
 | `sigcheck` | Shows file versions, hashes and signatures | All (signatures: 98, NT 4.0 and later) |
 | `smart` | Shows the S.M.A.R.T. data of ATA and SATA disks | All (9x: with SMARTVSD.VXD) |
@@ -130,6 +146,7 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `systray` | Shows the icons of the notification area | XP and later |
 | `taskmgr` | Opens the task manager window | All |
 | `testlimit` | Makes memory, threads, handles, GDI, USER or process objects until Windows refuses one | All |
+| `textextract` | Reads the text in a part of the screen or a picture, and copies it | 10 and later |
 | `top` | Shows the busiest processes and updates the list | All |
 | `tree` | Shows the folders and files of a folder as a tree | All |
 | `turnedon` | Shows when the computer was started and shut down | NT |
@@ -152,7 +169,21 @@ on a springboard does the same. Refer to [Window mode](gui.md).
 | `windows` | Shows the windows and their processes | All |
 | `winobj` | Shows the object manager namespace | NT |
 | `wmi` | Runs a WMI query and shows the objects | 2000 and later (98, NT 4.0 with the WMI core) |
-| `zoomit` | Zooms the screen, draws on it, and shows a break timer | All |
+| `workspaces` | Records the programs and window positions of the desktop and opens them again | All |
+| `zones` | Puts windows into the zones of a grid, column, row or custom layout, with hot keys or a SHIFT drag | All (SHIFT drag: 98 and 2000 and later) |
+| `zoomit` | Zooms the screen, draws on it, records it, and shows a break timer | All |
+
+## accent
+
+    accent [-k space|left|right]
+    accent -l
+    accent -x
+
+Hold a letter key and push the trigger key. A bar shows the accented
+letters. Push the trigger key again to select the next letter. Release
+the letter key to type the selection. The default trigger key is SPACE.
+`-l` shows the letters as Unicode code points. `-x` stops the running
+copy.
 
 ## accesschk
 
@@ -501,6 +532,36 @@ Shows the maximum, minimum and current interval of the system timer. On
 Windows 9x, the applet shows the finest and coarsest period of the
 multimedia timer.
 
+## cmdpal
+
+    cmdpal
+    cmdpal -r [-k hotkey]
+    cmdpal -l [-n N] text
+    cmdpal -x
+
+Type to filter the list. The letters must come in the same order, but
+need not be adjacent. UP and DOWN select, ENTER starts the selection,
+and ESC closes. The list has the applets, the Start menu shortcuts,
+the recent Run commands and the open windows. A text that finds nothing
+runs as a command. `-r` stays in the notification area with the hot
+key Win+Alt+Space. `-l` writes the best N results (10) without a
+window.
+
+## cnf
+
+    cnf NAME
+    cnf -s ps|cmd
+
+| Option | Function |
+| --- | --- |
+| `NAME` | Shows the neobox applet for a command name, similar applet names, and a package search command. |
+| `-s ps` | Writes a PowerShell script that calls `cnf` when PowerShell does not find a command. |
+| `-s cmd` | Writes a DOSKEY macro file for the applets and the Linux command names. |
+
+The exit code is 0 if the applet has a suggestion. To use the
+PowerShell script, add it to your profile: `neobox cnf -s ps >>
+$PROFILE`. The macro file does not hide the names of Windows commands.
+
 ## colorpick
 
     colorpick [-f format] [-n]
@@ -561,6 +622,31 @@ need Windows XP SP3 or later.
 
 Each thread is busy for the given part of each 100 ms period, and
 sleeps for the remainder.
+
+## croplock
+
+    croplock [-t] [-w title -r X,Y,W,H]
+
+| Option | Function |
+| --- | --- |
+| (none) | Lets you drag a rectangle over a window. The applet moves the window into a new window that shows only that part. You can use the part. |
+| `-t` | Shows a live DWM picture of the part (Vista and later). The source window stays where it is. |
+| `-w` | Uses the window with this text in its title. |
+| `-r` | Uses this part of the client area of the window, in pixels. |
+
+When you close the new window, the source window goes back to its
+place.
+
+## cursorhide
+
+    cursorhide [-t seconds] [-k hotkey]
+    cursorhide -u
+    cursorhide -x
+
+The applet hides the pointer after the time without movement. The
+default is 3 seconds. The hot key (Win+Shift+H) hides or shows the
+pointer now. `-u` puts back the system pointers after a crash. `-x`
+stops the running copy and puts back the pointers.
 
 ## dbgview
 
@@ -1037,6 +1123,15 @@ objects of one kind.
 - With an account name, shows its SID.
 - With a SID (`S-1-...`), shows its account name.
 
+## grabmove
+
+    grabmove [-k alt|win]
+    grabmove -x
+
+Hold the key and drag with the left button to move a window. Drag with
+the right button to change its size. The default key is ALT. `-x`
+stops the running copy. The applet uses a low-level mouse hook.
+
 ## handle
 
     handle [-a] [-s] [-p name | pid] [text]
@@ -1190,6 +1285,29 @@ Junctions need NTFS 5 and Windows 2000 or later.
 the driver load it when they start. Refer to
 [The neobox kernel driver](drivers.md).
 
+## keymap
+
+    keymap [-f file]
+    keymap -l [-f file]
+    keymap -p [-n] [-y] [-f file]
+    keymap -p -u [-y]
+    keymap -x
+
+| Option | Function |
+| --- | --- |
+| (none) | Applies the remaps with a keyboard hook until `keymap -x`. |
+| `-l` | Shows the remaps of the file. |
+| `-p` | Writes the key remaps to the Scancode Map of Windows. They operate after a restart, also on the logon screen. |
+| `-n` | With `-p`, shows the value only. |
+| `-u` | With `-p`, removes the Scancode Map. |
+| `-y` | Does not ask first. |
+| `-f` | Reads this file in place of `keymap.ini`. |
+
+The `[keys]` section has lines such as `CapsLock=Ctrl` or
+`Insert=none`. The `[shortcuts]` section has lines such as
+`Ctrl+Alt+T=Win+R`. Before `-p` writes, the applet writes the old value
+to `keymap-scancode-backup.reg`.
+
 ## kill
 
     kill [-t] name | pid ...
@@ -1280,6 +1398,22 @@ the order that Windows loads them: by start type, then by group
 (`ServiceGroupOrder`), then by tag (`GroupOrderList`). The order is an
 estimate. Windows can change it when a driver fails or depends on
 another driver.
+
+## locksmith
+
+    locksmith [-g] PATH...
+    locksmith -k [-y] PATH...
+
+| Option | Function |
+| --- | --- |
+| (none) | Writes the processes that use the files. |
+| `-g` | Shows the processes in a window with **End process** and **Refresh**. |
+| `-k` | Ends the processes, after a question. |
+| `-y` | Does not ask first. |
+
+A folder includes its files and subfolders, up to 10000 files. The
+applet uses the Restart Manager of Windows. On older NT versions, use
+`handle`. The exit code is 0 if a process uses the files.
 
 ## loggedon
 
@@ -1373,16 +1507,43 @@ names. Thus the applet shows the manufacturer that the driver gives.
 ## monitors
 
     monitors [-c] [-f file]
+    monitors -l [-c]
 
 | Option | Function |
 | --- | --- |
 | `-c` | Writes CSV. |
+| `-l` | Shows the monitors that Windows uses now, with their areas and work areas. |
 | `-f` | Reads the EDID from a file, not from the registry. |
 
 For each monitor that Windows found, the applet shows the name, the
 monitor ID, the serial number, the manufacture date, the EDID version,
 the image size, the maximum resolution and the input type. "Active"
 shows if the monitor is connected now.
+
+## mousejump
+
+    mousejump
+    mousejump -r [-k hotkey]
+    mousejump -x
+    mousejump -p X,Y W,H SW,SH
+
+The applet shows a small picture of all screens near the pointer. A
+click on the picture moves the pointer to that point. ESC or a click
+outside closes it. `-r` stays in the notification area with the hot key
+Win+Shift+J. `-p` shows where a click at X,Y on a picture of W,H goes
+on screens of SW,SH. The tests use it.
+
+## mouselock
+
+    mouselock [-b left|right] [-t ms]
+    mouselock -x
+
+| Option | Function |
+| --- | --- |
+| (none) | Stays in the notification area. Hold the left button for the time without a move, and the button stays down after you release it. The next click releases it. |
+| `-b` | Selects the `left` (default) or the `right` button. |
+| `-t` | Sets the hold time. The default is 1200 ms. |
+| `-x` | Stops the running copy. |
 
 ## movefile
 
@@ -1489,6 +1650,26 @@ The list of computers comes from the Computer Browser service. Windows
 10 and later do not start this service by default, so the full list can
 be empty. A computer name still operates.
 
+## newplus
+
+    newplus list
+    newplus new [-d folder] TEMPLATE
+    newplus add PATH
+    newplus menu FOLDER
+    newplus -r | -u
+
+| Command | Function |
+| --- | --- |
+| `list` | Shows the templates and their folder. |
+| `new` | Copies a template into the folder. The default is the current folder. |
+| `add` | Copies a file or folder into the templates. |
+| `menu` | Shows the templates in a menu and makes the selection in the folder. |
+| `-r`, `-u` | Adds or removes "New+ (neobox)" in the Explorer menu of folders. |
+
+In the names of the copy, `$YYYY`, `$YY`, `$MM`, `$DD`, `$hh`, `$mm`
+and `$ss` become the date and time. `$PARENT` becomes the name of the
+target folder. A name that exists gets " (2)", " (3)" and so on.
+
 ## notmyfault
 
     notmyfault -c | -i | -s | -h [-y]
@@ -1545,6 +1726,36 @@ for the newest file of each extension.
 
 The applet does not show the passwords. It erases them from memory
 after use.
+
+## paste
+
+    paste [-i file] [-o] MODE
+    paste -r [-k hotkey] [MODE]
+    paste -x
+
+| Mode | Result |
+| --- | --- |
+| `plain` | The text only, without formatting. |
+| `md` | The HTML of the clipboard as Markdown. |
+| `json` | CSV with a header line as a JSON array of objects. |
+| `csv` | A JSON array of objects as CSV. |
+| `upper`, `lower`, `title` | The text in another case. |
+| `trim` | The text without spaces at the start and end of the lines, and without empty lines at the start and end. |
+
+`-i` reads a UTF-8 file in place of the clipboard. `-o` writes the
+result to standard output in place of the clipboard. `-r` stays in the
+notification area. Its hot key (Win+Ctrl+Alt+V) changes the clipboard
+and pastes it.
+
+## peek
+
+    peek PATH
+    peek -t PATH
+
+The window shows pictures, text files, other files as hex, and folders
+with their file sizes. SPACE, ESC or ENTER closes it. BMP pictures open
+on all versions. JPEG and GIF use `OleLoadPicture`, and PNG and TIFF use
+GDI+. `-t` writes the kind and the content as text.
 
 ## ping
 
@@ -1604,6 +1815,24 @@ later, and from `AllocateAndGetTcpExTableFromStack` on Windows XP before
 SP2. Windows 98, ME, NT 4.0 SP4 and 2000 do not give process IDs: the
 PID column shows `-`. IPv6 rows need Windows Vista or later. Windows 95
 does not have `iphlpapi.dll`.
+
+## powerdisplay
+
+    powerdisplay [list] [-c]
+    powerdisplay get N|all [brightness|contrast]
+    powerdisplay set N|all brightness|contrast VALUE
+    powerdisplay ramp VALUE
+
+| Command | Function |
+| --- | --- |
+| `list` | Shows the monitors, their method, brightness and contrast. `-c` writes CSV. |
+| `get` | Shows the values of monitor N or of all monitors. |
+| `set` | Sets a value from 0 to 100. `+N` and `-N` change it by a step. |
+| `ramp` | Shows four values of the gamma ramp for a brightness. The tests use it. |
+
+The applet uses DDC/CI if the monitor answers. Other monitors use the
+gamma ramp of the display adapter. The gamma ramp can only make the
+picture darker, down to half, and has no contrast.
 
 ## procdump
 
@@ -1714,6 +1943,22 @@ writes the key to the `LastKey` value of Registry Editor and starts
 Registry Editor. If Registry Editor is open, the applet closes it
 first, because Registry Editor reads this value only when it starts.
 Registry Editor of Windows 95 and 98 does not use this value.
+
+## regpreview
+
+    regpreview [-d] FILE
+    regpreview -w [-y] FILE
+
+| Mark | Meaning |
+| --- | --- |
+| `=` | The registry has the same value. |
+| `*` | The registry has another value. The next line shows it. |
+| `+` | The registry does not have the key or value. |
+| `-` | The file deletes it. |
+
+`-d` shows only the lines that change the registry. `-w` shows the
+changes, asks, and then writes the file. `-y` does not ask first. The
+applet reads REGEDIT4 and version 5.00 files, in ANSI or UTF-16.
 
 ## regsnap
 
@@ -1921,6 +2166,21 @@ ID, the file, the company and `[disabled]` if it is disabled.
 `-d` and `-e` change the key
 `HKLM\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked`.
 They need administrator rights. Restart Explorer to apply the change.
+
+## shortcuts
+
+    shortcuts
+    shortcuts -l [-a]
+    shortcuts -r [-k hotkey]
+    shortcuts -x
+
+| Option | Function |
+| --- | --- |
+| (none) | Shows the shortcuts in a window. A key push or a click closes it. |
+| `-l` | Writes the shortcuts of this Windows version. `-a` writes those of all versions, with the first version. |
+| `-r` | Stays in the notification area. Win+Shift+Slash shows the window. On NT 4.0 SP3 and later, a hold of the Win key for one second also shows it. |
+| `-k` | Sets another hot key. |
+| `-x` | Stops the running copy. |
 
 ## shutdown
 
@@ -2161,6 +2421,24 @@ opens.
 The last line gives the number of objects and the reason for the
 stop. **Caution:** without `-c`, `-m` and `-d` can use all of the
 commit limit. Other programs can then fail until `testlimit` stops.
+
+## textextract
+
+    textextract [-n] [-a X,Y,W,H | -f FILE]
+    textextract -r [-k hotkey]
+    textextract -x
+
+| Option | Function |
+| --- | --- |
+| (none) | Lets you drag a rectangle on the screen. |
+| `-a` | Reads this part of the screen. |
+| `-f` | Reads a picture file. |
+| `-n` | Writes the text only, and does not copy it. |
+| `-r` | Stays in the notification area. Win+Shift+T starts a selection. |
+| `-x` | Stops the running copy. |
+
+The applet uses the OCR engine of Windows in the languages of your
+profile. It writes the text and copies it to the clipboard.
 
 ## top
 
@@ -2437,6 +2715,7 @@ quality, the channel, the band, the PHY type and the security.
 | `changesysvolume +n\|-n` | Pushes the volume up or volume down key n times. |
 | `sendkey key [press\|down\|up]` | Sends a key, for example `enter`, `f5`, `a`, `lwin` or `0x41`. |
 | `setcursor x y` | Moves the mouse pointer. |
+| `ontop window \| -k [hotkey] \| -x` | Keeps a window on top of other windows. A second call puts it back. `-k` stays in the notification area: the hot key (Win+Ctrl+T) pins or unpins the active window and draws a border around it. `-x` stops that copy. |
 | `win action window [alpha]` | `close`, `min`, `max`, `normal`, `hide`, `show`, `activate`, `settopmost`, `unsettopmost` or `trans` (transparency 0 to 255). |
 | `cdrom open\|close [drive:]` | Opens or closes the tray of a CD drive. |
 | `emptybin [drive:]` | Empties the recycle bin. |
@@ -2501,6 +2780,56 @@ For example, type
 line after each object. The applet shows an array as `{a, b, c}`. It
 stops if WMI does not answer in 30 seconds.
 
+## workspaces
+
+    workspaces save NAME
+    workspaces open [-n] [-t seconds] NAME
+    workspaces list
+    workspaces show NAME
+    workspaces delete NAME
+
+| Command | Function |
+| --- | --- |
+| `save` | Records the program, class, state and position of each application window. |
+| `open` | Moves the open windows of the programs, and starts the programs that do not run. |
+| `list` | Shows the workspaces. |
+| `show` | Shows the windows of a workspace. |
+| `delete` | Removes a workspace. |
+
+`-n` shows the steps of `open` and changes nothing. `-t` sets the time
+to wait for each new window. The default is 10 seconds. The applet keeps
+the workspaces in `workspaces.ini`.
+
+## zones
+
+    zones list
+    zones show [-m N | -a L,T,R,B] [-g px] LAYOUT
+    zones move [-m N] [-g px] [-w title] LAYOUT ZONE[-ZONE]
+    zones run [-g px] LAYOUT
+    zones -x
+
+| Command | Function |
+| --- | --- |
+| `list` | Shows the layouts. |
+| `show` | Shows the rectangle of each zone. |
+| `move` | Puts the active window, or the window with `title`, into a zone. `2-3` covers the zones 2 to 3. |
+| `run` | Stays in the notification area with the hot keys and the SHIFT drag. |
+| `-x` | Stops the running copy. |
+
+| Option | Function |
+| --- | --- |
+| `-m` | Uses monitor N. The default is the primary monitor. |
+| `-a` | Uses this area in place of the work area of a monitor. |
+| `-g` | Sets the space between the zones in pixels. The default is 8. |
+
+A layout is `grid:CxR`, `cols:N`, `cols:P,P,...`, `rows:N`,
+`rows:P,P,...`, `priority` or the name of a section of `zones.ini`. A
+section has the lines `zoneN=L,T,R,B` in percent of the work area.
+
+In `run` mode, Win+Alt+Left and Win+Alt+Right move the active window to
+the zone before or after. Win+Alt+1 to Win+Alt+9 move it to that zone.
+Drag a window with SHIFT down to put it into the zone under the pointer.
+
 ## zoomit
 
     zoomit
@@ -2508,14 +2837,21 @@ stops if WMI does not answer in 30 seconds.
     zoomit -d
     zoomit -b [minutes]
     zoomit -t
+    zoomit -r FILE [-s seconds] [-f fps] [-c codec] [-a X,Y,W,H | -p]
 
 | Option | Function |
 | --- | --- |
-| (none) | Stays in the notification area. CTRL+1 zooms, CTRL+2 draws and CTRL+3 shows the break timer. The icon menu has the same commands and **Exit**. |
+| (none) | Stays in the notification area. CTRL+1 zooms, CTRL+2 draws and CTRL+3 shows the break timer. CTRL+5 starts or stops a GIF recording on the desktop. The icon menu has the same commands and **Exit**. |
 | `-z` | Zooms now, then stops. |
 | `-d` | Draws now, then stops. |
 | `-b` | Shows the break timer now, then stops. The default is 10 minutes. |
 | `-t` | Makes one zoom picture and one break picture in memory, then stops. The tests use it. |
+| `-r` | Records the screen to a `.gif` or `.avi` file until ESC. |
+| `-s` | With `-r`, stops after this number of seconds. |
+| `-f` | With `-r`, sets the frames each second (1 to 60). The default is 10. |
+| `-c` | With `-r`, compresses the AVI frames with this codec, for example `MSVC`. Without it, the frames have no compression. |
+| `-a` | With `-r`, records only this part of the screen. |
+| `-p` | With `-r`, lets you drag the part to record. |
 
 | Mode | Controls |
 | --- | --- |
@@ -2524,4 +2860,5 @@ stops if WMI does not answer in 30 seconds.
 | Break | The time shows in red after the end. |
 
 ESC or the right button stops each mode. The applet uses the primary
-screen only. It has no LiveZoom, typing or recording.
+screen only. It has no LiveZoom or typing. The GIF files use one fixed
+palette of 216 colors. The AVI files use Video for Windows.
