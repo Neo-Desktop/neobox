@@ -87,7 +87,8 @@ add_library(neobox_core STATIC
     src/lib/nbhotkey.cpp
     src/lib/nbhook.cpp
     src/lib/nbwinpos.cpp
-    src/lib/nbmonitor.cpp)
+    src/lib/nbmonitor.cpp
+    src/lib/nbresident.cpp)
 target_include_directories(neobox_core PUBLIC src)
 target_link_libraries(neobox_core PRIVATE neobox_flags)
 # nbscreen.cpp uses GDI and the notification area.

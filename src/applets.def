@@ -78,6 +78,9 @@ NB_APPLET(coreinfo, NB_OS_ALL, "Show the processor, its features, cores and cach
 #ifdef NB_WITH_cpustres
 NB_APPLET(cpustres, NB_OS_ALL, "Put a load on the processors")
 #endif
+#ifdef NB_WITH_croplock
+NB_APPLET(croplock, NB_OS_ALL | NB_APPLET_WINDOW, "Show one part of a window in a small window of its own")
+#endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
 #endif
@@ -158,6 +161,9 @@ NB_APPLET(gdiview, NB_OS_NT, "Show the GDI and USER objects of processes")
 #endif
 #ifdef NB_WITH_getsid
 NB_APPLET(getsid, NB_OS_NT, "Show the SID of a computer or an account")
+#endif
+#ifdef NB_WITH_grabmove
+NB_APPLET(grabmove, NB_OS_NT, "Move and resize windows with ALT or Win and a drag from any point")
 #endif
 #ifdef NB_WITH_handle
 NB_APPLET(handle, NB_OS_NT, "Show the open handles of processes")
@@ -419,6 +425,12 @@ NB_APPLET(winobj, NB_OS_NT, "Show the object manager namespace")
 #endif
 #ifdef NB_WITH_wmi
 NB_APPLET(wmi, NB_OS_ALL, "Run a WMI query")
+#endif
+#ifdef NB_WITH_workspaces
+NB_APPLET(workspaces, NB_OS_ALL, "Save the open programs and window positions, and open them again")
+#endif
+#ifdef NB_WITH_zones
+NB_APPLET(zones, NB_OS_ALL, "Put windows into the zones of a layout with hot keys or a drag")
 #endif
 #ifdef NB_WITH_zoomit
 NB_APPLET(zoomit, NB_OS_ALL | NB_APPLET_WINDOW, "Zoom, draw on the screen, or show a break timer")
