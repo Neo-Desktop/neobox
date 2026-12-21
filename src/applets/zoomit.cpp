@@ -33,6 +33,7 @@
 #include <shellapi.h>
 
 #include "../applet.h"
+#include "../lib/nbhotkey.h"
 #include "../lib/nbscreen.h"
 #include "../lib/nbutil.h"
 
@@ -534,10 +535,10 @@ int nb_applet_zoomit(int argc, char **argv)
             fprintf(stderr, "zoomit: cannot open the window\n");
             return 1;
         }
-        if (!RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_ZOOM, MOD_CONTROL, '1') ||
-            !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_DRAW, MOD_CONTROL, '2') ||
-            !RegisterHotKey(zi.tray_wnd, ZI_HOTKEY_BREAK, MOD_CONTROL, '3'))
-            fprintf(stderr, "zoomit: another program uses a hot key; use the tray menu\n");
+        if (!nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_ZOOM, "Ctrl+1", "zoomit") ||
+            !nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_DRAW, "Ctrl+2", "zoomit") ||
+            !nb_hotkey_register(zi.tray_wnd, ZI_HOTKEY_BREAK, "Ctrl+3", "zoomit"))
+            fprintf(stderr, "zoomit: use the tray menu for the other functions\n");
         nb_tray_add(&tray, zi.tray_wnd, ZI_TRAY_MSG, "neobox zoomit (Ctrl+1, Ctrl+2, Ctrl+3)");
     }
 

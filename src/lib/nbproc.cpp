@@ -340,3 +340,63 @@ void nb_proc_display_name(const struct nb_proc *p, char *buf, size_t size)
     if (len > 4 && _stricmp(buf + len - 4, ".exe") == 0)
         buf[len - 4] = '\0';
 }
+
+/*
+ * Finds the full path of the program of a process. Returns FALSE if
+ * the path is not known.
+ */
+BOOL nb_proc_image_path(DWORD pid, char *path, DWORD size)
+{
+    typedef BOOL(WINAPI * query_fn)(HANDLE, DWORD, LPSTR, PDWORD);
+    typedef DWORD(WINAPI * module_fn)(HANDLE, HMODULE, LPSTR, DWORD);
+    typedef HANDLE(WINAPI * snap_fn)(DWORD, DWORD);
+    typedef BOOL(WINAPI * first_fn)(HANDLE, MODULEENTRY32 *);
+    query_fn query = (query_fn)(void *)nb_proc("kernel32.dll", "QueryFullProcessImageNameA");
+    module_fn module = (module_fn)(void *)nb_proc("psapi.dll", "GetModuleFileNameExA");
+    snap_fn snap = (snap_fn)(void *)nb_proc("kernel32.dll", "CreateToolhelp32Snapshot");
+    first_fn first = (first_fn)(void *)nb_proc("kernel32.dll", "Module32First");
+    HANDLE h;
+
+    path[0] = '\0';
+    if (pid == 0)
+        return FALSE;
+    if (query != NULL) {
+        h = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, FALSE, pid);
+        if (h != NULL) {
+            DWORD n = size;
+            BOOL ok = query(h, 0, path, &n);
+            CloseHandle(h);
+            if (ok && path[0] != '\0')
+                return TRUE;
+        }
+    }
+    if (module != NULL) {
+        h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
+        if (h != NULL) {
+            DWORD n = module(h, NULL, path, size);
+            CloseHandle(h);
+            /* NT 4.0 can give "\SystemRoot\..." or "\??\C:\..." paths. */
+            if (n > 4 && strncmp(path, "\\??\\", 4) == 0)
+                memmove(path, path + 4, strlen(path + 4) + 1);
+            if (n > 0 && path[1] == ':')
+                return TRUE;
+        }
+    }
+    if (snap != NULL && first != NULL) {
+        h = snap(0x00000008 /* TH32CS_SNAPMODULE */, pid);
+        if (h != INVALID_HANDLE_VALUE) {
+            MODULEENTRY32 me;
+            BOOL ok;
+            memset(&me, 0, sizeof me);
+            me.dwSize = sizeof me;
+            ok = first(h, &me);
+            CloseHandle(h);
+            if (ok && me.szExePath[0] != '\0') {
+                lstrcpynA(path, me.szExePath, (int)size);
+                return TRUE;
+            }
+        }
+    }
+    path[0] = '\0';
+    return FALSE;
+}

@@ -85,4 +85,12 @@ BOOL nb_proc_match(const struct nb_proc *p, const char *pattern, BOOL exact);
  */
 void nb_proc_display_name(const struct nb_proc *p, char *buf, size_t size);
 
+/*
+ * Finds the full path of the program of the process pid. Uses
+ * QueryFullProcessImageNameA (Vista and later), GetModuleFileNameExA
+ * (NT 4.0 and later) or Toolhelp32 (Windows 9x and 2000 and later).
+ * Returns FALSE if the path is not known.
+ */
+BOOL nb_proc_image_path(DWORD pid, char *path, DWORD size);
+
 #endif /* NEOBOX_NBPROC_H */
