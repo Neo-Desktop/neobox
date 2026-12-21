@@ -9,6 +9,9 @@
  *
  * Keep the rows in alphabetical order.
  */
+#ifdef NB_WITH_accent
+NB_APPLET(accent, NB_OS_NT, "Type letters with accents: hold a letter and push SPACE")
+#endif
 #ifdef NB_WITH_accesschk
 NB_APPLET(accesschk, NB_OS_NT, "Show the access of accounts to files, keys and services")
 #endif
@@ -80,6 +83,9 @@ NB_APPLET(cpustres, NB_OS_ALL, "Put a load on the processors")
 #endif
 #ifdef NB_WITH_croplock
 NB_APPLET(croplock, NB_OS_ALL | NB_APPLET_WINDOW, "Show one part of a window in a small window of its own")
+#endif
+#ifdef NB_WITH_cursorhide
+NB_APPLET(cursorhide, NB_OS_ALL, "Hide the mouse pointer after a time without a move")
 #endif
 #ifdef NB_WITH_dbgview
 NB_APPLET(dbgview, NB_OS_ALL, "Show debug output (OutputDebugString)")
@@ -192,6 +198,9 @@ NB_APPLET(junction, NB_OS_NT, "Make, show and delete NTFS junctions")
 #ifdef NB_WITH_kdriver
 NB_APPLET(kdriver, NB_OS_NT, "Show, load or unload the neobox kernel driver")
 #endif
+#ifdef NB_WITH_keymap
+NB_APPLET(keymap, NB_OS_ALL, "Remap keys and shortcuts with a hook or the Scancode Map of Windows")
+#endif
 #ifdef NB_WITH_kill
 NB_APPLET(kill, NB_OS_ALL, "Stop processes by name or ID")
 #endif
@@ -230,6 +239,12 @@ NB_APPLET(lsusb, NB_OS_ALL, "Show the USB devices")
 #endif
 #ifdef NB_WITH_monitors
 NB_APPLET(monitors, NB_OS_ALL, "Show the monitor data from the EDID")
+#endif
+#ifdef NB_WITH_mousejump
+NB_APPLET(mousejump, NB_OS_ALL, "Move the pointer far with one click on a small picture of all screens")
+#endif
+#ifdef NB_WITH_mouselock
+NB_APPLET(mouselock, NB_OS_NT, "Hold a mouse button down after a long push, until the next click")
 #endif
 #ifdef NB_WITH_movefile
 NB_APPLET(movefile, NB_OS_ALL, "Move or delete files at the next start")
@@ -326,6 +341,9 @@ NB_APPLET(shares, NB_OS_NT, "Show the network shares")
 #endif
 #ifdef NB_WITH_shellext
 NB_APPLET(shellext, NB_OS_ALL, "Show, disable and enable shell extensions")
+#endif
+#ifdef NB_WITH_shortcuts
+NB_APPLET(shortcuts, NB_OS_ALL, "Show the keyboard shortcuts of this Windows version and of neobox")
 #endif
 #ifdef NB_WITH_shutdown
 NB_APPLET(shutdown, NB_OS_ALL, "Shut down, restart, log off or lock")
