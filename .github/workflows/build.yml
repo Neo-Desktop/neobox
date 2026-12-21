@@ -17,7 +17,7 @@ jobs:
     container: ghcr.io/clang-retro/win32:latest
     env:
       # The clang-retro MFC commit for the window mode (-gui).
-      MFC_COMMIT: c36626e139af8ec8c1e5210066d10b696c726be0
+      MFC_COMMIT: 9c52f262aa18488a33e414cd9493ecdc92d32417
     steps:
       - uses: actions/checkout@v7
       - name: Install CMake, Ninja, make, OpenSSL and osslsigncode
@@ -64,6 +64,14 @@ jobs:
           repository: clang-retro/mfc
           ref: ${{ env.MFC_COMMIT }}
           path: ext/mfc
+      - name: Identify the compiler
+        id: retro
+        # The checksum of the installed compiler package. A new nightly has a
+        # different checksum, so CI does not use MFC libraries that an older
+        # compiler built.
+        run: |
+          /opt/clang-retro/bin/clang --version
+          echo "id=$(cut -c1-16 /opt/clang-retro/.clang-retro-core)" >> "$GITHUB_OUTPUT"
       - name: Restore the MFC libraries
         id: mfc-cache
         uses: actions/cache@v6
@@ -71,7 +79,7 @@ jobs:
           path: |
             ext/mfc/build/win32-picolibc/libmfc.a
             ext/mfc/build/vista-x64/libmfc.a
-          key: mfc-${{ env.MFC_COMMIT }}-v1
+          key: mfc-${{ env.MFC_COMMIT }}-${{ steps.retro.outputs.id }}
       - name: Build the MFC libraries for x86 and x64
         if: steps.mfc-cache.outputs.cache-hit != 'true'
         run: |

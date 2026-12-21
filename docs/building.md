@@ -48,6 +48,10 @@ have a docstring).
        curl -fsSL https://clang-retro.github.io/install.sh | sh -s -- win32
        export PATH="$HOME/.local/opt/clang-retro/bin:$PATH"
 
+   This gets the nightly release of
+   [clang-retro/toolchain](https://github.com/clang-retro/toolchain).
+   To update the compiler and the sysroots, run the script again.
+
    If the toolchain is not in `/opt/clang-retro`, set the environment
    variable `CLANG_RETRO_ROOT` to its directory.
 
@@ -183,8 +187,9 @@ steps for each push:
    documentation comment.
 2. It configures and builds a subset of applets without springboards,
    and makes sure that the subset is correct.
-3. It gets clang-retro MFC at a fixed commit, and builds its libraries
-   (or gets them from the cache). Then it builds the x86 and the x64
+3. It gets clang-retro MFC at a fixed commit (`MFC_COMMIT`), and builds
+   its libraries (or gets them from the cache). A new MFC commit or a
+   new compiler makes a new cache entry. Then it builds the x86 and the x64
    presets with the tests and the window mode in the
    `ghcr.io/clang-retro/win32` image.
 4. It runs `check-imports.py` on the x86 programs, if the image has it.
