@@ -52,7 +52,8 @@ add_executable(neobox_unit_tests
     unit/nbhash_test.cpp
     unit/nbdns_test.cpp
     unit/nbregex_test.cpp
-    unit/nbinput_test.cpp)
+    unit/nbinput_test.cpp
+    unit/nbgif_test.cpp)
 target_link_libraries(neobox_unit_tests PRIVATE neobox_core gtest gtest_main wsock32)
 add_test(NAME unit COMMAND neobox_unit_tests)
 
