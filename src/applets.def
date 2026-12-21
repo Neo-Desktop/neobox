@@ -69,6 +69,12 @@ NB_APPLET(clipboard, NB_OS_ALL, "Show, set or record the clipboard")
 #ifdef NB_WITH_clockres
 NB_APPLET(clockres, NB_OS_ALL, "Show the resolution of the system timer")
 #endif
+#ifdef NB_WITH_cmdpal
+NB_APPLET(cmdpal, NB_OS_ALL, "Find and start applets, programs, recent commands and windows as you type")
+#endif
+#ifdef NB_WITH_cnf
+NB_APPLET(cnf, NB_OS_ALL, "Suggest a neobox applet or a package for a command that the shell did not find")
+#endif
 #ifdef NB_WITH_colorpick
 NB_APPLET(colorpick, NB_OS_ALL, "Show the color of a screen pixel and copy it")
 #endif
@@ -219,6 +225,9 @@ NB_APPLET(lnkinfo, NB_OS_ALL, "Show the data of shortcut files")
 #ifdef NB_WITH_loadorder
 NB_APPLET(loadorder, NB_OS_NT, "Show the load order of drivers and services")
 #endif
+#ifdef NB_WITH_locksmith
+NB_APPLET(locksmith, NB_OS_NT, "Show and end the processes that use a file or the files of a folder")
+#endif
 #ifdef NB_WITH_loggedon
 NB_APPLET(loggedon, NB_OS_NT, "Show the users that are logged on")
 #endif
@@ -264,6 +273,9 @@ NB_APPLET(netlog, NB_OS_ALL, "Log the TCP connections that open and close")
 #ifdef NB_WITH_netres
 NB_APPLET(netres, NB_OS_ALL, "Show the network resources")
 #endif
+#ifdef NB_WITH_newplus
+NB_APPLET(newplus, NB_OS_ALL, "Make new files and folders from your own templates")
+#endif
 #ifdef NB_WITH_notmyfault
 NB_APPLET(notmyfault, NB_OS_NT, "Stop or hang the system on purpose, or leak kernel pool")
 #endif
@@ -275,6 +287,12 @@ NB_APPLET(opensave, NB_OS_ALL, "Show the files selected in Open and Save As boxe
 #endif
 #ifdef NB_WITH_passwd
 NB_APPLET(passwd, NB_OS_NT, "Change account passwords")
+#endif
+#ifdef NB_WITH_paste
+NB_APPLET(paste, NB_OS_ALL, "Change the clipboard text: plain text, HTML to Markdown, CSV to JSON, JSON to CSV, case")
+#endif
+#ifdef NB_WITH_peek
+NB_APPLET(peek, NB_OS_ALL | NB_APPLET_WINDOW, "Show a quick view of a picture, text file, binary file or folder")
 #endif
 #ifdef NB_WITH_ping
 NB_APPLET(ping, NB_OS_ALL, "Measure ICMP and TCP latency")
@@ -308,6 +326,9 @@ NB_APPLET(regfind, NB_OS_ALL, "Find text in the registry")
 #endif
 #ifdef NB_WITH_regjump
 NB_APPLET(regjump, NB_OS_ALL, "Open Registry Editor at a key")
+#endif
+#ifdef NB_WITH_regpreview
+NB_APPLET(regpreview, NB_OS_ALL, "Show a .reg file as a tree with the differences to the registry, and import it")
 #endif
 #ifdef NB_WITH_regsnap
 NB_APPLET(regsnap, NB_OS_ALL, "Save and compare registry snapshots")

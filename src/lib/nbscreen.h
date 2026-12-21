@@ -98,6 +98,34 @@ BOOL nb_clip_open(HWND owner);
 DWORD nb_clip_set_text(const char *text);
 
 /*
+ * Puts size bytes of data on the clipboard in the format fmt. Removes
+ * the other formats. Returns NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_data(UINT fmt, const void *data, size_t size);
+
+/*
+ * Puts UTF-8 text on the clipboard: as CF_UNICODETEXT on the NT
+ * family, as CF_TEXT in the ANSI code page on Windows 9x. Returns
+ * NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_utf8(const char *text);
+
+/*
+ * Returns a copy of the clipboard data in the format fmt, with a NUL
+ * byte (two for CF_UNICODETEXT) at the end. *size gets the size
+ * without the NUL. Release the copy with nb_free. Returns NULL if the
+ * clipboard does not have the format.
+ */
+char *nb_clip_get(UINT fmt, size_t *size);
+
+/*
+ * Returns the clipboard text as UTF-8 (from CF_UNICODETEXT, or CF_TEXT
+ * on Windows 9x). Release it with nb_free. Returns NULL if the
+ * clipboard has no text.
+ */
+char *nb_clip_get_utf8(void);
+
+/*
  * Gets and sends messages until WM_QUIT.
  */
 void nb_message_loop(void);

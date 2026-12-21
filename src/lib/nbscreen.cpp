@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+#include "nbutil.h"
+
 /*
  * Makes a memory DC with a bitmap of w by h pixels that agrees with the
  * screen. Returns FALSE if there is not sufficient memory.
@@ -200,16 +202,25 @@ BOOL nb_clip_open(HWND owner)
  */
 DWORD nb_clip_set_text(const char *text)
 {
+    return nb_clip_set_data(CF_TEXT, text, text != NULL ? strlen(text) + 1 : 0);
+}
+
+/*
+ * Puts size bytes of data on the clipboard in the format fmt. Removes
+ * the other formats. A size of 0 empties the clipboard only. Returns
+ * NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_data(UINT fmt, const void *data, size_t size)
+{
     /* SetClipboardData fails if the clipboard has no owner window. */
     HWND owner = CreateWindowA("STATIC", "neobox clipboard", 0, 0, 0, 0, 0, NULL, NULL,
                                GetModuleHandleA(NULL), NULL);
     HGLOBAL mem = NULL;
     DWORD err = NO_ERROR;
 
-    if (text != NULL) {
-        size_t len = strlen(text) + 1;
+    if (size > 0) {
         char *p;
-        mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, len);
+        mem = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, size);
         if (mem == NULL || (p = (char *)GlobalLock(mem)) == NULL) {
             if (mem != NULL)
                 GlobalFree(mem);
@@ -217,7 +228,7 @@ DWORD nb_clip_set_text(const char *text)
                 DestroyWindow(owner);
             return ERROR_NOT_ENOUGH_MEMORY;
         }
-        memcpy(p, text, len);
+        memcpy(p, data, size);
         GlobalUnlock(mem);
     }
     if (!nb_clip_open(owner)) {
@@ -225,7 +236,7 @@ DWORD nb_clip_set_text(const char *text)
     } else {
         if (!EmptyClipboard())
             err = GetLastError();
-        else if (mem != NULL && SetClipboardData(CF_TEXT, mem) == NULL)
+        else if (mem != NULL && SetClipboardData(fmt, mem) == NULL)
             err = GetLastError();
         else
             mem = NULL; /* The clipboard owns the memory now. */
@@ -237,6 +248,122 @@ DWORD nb_clip_set_text(const char *text)
     if (owner != NULL)
         DestroyWindow(owner);
     return err;
+}
+
+/*
+ * Puts UTF-8 text on the clipboard: as CF_UNICODETEXT on the NT
+ * family, as CF_TEXT in the ANSI code page on Windows 9x. Returns
+ * NO_ERROR or a Windows error code.
+ */
+DWORD nb_clip_set_utf8(const char *text)
+{
+    int wn = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
+    WCHAR *w;
+    DWORD err;
+
+    if (wn <= 0)
+        return nb_clip_set_text(text);
+    w = (WCHAR *)nb_alloc((size_t)wn * sizeof(WCHAR));
+    if (w == NULL)
+        return ERROR_NOT_ENOUGH_MEMORY;
+    MultiByteToWideChar(CP_UTF8, 0, text, -1, w, wn);
+    if (nb_os_version()->platform == VER_PLATFORM_WIN32_NT) {
+        err = nb_clip_set_data(CF_UNICODETEXT, w, (size_t)wn * sizeof(WCHAR));
+    } else {
+        int an = WideCharToMultiByte(CP_ACP, 0, w, -1, NULL, 0, NULL, NULL);
+        char *a = an > 0 ? (char *)nb_alloc((size_t)an) : NULL;
+        if (a == NULL) {
+            err = ERROR_NOT_ENOUGH_MEMORY;
+        } else {
+            WideCharToMultiByte(CP_ACP, 0, w, -1, a, an, NULL, NULL);
+            err = nb_clip_set_text(a);
+            nb_free(a);
+        }
+    }
+    nb_free(w);
+    return err;
+}
+
+/*
+ * Returns a copy of the clipboard data in the format fmt, with a NUL
+ * byte (two for CF_UNICODETEXT) at the end. *size gets the size
+ * without the NUL. Release the copy with nb_free. Returns NULL if the
+ * clipboard does not have the format.
+ */
+char *nb_clip_get(UINT fmt, size_t *size)
+{
+    HANDLE h;
+    char *out = NULL;
+
+    *size = 0;
+    if (!nb_clip_open(NULL))
+        return NULL;
+    h = GetClipboardData(fmt);
+    if (h != NULL) {
+        const char *p = (const char *)GlobalLock(h);
+        size_t n = GlobalSize(h);
+        if (p != NULL) {
+            out = (char *)nb_alloc(n + 2);
+            if (out != NULL) {
+                memcpy(out, p, n);
+                out[n] = out[n + 1] = '\0';
+                *size = n;
+            }
+            GlobalUnlock(h);
+        }
+    }
+    CloseClipboard();
+    return out;
+}
+
+/*
+ * Returns the clipboard text as UTF-8 (from CF_UNICODETEXT, or CF_TEXT
+ * on Windows 9x). Release it with nb_free. Returns NULL if the
+ * clipboard has no text.
+ */
+char *nb_clip_get_utf8(void)
+{
+    size_t size;
+    char *data, *out;
+    int n;
+
+    if (nb_os_version()->platform != VER_PLATFORM_WIN32_NT) {
+        data = nb_clip_get(CF_TEXT, &size);
+        if (data == NULL)
+            return NULL;
+        /* ANSI to UTF-8 through UTF-16. Windows 95 has no UTF-8: keep ANSI. */
+        n = MultiByteToWideChar(CP_ACP, 0, data, -1, NULL, 0);
+        if (n <= 0 || WideCharToMultiByte(CP_UTF8, 0, L"a", -1, NULL, 0, NULL, NULL) <= 0)
+            return data;
+        {
+            WCHAR *w = (WCHAR *)nb_alloc((size_t)(n > 0 ? n : 1) * sizeof(WCHAR));
+            if (w == NULL) {
+                nb_free(data);
+                return NULL;
+            }
+            MultiByteToWideChar(CP_ACP, 0, data, -1, w, n);
+            nb_free(data);
+            n = WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
+            out = (char *)nb_alloc((size_t)(n > 0 ? n : 1));
+            if (out != NULL) {
+                out[0] = '\0';
+                WideCharToMultiByte(CP_UTF8, 0, w, -1, out, n, NULL, NULL);
+            }
+            nb_free(w);
+            return out;
+        }
+    }
+    data = nb_clip_get(CF_UNICODETEXT, &size);
+    if (data == NULL)
+        return NULL;
+    n = WideCharToMultiByte(CP_UTF8, 0, (const WCHAR *)data, -1, NULL, 0, NULL, NULL);
+    out = (char *)nb_alloc((size_t)(n > 0 ? n : 1));
+    if (out != NULL) {
+        out[0] = '\0';
+        WideCharToMultiByte(CP_UTF8, 0, (const WCHAR *)data, -1, out, n, NULL, NULL);
+    }
+    nb_free(data);
+    return out;
 }
 
 /*

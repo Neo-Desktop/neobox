@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * nbtext.cpp - A text file as a list of lines, with a backup before
- * each save.
+ * each save, and a string builder.
  */
 #include "nbtext.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -175,4 +176,75 @@ void nb_lines_free(struct nb_lines *l)
         nb_free(l->line[i]);
     nb_free(l->line);
     memset(l, 0, sizeof *l);
+}
+
+/*
+ * Adds n bytes of text to the builder. n of (size_t)-1 adds up to the
+ * NUL. Returns FALSE if there is not sufficient memory.
+ */
+BOOL nb_sb_add(struct nb_sbuf *b, const char *text, size_t n)
+{
+    if (n == (size_t)-1)
+        n = strlen(text);
+    if (b->failed)
+        return FALSE;
+    if (b->len + n + 1 > b->cap) {
+        size_t cap = b->cap < 256 ? 256 : b->cap;
+        char *p;
+        while (cap < b->len + n + 1)
+            cap *= 2;
+        p = (char *)nb_realloc(b->p, cap);
+        if (p == NULL) {
+            b->failed = TRUE;
+            return FALSE;
+        }
+        b->p = p;
+        b->cap = cap;
+    }
+    memcpy(b->p + b->len, text, n);
+    b->len += n;
+    b->p[b->len] = '\0';
+    return TRUE;
+}
+
+/*
+ * Adds one character to the builder.
+ */
+BOOL nb_sb_addc(struct nb_sbuf *b, char c)
+{
+    return nb_sb_add(b, &c, 1);
+}
+
+/*
+ * Adds a printf text to the builder (at most 1024 bytes for each call).
+ */
+BOOL nb_sb_addf(struct nb_sbuf *b, const char *fmt, ...)
+{
+    char buf[1024];
+    va_list ap;
+    int n;
+
+    va_start(ap, fmt);
+    n = _vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    if (n < 0 || n >= (int)sizeof buf)
+        n = (int)sizeof buf - 1;
+    return nb_sb_add(b, buf, (size_t)n);
+}
+
+/*
+ * Returns the text of the builder; "" if it is empty.
+ */
+const char *nb_sb_text(const struct nb_sbuf *b)
+{
+    return b->p != NULL ? b->p : "";
+}
+
+/*
+ * Releases the memory of the builder and makes it empty.
+ */
+void nb_sb_free(struct nb_sbuf *b)
+{
+    nb_free(b->p);
+    memset(b, 0, sizeof *b);
 }

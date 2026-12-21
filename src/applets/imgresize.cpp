@@ -36,10 +36,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
-#include <ole2.h>
-#include <olectl.h>
 
 #include "../applet.h"
+#include "../lib/nbimage.h"
 #include "../lib/nbutil.h"
 
 /* A picture as top-down 0x00RRGGBB pixels. */
@@ -61,14 +60,6 @@ struct ir_axis {
     int *count;           /* For each output pixel: its number of taps. */
 };
 
-/* GdiplusStartupInput. */
-struct ir_gdip_input {
-    UINT32 version;
-    void *callback;
-    BOOL no_thread;
-    BOOL no_codecs;
-};
-
 /* EncoderParameters with one parameter. */
 struct ir_encoder_params {
     UINT count;
@@ -77,29 +68,6 @@ struct ir_encoder_params {
     ULONG type;
     void *value;
 };
-
-typedef int(WINAPI *ir_startup_fn)(ULONG_PTR *, const struct ir_gdip_input *, void *);
-typedef void(WINAPI *ir_shutdown_fn)(ULONG_PTR);
-typedef int(WINAPI *ir_from_file_fn)(const WCHAR *, void **);
-typedef int(WINAPI *ir_to_hbitmap_fn)(void *, HBITMAP *, DWORD);
-typedef int(WINAPI *ir_from_scan0_fn)(int, int, int, int, BYTE *, void **);
-typedef int(WINAPI *ir_save_fn)(void *, const WCHAR *, const CLSID *, const void *);
-typedef int(WINAPI *ir_dispose_fn)(void *);
-typedef int(WINAPI *ir_format_fn)(void *, GUID *);
-typedef HRESULT(WINAPI *ir_stream_fn)(HGLOBAL, BOOL, IStream **);
-typedef HRESULT(WINAPI *ir_olepic_fn)(IStream *, LONG, BOOL, REFIID, void **);
-
-/* The GDI+ functions, or NULL. */
-static struct {
-    ULONG_PTR token;
-    ir_shutdown_fn shutdown;
-    ir_from_file_fn from_file;
-    ir_to_hbitmap_fn to_hbitmap;
-    ir_from_scan0_fn from_scan0;
-    ir_save_fn save;
-    ir_dispose_fn dispose;
-    ir_format_fn format;
-} gp;
 
 /* The file types: extension, GDI+ format GUID data1, encoder data1. */
 static const struct {
@@ -120,34 +88,6 @@ static const struct {
 } ir_sizes[] = {
     {"small", 854, 480}, {"medium", 1366, 768}, {"large", 1920, 1080}, {"phone", 320, 568},
 };
-
-/*
- * Starts GDI+ if Windows has it. Returns TRUE if it is available.
- */
-static BOOL ir_gdip_start(void)
-{
-    ir_startup_fn startup = (ir_startup_fn)(void *)nb_proc("gdiplus.dll", "GdiplusStartup");
-    struct ir_gdip_input in = {1, NULL, FALSE, FALSE};
-
-    if (startup == NULL || startup(&gp.token, &in, NULL) != 0)
-        return FALSE;
-    gp.shutdown = (ir_shutdown_fn)(void *)nb_proc("gdiplus.dll", "GdiplusShutdown");
-    gp.from_file = (ir_from_file_fn)(void *)nb_proc("gdiplus.dll", "GdipCreateBitmapFromFile");
-    gp.to_hbitmap =
-        (ir_to_hbitmap_fn)(void *)nb_proc("gdiplus.dll", "GdipCreateHBITMAPFromBitmap");
-    gp.from_scan0 = (ir_from_scan0_fn)(void *)nb_proc("gdiplus.dll", "GdipCreateBitmapFromScan0");
-    gp.save = (ir_save_fn)(void *)nb_proc("gdiplus.dll", "GdipSaveImageToFile");
-    gp.dispose = (ir_dispose_fn)(void *)nb_proc("gdiplus.dll", "GdipDisposeImage");
-    gp.format = (ir_format_fn)(void *)nb_proc("gdiplus.dll", "GdipGetImageRawFormat");
-    if (gp.from_file == NULL || gp.to_hbitmap == NULL || gp.from_scan0 == NULL ||
-        gp.save == NULL || gp.dispose == NULL || gp.format == NULL) {
-        if (gp.shutdown != NULL)
-            gp.shutdown(gp.token);
-        memset(&gp, 0, sizeof gp);
-        return FALSE;
-    }
-    return TRUE;
-}
 
 /*
  * Copies a bitmap into img as 32-bit top-down pixels. Returns FALSE if
@@ -186,104 +126,27 @@ static BOOL ir_from_hbitmap(HBITMAP bmp, struct ir_image *img)
 }
 
 /*
- * Reads a JPEG or GIF file with OleLoadPicture (no GDI+). Returns a
- * bitmap, or NULL.
- */
-static HBITMAP ir_ole_load(const char *path)
-{
-    static const IID iid_picture = {0x7BF80980, 0xBF32, 0x101A,
-                                    {0x8B, 0xBB, 0x00, 0xAA, 0x00, 0x30, 0x0C, 0xAB}};
-    ir_stream_fn make_stream = (ir_stream_fn)(void *)nb_proc("ole32.dll", "CreateStreamOnHGlobal");
-    ir_olepic_fn load = (ir_olepic_fn)(void *)nb_proc("oleaut32.dll", "OleLoadPicture");
-    HANDLE f;
-    HGLOBAL mem;
-    DWORD size, got = 0;
-    IStream *stream = NULL;
-    IPicture *pic = NULL;
-    OLE_HANDLE h = 0;
-    HBITMAP copy = NULL;
-    void *p;
-
-    if (make_stream == NULL || load == NULL)
-        return NULL;
-    f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    if (f == INVALID_HANDLE_VALUE)
-        return NULL;
-    size = GetFileSize(f, NULL);
-    mem = size != INVALID_FILE_SIZE ? GlobalAlloc(GMEM_MOVEABLE, size) : NULL;
-    if (mem != NULL && (p = GlobalLock(mem)) != NULL) {
-        ReadFile(f, p, size, &got, NULL);
-        GlobalUnlock(mem);
-    }
-    CloseHandle(f);
-    if (mem == NULL || got != size) {
-        if (mem != NULL)
-            GlobalFree(mem);
-        return NULL;
-    }
-    if (FAILED(make_stream(mem, TRUE, &stream))) {
-        GlobalFree(mem);
-        return NULL;
-    }
-    if (SUCCEEDED(load(stream, (LONG)size, FALSE, iid_picture, (void **)&pic)) &&
-        SUCCEEDED(pic->get_Handle(&h)) && h != 0)
-        copy = (HBITMAP)CopyImage((HANDLE)(UINT_PTR)h, IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-    if (pic != NULL)
-        pic->Release();
-    stream->Release();
-    return copy;
-}
-
-/*
- * Converts an ANSI path to UTF-16 for GDI+.
- */
-static void ir_wide(const char *path, WCHAR *out)
-{
-    if (MultiByteToWideChar(CP_ACP, 0, path, -1, out, MAX_PATH) == 0)
-        out[0] = 0;
-}
-
-/*
  * Reads a picture file into img. *type gets the index of its type in
  * ir_types. Returns FALSE if the applet cannot read the file.
  */
 static BOOL ir_load(const char *path, struct ir_image *img, int *type)
 {
-    HBITMAP bmp = NULL;
+    DWORD format = 0;
+    HBITMAP bmp = nb_image_load(path, &format);
+    const char *ext = strrchr(path, '.');
     BOOL ok;
     size_t i;
 
     *type = 0;
-    if (gp.from_file != NULL) {
-        WCHAR wpath[MAX_PATH];
-        void *gimg = NULL;
-        ir_wide(path, wpath);
-        if (gp.from_file(wpath, &gimg) == 0) {
-            GUID f;
-            if (gp.format(gimg, &f) == 0)
-                for (i = 0; i < sizeof ir_types / sizeof ir_types[0]; i++)
-                    if (ir_types[i].format == f.Data1) {
-                        *type = (int)i;
-                        break;
-                    }
-            gp.to_hbitmap(gimg, &bmp, 0xFFFFFFFF);
-            gp.dispose(gimg);
-        }
-    }
-    if (bmp == NULL) {
-        const char *ext = strrchr(path, '.');
-        if (ext != NULL && lstrcmpiA(ext, ".bmp") == 0) {
-            bmp = (HBITMAP)LoadImageA(NULL, path, IMAGE_BITMAP, 0, 0,
-                                      LR_LOADFROMFILE | LR_CREATEDIBSECTION);
-        } else {
-            bmp = ir_ole_load(path);
-            for (i = 0; ext != NULL && i < sizeof ir_types / sizeof ir_types[0]; i++)
-                if (lstrcmpiA(ext + 1, ir_types[i].ext) == 0)
-                    *type = (int)i;
-        }
-    }
     if (bmp == NULL)
         return FALSE;
+    /* The GDI+ format gives the type; without GDI+, the extension gives it. */
+    for (i = 0; i < sizeof ir_types / sizeof ir_types[0]; i++)
+        if ((format != 0 && ir_types[i].format == format) ||
+            (format == 0 && ext != NULL && lstrcmpiA(ext + 1, ir_types[i].ext) == 0)) {
+            *type = (int)i;
+            break;
+        }
     ok = ir_from_hbitmap(bmp, img);
     DeleteObject(bmp);
     return ok;
@@ -500,11 +363,12 @@ static DWORD ir_save(const char *path, const struct ir_image *img, int type, ULO
     struct ir_encoder_params params;
     WCHAR wpath[MAX_PATH];
     void *gimg = NULL;
+    const struct nb_gdip *gp = nb_gdip();
     int st;
 
-    if (gp.save == NULL || ir_types[type].encoder == 0x557cf400)
+    if (gp == NULL || ir_types[type].encoder == 0x557cf400)
         return ir_save_bmp(path, img);
-    if (gp.from_scan0(img->w, img->h, img->w * 4, 0x22009 /* 32bppRGB */, (BYTE *)img->px,
+    if (gp->from_scan0(img->w, img->h, img->w * 4, 0x22009 /* 32bppRGB */, (BYTE *)img->px,
                       &gimg) != 0)
         return ERROR_NOT_ENOUGH_MEMORY;
     enc.Data1 = ir_types[type].encoder;
@@ -513,9 +377,9 @@ static DWORD ir_save(const char *path, const struct ir_image *img, int type, ULO
     params.values = 1;
     params.type = 4; /* EncoderParameterValueTypeLong */
     params.value = &quality;
-    ir_wide(path, wpath);
-    st = gp.save(gimg, wpath, &enc, ir_types[type].encoder == 0x557cf401 ? &params : NULL);
-    gp.dispose(gimg);
+    nb_wide_path(path, wpath);
+    st = gp->save(gimg, wpath, &enc, ir_types[type].encoder == 0x557cf401 ? &params : NULL);
+    gp->dispose(gimg);
     return st == 0 ? NO_ERROR : ERROR_WRITE_FAULT;
 }
 
@@ -643,7 +507,7 @@ static BOOL ir_one(const char *path)
         return FALSE;
     }
     out_type = ir.type >= 0 ? ir.type : type;
-    if (gp.save == NULL && ir_types[out_type].encoder != 0x557cf400)
+    if (nb_gdip() == NULL && ir_types[out_type].encoder != 0x557cf400)
         out_type = 0; /* Without GDI+, only BMP. */
     ir_out_path(path, out_type, tw, th, out);
     err = ir_save(out, &dst, out_type, ir.quality);
@@ -760,7 +624,7 @@ int nb_applet_imgresize(int argc, char **argv)
         ir_usage();
         return 2;
     }
-    ir_gdip_start();
+    nb_gdip_start();
     for (i = go.index; i < argc; i++) {
         WIN32_FIND_DATAA fd;
         HANDLE h;
@@ -788,7 +652,6 @@ int nb_applet_imgresize(int argc, char **argv)
         } while (FindNextFileA(h, &fd));
         FindClose(h);
     }
-    if (gp.shutdown != NULL)
-        gp.shutdown(gp.token);
+    nb_gdip_stop();
     return failed > 0 || files == 0 ? 1 : 0;
 }
