@@ -162,6 +162,113 @@ HWND nb_overlay_window(const char *cls, WNDPROC proc)
     return wnd;
 }
 
+/* The state of nb_select_rect. */
+static struct {
+    struct nb_memdc shot; /* The still picture of the screen. */
+    POINT from, to;       /* The corners of the drag. */
+    BOOL dragging;        /* A drag runs. */
+    BOOL done;            /* The selection ended. */
+    BOOL ok;              /* The selection has a rectangle. */
+} nbs_sel;
+
+/*
+ * Makes the normalized rectangle of the drag.
+ */
+static void nbs_sel_rect(RECT *r)
+{
+    r->left = nbs_sel.from.x < nbs_sel.to.x ? nbs_sel.from.x : nbs_sel.to.x;
+    r->top = nbs_sel.from.y < nbs_sel.to.y ? nbs_sel.from.y : nbs_sel.to.y;
+    r->right = nbs_sel.from.x < nbs_sel.to.x ? nbs_sel.to.x : nbs_sel.from.x;
+    r->bottom = nbs_sel.from.y < nbs_sel.to.y ? nbs_sel.to.y : nbs_sel.from.y;
+}
+
+/*
+ * Window procedure of the selection overlay: paints the still picture
+ * and the drag rectangle.
+ */
+static LRESULT CALLBACK nbs_sel_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc = BeginPaint(wnd, &ps);
+        BitBlt(dc, 0, 0, nbs_sel.shot.w, nbs_sel.shot.h, nbs_sel.shot.dc, 0, 0, SRCCOPY);
+        if (nbs_sel.dragging) {
+            RECT r;
+            nbs_sel_rect(&r);
+            DrawFocusRect(dc, &r);
+            InflateRect(&r, -1, -1);
+            DrawFocusRect(dc, &r);
+        }
+        EndPaint(wnd, &ps);
+        return 0;
+    }
+    case WM_ERASEBKGND:
+        return 1;
+    case WM_LBUTTONDOWN:
+        nbs_sel.from.x = nbs_sel.to.x = (short)LOWORD(lp);
+        nbs_sel.from.y = nbs_sel.to.y = (short)HIWORD(lp);
+        nbs_sel.dragging = TRUE;
+        SetCapture(wnd);
+        return 0;
+    case WM_MOUSEMOVE:
+        if (nbs_sel.dragging) {
+            nbs_sel.to.x = (short)LOWORD(lp);
+            nbs_sel.to.y = (short)HIWORD(lp);
+            InvalidateRect(wnd, NULL, FALSE);
+        }
+        return 0;
+    case WM_LBUTTONUP:
+        if (nbs_sel.dragging) {
+            RECT r;
+            nbs_sel.to.x = (short)LOWORD(lp);
+            nbs_sel.to.y = (short)HIWORD(lp);
+            nbs_sel_rect(&r);
+            nbs_sel.ok = r.right - r.left > 3 && r.bottom - r.top > 3;
+            ReleaseCapture();
+            nbs_sel.done = TRUE;
+        }
+        return 0;
+    case WM_KEYDOWN:
+        if (wp == VK_ESCAPE)
+            nbs_sel.done = TRUE;
+        return 0;
+    default:
+        return DefWindowProcA(wnd, msg, wp, lp);
+    }
+}
+
+/*
+ * Lets the user drag a rectangle on a still picture of the primary
+ * screen. Returns FALSE on ESC or a click without a drag. Runs its own
+ * message loop, so it operates in resident applets too.
+ */
+BOOL nb_select_rect(RECT *out)
+{
+    HWND wnd;
+    MSG msg;
+
+    memset(&nbs_sel, 0, sizeof nbs_sel);
+    if (!nb_memdc_capture(&nbs_sel.shot))
+        return FALSE;
+    wnd = nb_overlay_window("neobox.select", nbs_sel_proc);
+    if (wnd == NULL) {
+        nb_memdc_free(&nbs_sel.shot);
+        return FALSE;
+    }
+    while (!nbs_sel.done && GetMessageA(&msg, NULL, 0, 0) > 0) {
+        TranslateMessage(&msg);
+        DispatchMessageA(&msg);
+    }
+    if (!nbs_sel.done)
+        PostQuitMessage((int)msg.wParam); /* Give the WM_QUIT to the outer loop. */
+    DestroyWindow(wnd);
+    nb_memdc_free(&nbs_sel.shot);
+    if (nbs_sel.ok)
+        nbs_sel_rect(out);
+    return nbs_sel.ok;
+}
+
 /*
  * Makes sure that only one copy of an applet runs. Returns FALSE if a
  * copy with the same name already runs.

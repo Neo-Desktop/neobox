@@ -52,100 +52,7 @@ static struct {
     RECT part;            /* The part in client coordinates of the source. */
     BOOL thumb_mode;      /* TRUE for thumbnail mode. */
     void *thumb;          /* The DWM thumbnail. */
-    POINT drag_from;      /* The start of the drag on the overlay. */
-    BOOL dragging;        /* A drag runs on the overlay. */
-    BOOL drawn;           /* The drag rectangle is on the screen. */
-    RECT drawn_rect;      /* Where the drag rectangle is. */
-    BOOL picked;          /* The user finished the drag. */
 } cl;
-
-/*
- * Draws or removes (the same call again) the rectangle r with XOR on
- * the screen.
- */
-static void cl_xor_rect(const RECT *r)
-{
-    HDC dc = GetDC(NULL);
-    HPEN pen = CreatePen(PS_DOT, 1, RGB(255, 255, 255));
-    HPEN old = (HPEN)SelectObject(dc, pen);
-    HBRUSH oldb = (HBRUSH)SelectObject(dc, GetStockObject(NULL_BRUSH));
-    int rop = SetROP2(dc, R2_XORPEN);
-
-    Rectangle(dc, r->left, r->top, r->right, r->bottom);
-    SetROP2(dc, rop);
-    SelectObject(dc, oldb);
-    SelectObject(dc, old);
-    DeleteObject(pen);
-    ReleaseDC(NULL, dc);
-}
-
-/*
- * Makes the normalized rectangle between two points.
- */
-static void cl_rect(POINT a, POINT b, RECT *r)
-{
-    r->left = a.x < b.x ? a.x : b.x;
-    r->top = a.y < b.y ? a.y : b.y;
-    r->right = a.x < b.x ? b.x : a.x;
-    r->bottom = a.y < b.y ? b.y : a.y;
-}
-
-/*
- * Window procedure of the selection overlay. A drag selects the part.
- */
-static LRESULT CALLBACK cl_pick_proc(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
-{
-    POINT p;
-    RECT r;
-
-    switch (msg) {
-    case WM_LBUTTONDOWN:
-        GetCursorPos(&cl.drag_from);
-        cl.dragging = TRUE;
-        SetCapture(wnd);
-        return 0;
-    case WM_MOUSEMOVE:
-        if (cl.dragging) {
-            GetCursorPos(&p);
-            cl_rect(cl.drag_from, p, &r);
-            if (cl.drawn)
-                cl_xor_rect(&cl.drawn_rect);
-            cl_xor_rect(&r);
-            cl.drawn_rect = r;
-            cl.drawn = TRUE;
-        }
-        return 0;
-    case WM_LBUTTONUP:
-        if (cl.drawn)
-            cl_xor_rect(&cl.drawn_rect);
-        ReleaseCapture();
-        GetCursorPos(&p);
-        cl_rect(cl.drag_from, p, &r);
-        cl.dragging = FALSE;
-        cl.drawn = FALSE;
-        /* The overlay hides first, so that WindowFromPoint finds the source. */
-        ShowWindow(wnd, SW_HIDE);
-        cl.source = nb_window_at(cl.drag_from);
-        if (cl.source != NULL && r.right - r.left > 4 && r.bottom - r.top > 4) {
-            POINT o = {0, 0};
-            ClientToScreen(cl.source, &o);
-            OffsetRect(&r, -o.x, -o.y);
-            cl.part = r;
-            cl.picked = TRUE;
-        }
-        DestroyWindow(wnd);
-        return 0;
-    case WM_KEYDOWN:
-        if (wp == VK_ESCAPE)
-            DestroyWindow(wnd);
-        return 0;
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
-    default:
-        return DefWindowProcA(wnd, msg, wp, lp);
-    }
-}
 
 /*
  * Puts the source window back in its place after reparent mode.
@@ -274,22 +181,27 @@ static BOOL cl_reparent(void)
 }
 
 /*
- * Lets the user select the part on an overlay. Returns FALSE on ESC.
+ * Lets the user select the part on a picture of the screen. The window
+ * at the top left corner of the selection is the source. Returns FALSE
+ * on ESC.
  */
 static BOOL cl_pick(void)
 {
-    HWND ov;
+    RECT r;
+    POINT o = {0, 0}, corner;
 
     fprintf(stderr, "Drag a rectangle over a window. Push ESC to stop.\n");
-    ov = nb_overlay_window(CL_CLASS ".pick", cl_pick_proc);
-    if (ov == NULL) {
-        fprintf(stderr, "croplock: cannot open the window\n");
+    if (!nb_select_rect(&r))
         return FALSE;
-    }
-    /* The overlay is not visible: the drag shows the screen under it. */
-    SetWindowLongA(ov, GWL_EXSTYLE, GetWindowLongA(ov, GWL_EXSTYLE) | WS_EX_TRANSPARENT);
-    nb_message_loop();
-    return cl.picked;
+    corner.x = r.left + 1;
+    corner.y = r.top + 1;
+    cl.source = nb_window_at(corner);
+    if (cl.source == NULL)
+        return FALSE;
+    ClientToScreen(cl.source, &o);
+    OffsetRect(&r, -o.x, -o.y);
+    cl.part = r;
+    return TRUE;
 }
 
 /* The data of a window search by title. */

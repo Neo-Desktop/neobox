@@ -399,6 +399,9 @@ NB_APPLET(taskmgr, NB_OS_ALL | NB_APPLET_WINDOW, "Open the task manager window")
 #ifdef NB_WITH_testlimit
 NB_APPLET(testlimit, NB_OS_ALL, "Make objects until Windows refuses one, to find a limit")
 #endif
+#ifdef NB_WITH_textextract
+NB_APPLET(textextract, NB_OS_NT, "Read the text in a part of the screen (OCR)")
+#endif
 #ifdef NB_WITH_top
 NB_APPLET(top, NB_OS_ALL, "Show the busiest processes and update the list")
 #endif

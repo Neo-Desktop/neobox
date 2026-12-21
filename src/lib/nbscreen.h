@@ -78,6 +78,13 @@ HWND nb_hidden_window(const char *cls, WNDPROC proc);
 HWND nb_overlay_window(const char *cls, WNDPROC proc);
 
 /*
+ * Lets the user drag a rectangle on a still picture of the primary
+ * screen. Returns FALSE on ESC or a click without a drag. Runs its own
+ * message loop, so it operates in resident applets too.
+ */
+BOOL nb_select_rect(RECT *out);
+
+/*
  * Makes sure that only one copy of an applet runs. Returns FALSE if a
  * copy with the same name already runs.
  */

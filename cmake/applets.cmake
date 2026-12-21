@@ -47,7 +47,7 @@ set(NEOBOX_SOURCES_taskmgr
     src/applets/taskmgr/procicon.cpp)
 
 # Applets that open a window. Their springboards have no console.
-set(NEOBOX_GUI_APPLETS taskmgr zoomit ruler croplock grabmove shortcuts mousejump peek)
+set(NEOBOX_GUI_APPLETS taskmgr zoomit ruler croplock grabmove shortcuts mousejump peek textextract)
 
 # Accept "ps kill" and "ps,kill" as well as the CMake list "ps;kill".
 string(REPLACE "," ";" sel "${NEOBOX_APPLETS}")
