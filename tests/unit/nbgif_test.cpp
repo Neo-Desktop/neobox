@@ -5,10 +5,11 @@
 // that each test compares the pixels with the input. A benchmark
 // measures the encoder on a 1280 x 720 frame.
 
+#include <windows.h>
+
 #include <gtest/gtest.h>
 
 #include <stdlib.h>
-#include <time.h>
 
 #include <string>
 #include <vector>
@@ -168,10 +169,14 @@ TEST(NbGif, EncodeSpeed)
     static nb_gif g;
     std::string file;
     nb_gif_begin(&g, w, h, Collect, &file);
-    clock_t t0 = clock();
+    // The retro C runtime has no clock(): use the performance counter.
+    LARGE_INTEGER f, t0, t1;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&t0);
     for (int i = 0; i < n; i++)
         nb_gif_frame(&g, px.data(), 10);
-    double ms = (double)(clock() - t0) * 1000.0 / CLOCKS_PER_SEC / n;
+    QueryPerformanceCounter(&t1);
+    double ms = (double)(t1.QuadPart - t0.QuadPart) * 1000.0 / (double)f.QuadPart / n;
     printf("nb_gif_frame: %.2f ms for a 1280x720 frame, %u bytes\n", ms, (unsigned)(file.size() / n));
     EXPECT_LT(ms, 200.0);
 }
