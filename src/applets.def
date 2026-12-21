@@ -306,6 +306,9 @@ NB_APPLET(pipelist, NB_OS_NT, "Show the named pipes")
 #ifdef NB_WITH_ports
 NB_APPLET(ports, NB_OS_ALL, "Show open TCP and UDP ports")
 #endif
+#ifdef NB_WITH_powerdisplay
+NB_APPLET(powerdisplay, NB_OS_ALL, "Change the brightness and contrast of monitors")
+#endif
 #ifdef NB_WITH_procdump
 NB_APPLET(procdump, NB_OS_NT, "Write a dump file of a process")
 #endif
