@@ -35,8 +35,8 @@ bool WriteText(const std::string &path, const std::string &text)
 }
 
 /*
- * Reads the first bytes of a file. Returns an empty string if the
- * file cannot be read.
+ * Reads the first bytes of a file. Returns an empty string if a read
+ * of the file fails.
  */
 std::string ReadHead(const std::string &path, size_t n)
 {

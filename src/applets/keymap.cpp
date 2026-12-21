@@ -164,8 +164,9 @@ static void km_list(const struct km_map *m)
 }
 
 /*
- * Returns the scan code of the virtual key vk for the Scancode Map: the
- * low word is the code, 0xE0 in the high byte marks an extended key.
+ * Returns the scan code of the virtual key vk for the Scancode Map.
+ * The low byte is the code. 0xE0 in the high byte marks an extended
+ * key.
  */
 static WORD km_scan(UINT vk)
 {

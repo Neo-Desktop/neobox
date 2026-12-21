@@ -153,7 +153,7 @@ static void pk_folder(const char *path, struct nb_sbuf *out)
 }
 
 /*
- * Makes the view of a path. Returns FALSE if the path cannot be read.
+ * Makes the view of a path. Returns FALSE if a read of the path fails.
  */
 static BOOL pk_load(const char *path, struct pk_view *v)
 {

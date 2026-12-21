@@ -91,6 +91,9 @@ public:
     virtual BOOL set(enum pd_setting s, int value) = 0;
 
 protected:
+    /*
+     * The destructor is not virtual: the controls are members.
+     */
     ~pd_control() {}
 };
 

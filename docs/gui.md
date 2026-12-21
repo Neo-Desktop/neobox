@@ -73,24 +73,25 @@ bginfo, bluetooth, bsod, clipboard, desktops, devices, dnscache,
 drivers, drives, du, envvars, events, executed, exports, findfiles,
 folders, fonts, gdiview, hashfiles, heaps, hosts, kmon, lnkinfo,
 loadorder, logonsessions, lsblk, lspci, lsusb, monitors, netif,
-netlog, netres, opensave, pinginfo, ports, recent, regfind, regsnap,
-resources, routes, ru, sensors, shares, shellext, sigcheck, smart,
-sound, systray, turnedon, uninstall, updates, usbview, vmmap,
-volumeid, watchdir, wifi, windows, wmi.
+netlog, netres, opensave, pinginfo, ports, powerdisplay, recent,
+regfind, regsnap, resources, routes, ru, sensors, shares, shellext,
+sigcheck, smart, sound, systray, turnedon, uninstall, updates,
+usbview, vmmap, volumeid, watchdir, wifi, windows, wmi.
 
 The other applets show text.
 
 Some applets need arguments, or change the system. The window does not
 run these applets when it opens. Type the options, then push **Run**:
 
-accesschk, accessenum, aria2c, awake, bwtest, cat, colorpick, contig,
-cpustres, dd, dig, disk2vhd, diskmap, dnsquery, du, efsdump, exec,
-exports, findfiles, findlinks, hashfiles, heaps, hex2dec, imgresize,
-junction, kill, kmon, lnkinfo, movefile, nc, netfile, netlog,
-notmyfault, passwd, ping, pinginfo, procdump, regdelnull, regfind,
-regjump, regsnap, rename, resources, ru, sdelete, shutdown, sigcheck,
-streams, strings, suspend, sync, testlimit, top, vmmap, wakeonlan,
-watch, watchdir, wget, which, whois, wincmd, wmi.
+accesschk, accessenum, aria2c, awake, bwtest, cat, cnf, colorpick,
+contig, cpustres, dd, dig, disk2vhd, diskmap, dnsquery, du, efsdump,
+exec, exports, findfiles, findlinks, hashfiles, heaps, hex2dec,
+imgresize, junction, keymap, kill, kmon, lnkinfo, locksmith, movefile,
+nc, netfile, netlog, newplus, notmyfault, passwd, paste, ping,
+pinginfo, procdump, regdelnull, regfind, regjump, regpreview, regsnap,
+rename, resources, ru, sdelete, shutdown, sigcheck, streams, strings,
+suspend, sync, testlimit, top, vmmap, wakeonlan, watch, watchdir,
+wget, which, whois, wincmd, wmi, workspaces, zones.
 
 If you give arguments with `-gui`, the window runs the applet at once.
 

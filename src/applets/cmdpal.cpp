@@ -65,10 +65,10 @@ static char cp_lower(char c)
 }
 
 /*
- * Returns the fuzzy score of text for the query q, or -1 if the
- * letters of q are not all in text in the same order. A match at the
- * start, at the start of a word, and letters that follow each other
- * score more. A shorter text scores a little more.
+ * Returns the fuzzy score of text for the query q. Returns -1 if
+ * text does not have all letters of q in the same order. These score
+ * more: a match at the start or at the start of a word, and adjacent
+ * letters. A shorter text scores a little more.
  */
 static int cp_score(const char *q, const char *text)
 {
@@ -333,7 +333,7 @@ static void cp_refresh(void)
 }
 
 /*
- * Starts the selection, or runs the text if nothing was found. Closes
+ * Starts the selection, or runs the text if the search finds nothing. Closes
  * the palette on success.
  */
 static void cp_enter(void)

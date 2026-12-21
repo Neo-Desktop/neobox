@@ -31,16 +31,16 @@ public:
     explicit nb_resident(const char *name);
 
     /*
-     * Starts the applet: makes sure that only one copy runs, makes the
-     * hidden window, calls on_start, adds the tray icon with the text
-     * tip (NULL for no icon), and runs the message loop until Exit or
+     * Starts the applet. It makes sure that only one copy runs and makes the
+     * hidden window. It calls on_start and adds the tray icon with the
+     * text tip (NULL for no icon). Then it runs the message loop until Exit or
      * "-x". Returns the exit code: 0, or 1 on failure.
      */
     int run(const char *tip);
 
     /*
      * Ends the running copy of the applet name. Returns 0 if a copy
-     * was found, else 1.
+     * runs, else 1.
      */
     static int stop(const char *name);
 
@@ -117,7 +117,7 @@ private:
 
 /*
  * Writes the path of the setting file file into buf (size bytes) and
- * makes its folder. The folder is %NEOBOX_CONFIG% if it is set, else
+ * makes its folder. The folder is %NEOBOX_CONFIG% if it has a value, else
  * %APPDATA%\neobox, else the folder of neobox.exe (Windows 9x).
  */
 void nb_config_path(const char *file, char *buf, size_t size);

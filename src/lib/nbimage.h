@@ -12,12 +12,19 @@
 /* The GDI+ flat API functions that neobox uses. */
 struct nb_gdip {
     ULONG_PTR token; /* The GdiplusStartup token. */
+    /* GdiplusShutdown. */
     void(WINAPI *shutdown)(ULONG_PTR);
+    /* GdipCreateBitmapFromFile. */
     int(WINAPI *from_file)(const WCHAR *, void **);
+    /* GdipCreateHBITMAPFromBitmap. */
     int(WINAPI *to_hbitmap)(void *, HBITMAP *, DWORD);
+    /* GdipCreateBitmapFromScan0. */
     int(WINAPI *from_scan0)(int, int, int, int, BYTE *, void **);
+    /* GdipSaveImageToFile. */
     int(WINAPI *save)(void *, const WCHAR *, const CLSID *, const void *);
+    /* GdipDisposeImage. */
     int(WINAPI *dispose)(void *);
+    /* GdipGetImageRawFormat. */
     int(WINAPI *format)(void *, GUID *);
 };
 

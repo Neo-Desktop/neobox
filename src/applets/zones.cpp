@@ -220,9 +220,9 @@ static int zn_zone_of(const struct zn_layout *l, const RECT *work, int gap, cons
 }
 
 /*
- * Moves the window w into the zones first to last of l on the monitor
- * that has most of the window (mon < 0) or on monitor mon. Returns
- * FALSE on failure.
+ * Moves the window w into the zones first to last of l. The monitor is
+ * mon, or the monitor with most of the window if mon < 0. Returns FALSE
+ * on failure.
  */
 static BOOL zn_move(HWND w, const struct zn_layout *l, int first, int last, int mon, int gap)
 {

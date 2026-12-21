@@ -33,6 +33,9 @@ public:
     virtual void close(void) = 0;
 
 protected:
+    /*
+     * The destructor is not virtual: the writers are stack objects.
+     */
     ~nb_frame_writer() {}
 };
 
