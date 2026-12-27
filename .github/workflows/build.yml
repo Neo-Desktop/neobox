@@ -99,7 +99,8 @@ jobs:
         run: |
           export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
           cmake --preset x86 -DNEOBOX_SIGN_PFX="$PWD/sign/neobox.pfx" \
-            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" 2>&1 | tee build-x86.log
+            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" \
+            -DNEOBOX_BUILD_ID="$(printf %.7s "$GITHUB_SHA")" 2>&1 | tee build-x86.log
           grep -q "window mode: ON" build-x86.log
           grep -q "neobox kernel driver: ON" build-x86.log
           cmake --build --preset x86
@@ -107,7 +108,8 @@ jobs:
         run: |
           export NEOBOX_MFC_ROOT="$PWD/ext/mfc"
           cmake --preset x64 -DNEOBOX_SIGN_PFX="$PWD/sign/neobox.pfx" \
-            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" 2>&1 | tee build-x64.log
+            -DNEOBOX_SIGN_PASS="$NEOBOX_SIGN_PASS" \
+            -DNEOBOX_BUILD_ID="$(printf %.7s "$GITHUB_SHA")" 2>&1 | tee build-x64.log
           grep -q "window mode: ON" build-x64.log
           cmake --build --preset x64
       - name: Check the drivers
@@ -144,6 +146,28 @@ jobs:
             build/x64/*.exe
             build/x64/*.sys
             build/x64/*.cer
+      - name: Make the packages
+        run: |
+          for arch in x86 x64; do
+            cpack --config "build/$arch/CPackConfig.cmake" -B packages
+            test -s "packages/neobox-$arch.zip"
+            cmake -E tar tf "packages/neobox-$arch.zip" > "package-$arch.txt"
+            for f in neobox.exe nbping.exe nbkrnl.sys nbkrnl64.sys nbkrnl-test.cer \
+                     LICENSE.txt licenses/mfc.txt; do
+              grep -qx "neobox-$arch/$f" "package-$arch.txt" ||
+                { echo "::error::$f is not in neobox-$arch.zip"; exit 1; }
+            done
+            if grep _tests "package-$arch.txt"; then exit 1; fi
+          done
+      - name: Upload the packages
+        # nightly.yml publishes this artifact.
+        uses: actions/upload-artifact@v7
+        with:
+          name: neobox-packages
+          path: packages/neobox-*.zip
+          if-no-files-found: error
+      - name: DIAG licence files of the toolchain
+        run: find /opt/clang-retro -iname '*licen*' -o -iname 'copying*' -o -iname 'copyright*' | head -50
 
   test:
     needs: build

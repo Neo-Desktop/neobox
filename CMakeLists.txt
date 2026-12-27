@@ -19,6 +19,8 @@
 #                              (-gui). It needs clang-retro MFC.
 #   NEOBOX_MFC_ROOT            The directory of clang-retro MFC (default:
 #                              the NEOBOX_MFC_ROOT environment variable).
+#   NEOBOX_BUILD_ID            Text to add to the version, for example a
+#                              commit: "2c98c3f" makes 0.3.0+2c98c3f.
 #
 # Refer to docs/building.md.
 
@@ -42,6 +44,12 @@ set(NEOBOX_SPRINGBOARD_PREFIX "nb" CACHE STRING "Prefix for the springboard file
 option(NEOBOX_BUILD_TESTS "Build the GoogleTest programs" ON)
 option(NEOBOX_GUI "Build the window mode of the applets (needs clang-retro MFC)" ON)
 set(NEOBOX_MFC_ROOT "$ENV{NEOBOX_MFC_ROOT}" CACHE PATH "Directory of clang-retro MFC")
+set(NEOBOX_BUILD_ID "" CACHE STRING "Text to add to the version, for example a commit")
+
+set(NEOBOX_VERSION ${PROJECT_VERSION})
+if(NEOBOX_BUILD_ID)
+    string(APPEND NEOBOX_VERSION "+${NEOBOX_BUILD_ID}")
+endif()
 
 include(cmake/applets.cmake)
 include(cmake/drivers.cmake)
@@ -106,7 +114,8 @@ foreach(applet IN LISTS NEOBOX_SELECTED_APPLETS)
 endforeach()
 list(REMOVE_DUPLICATES neobox_libs)
 add_executable(neobox ${neobox_sources})
-target_compile_definitions(neobox PRIVATE ${NEOBOX_APPLET_DEFINES})
+target_compile_definitions(neobox PRIVATE ${NEOBOX_APPLET_DEFINES}
+    NEOBOX_VERSION="${NEOBOX_VERSION}")
 if(NEOBOX_GUI_ENABLED)
     # The window mode. MFC needs C++ exceptions and RTTI, thus this
     # library does not use neobox_flags.
@@ -114,7 +123,7 @@ if(NEOBOX_GUI_ENABLED)
     target_include_directories(neobox_gui PRIVATE src ${NEOBOX_MFC_INCLUDE_DIR})
     target_compile_definitions(neobox_gui PRIVATE
         _AFX_NOFORCE_LIBS _AFX_NO_DLLMAIN _AFX_MSGMAP_MEMBER_POINTERS
-        NEOBOX_VERSION="${PROJECT_VERSION}")
+        NEOBOX_VERSION="${NEOBOX_VERSION}")
     target_compile_options(neobox_gui PRIVATE
         -Wall -Wextra -fexceptions -frtti -ffunction-sections -fdata-sections)
     target_link_libraries(neobox_gui PUBLIC neobox_core ${NEOBOX_MFC_LIBRARY}
@@ -154,6 +163,8 @@ add_custom_target(applets
     COMMAND ${CMAKE_COMMAND} -E echo "Applets: ${NEOBOX_ALL_APPLETS}"
     COMMAND ${CMAKE_COMMAND} -E echo "Selected: ${NEOBOX_SELECTED_APPLETS}"
     VERBATIM)
+
+include(cmake/package.cmake)
 
 if(NEOBOX_BUILD_TESTS)
     enable_testing()

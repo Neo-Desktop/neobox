@@ -99,11 +99,12 @@ static int nb_run(const struct nb_applet *a, int argc, char **argv)
  */
 static void nb_usage(void)
 {
-    printf("neobox - a multi-call toolbox for Windows 95 to Windows 11\n\n"
+    printf("neobox " NEOBOX_VERSION " - a multi-call toolbox for Windows 95 to Windows 11\n\n"
            "Usage: neobox APPLET [ARGUMENTS]\n"
            "   or: APPLET [ARGUMENTS]  (with the APPLET.exe springboard)\n"
            "   or: neobox APPLET -gui [ARGUMENTS]  (show the output in a window)\n\n"
-           "Type \"neobox list\" to show the applets.\n");
+           "Type \"neobox list\" to show the applets.\n"
+           "Type \"neobox --version\" to show the version.\n");
 }
 
 /*
@@ -255,6 +256,10 @@ int main(int argc, char **argv)
         strcmp(argv[1], "--help") == 0) {
         nb_usage();
         return argc < 2 ? 1 : 0;
+    }
+    if (strcmp(argv[1], "--version") == 0) {
+        printf("neobox %s\n", NEOBOX_VERSION);
+        return 0;
     }
     a = nb_find_applet(argv[1]);
     if (a == NULL) {
