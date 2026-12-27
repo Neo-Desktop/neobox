@@ -39,6 +39,21 @@ if(NEOBOX_GUI_ENABLED)
     endif()
 endif()
 
+# The licence texts of the static C and C++ libraries (clang-retro only).
+# The place of an import library shows the sysroot of the config file.
+if(NEOBOX_RETRO_CFG)
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} --config=${NEOBOX_RETRO_CFG} -print-file-name=libkernel32.a
+        OUTPUT_VARIABLE kernel32_lib OUTPUT_STRIP_TRAILING_WHITESPACE)
+    get_filename_component(kernel32_lib "${kernel32_lib}" REALPATH)
+    if(kernel32_lib MATCHES "^(.*/sysroots/[^/]+)/" AND IS_DIRECTORY ${CMAKE_MATCH_1}/share/licenses)
+        install(DIRECTORY ${CMAKE_MATCH_1}/share/licenses/ DESTINATION licenses/toolchain)
+    else()
+        message(WARNING "Cannot find the licence texts of the toolchain (${kernel32_lib}). "
+                        "Do not release this package.")
+    endif()
+endif()
+
 install(FILES README.md DESTINATION .)
 install(DIRECTORY docs DESTINATION .)
 

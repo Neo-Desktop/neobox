@@ -153,7 +153,7 @@ jobs:
             test -s "packages/neobox-$arch.zip"
             cmake -E tar tf "packages/neobox-$arch.zip" > "package-$arch.txt"
             for f in neobox.exe nbping.exe nbkrnl.sys nbkrnl64.sys nbkrnl-test.cer \
-                     LICENSE.txt licenses/mfc.txt; do
+                     LICENSE.txt licenses/mfc.txt licenses/toolchain/LLVM-LICENSE.TXT; do
               grep -qx "neobox-$arch/$f" "package-$arch.txt" ||
                 { echo "::error::$f is not in neobox-$arch.zip"; exit 1; }
             done
@@ -166,8 +166,6 @@ jobs:
           name: neobox-packages
           path: packages/neobox-*.zip
           if-no-files-found: error
-      - name: DIAG licence files of the toolchain
-        run: find /opt/clang-retro -iname '*licen*' -o -iname 'copying*' -o -iname 'copyright*' | head -50
 
   test:
     needs: build
