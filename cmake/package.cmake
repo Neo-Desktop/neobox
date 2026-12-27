@@ -56,6 +56,12 @@ if(NEOBOX_RETRO_CFG)
     endif()
 endif()
 
+# The toolchain does not include the licence text of picolibc.
+if(NEOBOX_RETRO_CFG MATCHES "picolibc")
+    install(FILES third_party/picolibc/COPYING.picolibc
+            DESTINATION licenses RENAME picolibc.txt)
+endif()
+
 install(FILES README.md DESTINATION .)
 install(DIRECTORY docs DESTINATION .)
 

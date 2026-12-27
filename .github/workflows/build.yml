@@ -159,6 +159,9 @@ jobs:
             done
             if grep _tests "package-$arch.txt"; then exit 1; fi
           done
+          # Only the x86 programs contain picolibc.
+          grep -qx "neobox-x86/licenses/picolibc.txt" package-x86.txt ||
+            { echo "::error::picolibc.txt is not in neobox-x86.zip"; exit 1; }
       - name: Upload the packages
         # nightly.yml publishes this artifact.
         uses: actions/upload-artifact@v7
