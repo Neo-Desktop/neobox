@@ -25,6 +25,10 @@ mouse tools and more. Many of them work on Windows 95. It
 also has Linux style tools such as cat, dd, top, tree, uname, nc, dig,
 wget, aria2c, lsblk and lspci.
 It is written in C++ and builds with CMake. The tests use GoogleTest.
+
+To try the newest version, get the
+[nightly release](https://github.com/Neo-Desktop/neobox/releases/tag/nightly).
+
 Refer to these documents:
 
 - [Architecture](docs/architecture.md)

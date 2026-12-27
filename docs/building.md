@@ -76,6 +76,7 @@ Give these options to the first `cmake` command with `-D`.
 | `NEOBOX_SPRINGBOARDS` | `ON` | `ON` makes one springboard for each applet. `OFF` makes only `neobox.exe`. |
 | `NEOBOX_SPRINGBOARD_PREFIX` | `nb` | The prefix of the springboard names: `nb` makes `nbping.exe`. An empty value makes `ping.exe`. |
 | `NEOBOX_BUILD_TESTS` | `ON` | `ON` builds the GoogleTest programs. |
+| `NEOBOX_BUILD_ID` | (none) | Text to add to the version. `2c98c3f` makes `neobox --version` show `0.3.0+2c98c3f`. |
 | `NEOBOX_GTEST_SOURCE_DIR` | (none) | A GoogleTest source directory. If it is empty, CMake downloads GoogleTest. |
 
 Examples:
@@ -178,6 +179,17 @@ document `docs/building.md` tells.
        docker run --rm -v "$PWD:/src" -w /src ghcr.io/clang-retro/win32 \
            sh -c "cmake --preset x86 && cmake --build --preset x86"
 
+## Packages
+
+`cpack` makes a ZIP file with the programs, the drivers, the documents
+and the licence texts. It does not include the test programs. Build the
+preset first:
+
+    cpack --config build/x86/CPackConfig.cmake -B packages
+    cpack --config build/x64/CPackConfig.cmake -B packages
+
+`cmake/package.cmake` selects the files.
+
 ## Continuous integration
 
 The GitHub Actions workflow `.github/workflows/build.yml` does these
@@ -193,7 +205,28 @@ steps for each push:
    presets with the tests and the window mode in the
    `ghcr.io/clang-retro/win32` image.
 4. It runs `check-imports.py` on the x86 programs, if the image has it.
-5. It keeps the programs as a workflow artifact with the name `neobox`.
+5. It keeps the programs as a workflow artifact with the name `neobox`,
+   and the ZIP packages as `neobox-packages`.
 6. It runs the two test programs in Wine for x86 and x64, on a virtual
    X screen, and saves screenshots of the task manager and of the
    window mode.
+
+## Nightly release
+
+The workflow `.github/workflows/nightly.yml` runs each day at 07:23 UTC.
+It does not compile. It does these steps:
+
+1. It finds the newest `build` run of `main` in which all jobs passed.
+2. If the `nightly` release already has that commit, it stops.
+3. It gets the `neobox-packages` artifact of that run and calculates the
+   SHA-256 checksums.
+4. It replaces the `nightly` prerelease and its tag. The release notes
+   show the commits since the last nightly release.
+
+To publish immediately, start the workflow `nightly` on the Actions
+page. GitHub keeps the artifacts for 90 days. If the newest correct
+build is older and the release does not exist, run the `build` workflow
+of `main` again first.
+
+If the signing secrets are not set, each build has a new driver test
+certificate. Refer to [drivers-details.md](drivers-details.md).

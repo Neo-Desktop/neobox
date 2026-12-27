@@ -25,6 +25,15 @@ TEST(Core, NoArgumentsShowsUsage)
     EXPECT_NE(r.output.find("neobox list"), std::string::npos) << r.output;
 }
 
+// "--version" shows the version of the build.
+TEST(Core, Version)
+{
+    auto r = RunNeobox("--version");
+    NB_EXPECT_NO_CRASH(r);
+    EXPECT_EQ(r.code, 0u);
+    EXPECT_EQ(r.output.rfind("neobox " NB_TEST_VERSION, 0), 0u) << r.output;
+}
+
 // An unknown applet gives an error and a nonzero exit code.
 TEST(Core, UnknownAppletFails)
 {

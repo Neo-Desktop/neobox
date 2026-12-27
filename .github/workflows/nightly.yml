@@ -1,0 +1,81 @@
+name: nightly
+
+# Publishes the newest main build that passed all tests as the "nightly"
+# prerelease. It does not compile: build.yml already built and tested
+# the packages of that commit.
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency: nightly
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find the newest main build that passed
+        id: find
+        run: |
+          read -r run sha < <(gh run list --workflow build.yml --branch main --event push \
+            --status success --limit 1 --json databaseId,headSha \
+            --jq '.[] | "\(.databaseId) \(.headSha)"') ||
+            { echo "::error::No build of main passed."; exit 1; }
+          # Without a release, for example after a failed publish, "old"
+          # is empty and this run publishes again.
+          old=$(gh release view nightly --json targetCommitish --jq .targetCommitish 2>/dev/null) || old=
+          if [ "$old" = "$sha" ]; then
+            echo "The nightly release already has $sha." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "run=$run"
+            echo "sha=$sha"
+            echo "old=$old"
+          } >> "$GITHUB_OUTPUT"
+      - name: Get the packages
+        if: steps.find.outputs.sha != steps.find.outputs.old
+        run: |
+          gh run download "${{ steps.find.outputs.run }}" --name neobox-packages --dir packages
+          cd packages
+          sha256sum neobox-*.zip | tee SHA256SUMS.txt
+      - name: Publish the nightly release
+        if: steps.find.outputs.sha != steps.find.outputs.old
+        env:
+          RUN: ${{ steps.find.outputs.run }}
+          SHA: ${{ steps.find.outputs.sha }}
+          OLD: ${{ steps.find.outputs.old }}
+        run: |
+          {
+            echo "Automatic build of commit $SHA. All tests passed in" \
+                 "[this run]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$RUN)."
+            echo
+            echo "- \`neobox-x86.zip\`: Windows 95 to Windows 11"
+            echo "- \`neobox-x64.zip\`: 64-bit Windows Vista to Windows 11"
+            if [ -n "$OLD" ]; then
+              echo
+              echo "Changes since the last nightly release:"
+              echo
+              gh api "repos/$GH_REPO/compare/$OLD...$SHA" \
+                --jq '.commits[] | "- \(.commit.message | split("\n")[0]) (\(.sha[0:7]))"' ||
+                echo "- The list of changes is not available."
+            fi
+          } > notes.md
+          # A new release has the correct date. An edited release keeps
+          # the date of the first one.
+          if [ -n "$OLD" ]; then
+            gh release delete nightly --yes
+          fi
+          # An old tag must not stay: the release would use its commit.
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/nightly" >/dev/null 2>&1 || true
+          gh release create nightly packages/* --prerelease --target "$SHA" \
+            --title "neobox nightly $(date -u +%Y-%m-%d) (${SHA::7})" --notes-file notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"

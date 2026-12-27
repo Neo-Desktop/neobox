@@ -84,6 +84,7 @@ target_include_directories(neobox_applet_tests PRIVATE applets)
 target_link_libraries(neobox_applet_tests PRIVATE neobox_core gtest gtest_main ws2_32)
 add_dependencies(neobox_applet_tests neobox)
 target_compile_definitions(neobox_applet_tests PRIVATE
+    NB_TEST_VERSION="${NEOBOX_VERSION}"
     NB_TEST_SPRINGBOARD_PREFIX="${NEOBOX_SPRINGBOARD_PREFIX}"
     NB_TEST_SPRINGBOARDS=$<BOOL:${NEOBOX_SPRINGBOARDS}>
     NB_TEST_GUI_BUILT=$<BOOL:${NEOBOX_GUI_ENABLED}>)
